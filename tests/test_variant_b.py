@@ -7,6 +7,7 @@ import wave
 
 import pytest
 
+from app.field import WARDEN_PIN
 from test_v10_rebuild import apply, new
 
 FULL = "kalle-code-1og-full"
@@ -131,7 +132,7 @@ def test_every_legacy_path_needs_coordinator_review(svc):
     with pytest.raises(ApiError) as e:
         svc.field.report({"session_uuid": u, "role": "warden", "device_id": "phone-x", "transcript": "Babylon A.1 clear.", "pin": "0000"}, via_proxy=True)
     assert e.value.status == 403
-    ok = svc.field.report({"session_uuid": u, "role": "warden", "device_id": "phone-x", "transcript": "Babylon A.1 clear.", "pin": "4044"}, via_proxy=True)
+    ok = svc.field.report({"session_uuid": u, "role": "warden", "device_id": "phone-x", "transcript": "Babylon A.1 clear.", "pin": WARDEN_PIN}, via_proxy=True)
     assert ok["outcome"] == "NEEDS_COORDINATOR_REVIEW"                                  # even the right PIN cannot mutate the map
     assert snap(svc, u) == before                                                       # no source / role / PIN / quorum changed map, counts or revision
     assert len(svc.inbox.items) >= 4                                                    # ...and every message is preserved for the coordinator

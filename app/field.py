@@ -11,8 +11,10 @@ Occupants can never mark a room clear.
 """
 from __future__ import annotations
 
+import hmac
 import json
 import os
+import secrets
 import re
 import threading
 import time
@@ -20,7 +22,8 @@ import uuid
 
 from . import codec, lexicon as L, pipeline as P, topology as T
 
-WARDEN_PIN = os.environ.get("SWEEP_WARDEN_PIN", "4044")       # demo PIN (Donaustrasse 44); set your own via env
+# Legacy warden path only. Set SWEEP_WARDEN_PIN to share a PIN; otherwise a random one is drawn per process and never logged.
+WARDEN_PIN = os.environ.get("SWEEP_WARDEN_PIN") or f"{secrets.randbelow(10**6):06d}"
 DEVICE_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
 PANIC_RE = re.compile(
     r"\b(someone said|somebody said|they say|they said|people say|people are saying|rumou?rs?|i heard|heard that|i think|"
@@ -115,7 +118,7 @@ class Field:
         if engine not in ("qwen", "rules"):
             raise ApiError(422, "engine must be qwen|rules")
         if role == "warden":
-            if via_proxy and str(body.get("pin", "")) != WARDEN_PIN:
+            if via_proxy and not hmac.compare_digest(str(body.get("pin", "")).encode(), WARDEN_PIN.encode()):
                 raise ApiError(403, "warden PIN required")
             cs = body.get("callsign") or "WARDEN"
             # Variant B: a warden (PIN or not) cannot change the official map. The message goes to the coordinator inbox for explicit Apply.

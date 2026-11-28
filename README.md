@@ -85,7 +85,7 @@ python3 -m pytest -q -m "not ml"  # without the local models
 | `SWEEP_TLS_DIR` | `run/tls` | local CA and leaf |
 | `SWEEP_QWEN_URL` | `http://127.0.0.1:8092` | local language model |
 | `SWEEP_NO_ML` | unset | `1` runs without the local models |
-| `SWEEP_WARDEN_PIN` | demo value | set your own for any real use |
+| `SWEEP_WARDEN_PIN` | random per process | PIN for the legacy warden endpoint |
 
 ## Repository layout
 
@@ -102,3 +102,7 @@ scripts/                TLS setup, security check, plan import helper
 
 SWEEP supports wardens; it does not replace the building's alarm, evacuation plan or the fire service. Statuses come
 from people's reports, so the map shows what was reported, by whom and when, rather than a guarantee.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
