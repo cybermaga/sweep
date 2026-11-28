@@ -138,6 +138,7 @@
   }
   window.sweepField = Object.freeze({
     get ready() { return access === 'ready'; },
+    guidance: (slot) => call('POST', 'api/field/guidance', JSON.stringify({ slot, lang }), { 'Content-Type': 'application/json' }),
     getRooms: () => knownRooms.map((name, slot) => ({name, slot})),
     locale: () => lang,
     identity: () => participant?.checkin_scope || '',
@@ -463,11 +464,55 @@
   R.tap = saved('localStorage', 'sweep.ptt.tap') === '1';
   function setVoiceRoom(room, via) {
     R.room = room ? { ...room, via } : null;
+    if (R.room && $('guideRoom') && !$('guideRoom').value) { fillGuideRooms(); $('guideRoom').value = String(R.room.slot); }
     const chip = $('roomChip'); chip.hidden = !R.room;
     safeFill(chip, R.room ? `${esc(tr('Room', 'Комната'))}: <b>${esc(R.room.name)}</b>${via === 'door' ? ' · ' + esc(tr('from the door', 'с двери')) : ''} <button type="button" id="roomChange">${esc(tr('change', 'изменить'))}</button>` : '');
     if ($('roomChange')) $('roomChange').onclick = () => { const p = $('roomPick'); p.hidden = !p.hidden; if (!p.hidden) $('voiceRoom').focus(); };
   }
+  // 🧭 "Where can I move right now?" — deterministic guidance from the coordinator-approved state for the chosen room
+  function fillGuideRooms() {
+    const sel = $('guideRoom'); if (!sel) return;
+    const cur = sel.value || (R.room ? String(R.room.slot) : '');
+    sel.replaceChildren(new Option(tr('Choose your room', 'Выберите комнату'), ''), ...knownRooms.map((name, i) => new Option(name, String(i))));
+    sel.value = cur;
+  }
+  function guideEl(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function renderGuide(g, slot) {
+    const out = $('guideOut'); out.hidden = false; out.className = 'guide-out g-' + g.status;
+    const when = new Date(g.as_of).toLocaleTimeString(lang === 'ru' ? 'ru-RU' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
+    const parts = [guideEl('p', 'g-stamp', `${tr('As of', 'На')} ${when} · ${tr('confirmed revision', 'подтверждённая сводка')} #${g.op_rev}`),
+      guideEl('p', 'g-head', g.headline)];
+    if ((g.path_rooms || []).length > 1) { const ol = guideEl('ol', 'g-steps'); g.path_rooms.forEach((r) => ol.append(guideEl('li', '', r))); parts.push(ol); }
+    const known = [];
+    if ((g.smoke_rooms || []).length) known.push(`${tr('Smoke', 'Дым')}: ${g.smoke_rooms.join(', ')}`);
+    if ((g.locked_rooms || []).length) known.push(`${tr('Locked', 'Заперто')}: ${g.locked_rooms.join(', ')}`);
+    if (known.length) parts.push(guideEl('p', 'g-known', known.join(' · ')));
+    parts.push(guideEl('p', 'g-advice', g.advice), guideEl('p', 'g-basis', g.basis));
+    if (g.status !== 'available') {
+      const room = knownRooms[slot] || g.from_room;
+      const b = guideEl('button', 'g-wait', tr(`Tell the coordinator: waiting for instructions in ${room}`, `Сообщить координатору: жду указаний в ${room}`)); b.type = 'button';
+      b.onclick = () => {
+        if (access !== 'ready') return;
+        setVoiceRoom({ slot, name: room }, 'chosen');
+        $('txt').value = `Waiting for instructions in ${room}.`; $('sendTxt').click();
+        b.disabled = true; b.textContent = tr('Sent to the coordinator · see the log below', 'Отправлено координатору · см. журнал ниже');
+      };
+      parts.push(b);
+    }
+    out.replaceChildren(...parts);
+  }
+  $('guideBtn').onclick = async () => {
+    const sel = $('guideRoom'), out = $('guideOut');
+    if (!sel.value && R.room) sel.value = String(R.room.slot);
+    out.hidden = false;
+    if (sel.value === '') { out.className = 'guide-out'; out.replaceChildren(guideEl('p', 'g-advice', tr('Choose your room first, then tap again.', 'Сначала выберите комнату, затем нажмите ещё раз.'))); sel.focus(); return; }
+    const slot = Number(sel.value);
+    out.className = 'guide-out'; out.replaceChildren(guideEl('p', 'g-stamp', tr('Checking the confirmed situation…', 'Проверяю подтверждённую обстановку…')));
+    try { renderGuide(await window.sweepField.guidance(slot), slot); }
+    catch (err) { out.replaceChildren(guideEl('p', 'g-advice', `${tr('Not available right now', 'Сейчас недоступно')}: ${err.message}`)); }
+  };
   function fillRoomPick() {
+    fillGuideRooms();
     const sel = $('voiceRoom'); const cur = R.room ? String(R.room.slot) : '';
     sel.replaceChildren(new Option(tr('Say the room in your report', 'Назову комнату голосом'), ''), ...knownRooms.map((name, i) => new Option(name, String(i))));
     sel.value = cur;

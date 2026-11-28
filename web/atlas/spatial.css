@@ -499,3 +499,7 @@ html body button.info-tip.info-tip:hover, html body button.info-tip.info-tip:foc
   html body #start :is(.start-card, .start-live, .start-recent) { opacity: .92; }
   html body #start :is(.start-live, .start-recent) { box-shadow: none !important; }
 }
+
+/* 🧭 route summary in the room card */
+.route-out { margin-top: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(56, 189, 248, .3); background: rgba(56, 189, 248, .06); }
+.route-out p { margin: 0 0 6px; } .route-out .route-head { font-weight: 700; font-size: 15px; }

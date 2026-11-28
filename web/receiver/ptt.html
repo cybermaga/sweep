@@ -49,6 +49,11 @@
     </div>
     <p id="signalReceipt" class="signal-receipt" role="status" hidden></p>
   </section>
+  <section class="card guide" id="guideCard" aria-labelledby="guideBtn">
+    <button type="button" id="guideBtn" class="guide-btn" data-ru="🧭 Не знаю, куда идти · Обстановка сейчас">🧭 Where can I move right now?</button>
+    <label class="guide-room"><span data-ru="Моя комната">My room</span> <select id="guideRoom" aria-label="My room"></select></label>
+    <div id="guideOut" class="guide-out" aria-live="polite" hidden></div>
+  </section>
   <section id="quickGuide" class="quick-guide" hidden aria-labelledby="guideTitle">
     <h2 id="guideTitle" data-ru="Первый доклад">Your first report</h2>
     <p data-ru="Вас слышит только координатор. Оставайтесь в общей сети Wi-Fi с его Mac. Интернет не нужен.">Only the coordinator hears you. Stay on the same Wi-Fi as the Mac. No internet needed.</p>

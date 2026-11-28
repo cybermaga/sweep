@@ -706,8 +706,13 @@ class Inbox:
     def approved_state(self, auth: dict) -> dict:
         s = self.svc._existing(auth["session_uuid"])
         with self.svc.lock:
-            counts = {k: sum(1 for i in range(s.n) if s.state[i]["inspection_status"] == k) for k in ("NO_REPORT", "UNCONFIRMED", "REPORTED_CLEAR", "PERSON_INSIDE")}
-            rooms = [{"id": s.manifest["zones"][i]["id"], "name": s.manifest["zones"][i]["name"], "state": s.state[i]["inspection_status"], "smoke": bool((s.facts.get(i) or {}).get("smoke")),
+            # only wardens see where a person was reported; visitors see that room as "not confirmed" (smoke and doors stay true)
+            warden = auth.get("role") == "warden"
+            seen = lambda i: s.state[i]["inspection_status"] if warden or s.state[i]["inspection_status"] != "PERSON_INSIDE" else "UNCONFIRMED"   # noqa: E731
+            counts = {k: sum(1 for i in range(s.n) if seen(i) == k) for k in ("NO_REPORT", "UNCONFIRMED", "REPORTED_CLEAR", "PERSON_INSIDE")}
+            if not warden:
+                counts.pop("PERSON_INSIDE", None)
+            rooms = [{"id": s.manifest["zones"][i]["id"], "name": s.manifest["zones"][i]["name"], "state": seen(i), "smoke": bool((s.facts.get(i) or {}).get("smoke")),
                       "door_locked": (s.facts.get(i) or {}).get("door") == "LOCKED"} for i in range(s.n)]
             cs = (auth.get("callsign") or "").strip().lower()
             mine = [{"room": s.manifest["zones"][a["slot"]]["name"], "task": a["task"], "state": a["state"]} for a in s.assignments.values()

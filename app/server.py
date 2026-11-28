@@ -29,6 +29,7 @@ from app.clickhouse_cloud import ClickHouseCloud  # noqa: E402
 from app import f13_cloud as F13C  # noqa: E402
 from app.aikido_cloud import AikidoCloud  # noqa: E402
 from app import gemini_drill as GDRILL  # noqa: E402
+from app import guidance as GUIDE  # noqa: E402
 from app import manifest as MF  # noqa: E402
 from app.gradium_cloud import GradiumCloud  # noqa: E402
 from app.service import ApiError, Service  # noqa: E402
@@ -476,6 +477,14 @@ class Handler(BaseHTTPRequestHandler):
             r = self._v4_get(p, q)
             if r is not None:
                 return r
+            m = re.fullmatch(r"/api/sessions/([0-9a-f-]{36})/guidance", p)
+            if m:                                          # coordinator view of the same guidance (full picture) for any room
+                sess = SERVICE.get_session(m.group(1))
+                try:
+                    slot = int(q.get("slot", ""))
+                    return self._json(200, GUIDE.build(SERVICE, sess, slot, "ru" if q.get("lang") == "ru" else "en", "warden"))
+                except ValueError as e:
+                    raise ApiError(422, str(e)) from None
             m = re.fullmatch(r"/api/sessions/([0-9a-f-]{36})/floor-report\.svg", p)
             if m:                                          # after the drill: vector sheet of the applied revision (local renderer; no network)
                 st = SERVICE.state(m.group(1))
@@ -721,6 +730,19 @@ class Handler(BaseHTTPRequestHandler):
                 image = self._body(limit=door_sign.MAX_BYTES)
                 result = _pi(lambda: door_sign.recognize(image, self.headers.get_content_type(), session))
                 return self._json(200, result, {"Cache-Control": "no-store"})
+            if p == "/api/field/guidance":                     # "Where can I move right now?" (token-scoped, deterministic, approved state only)
+                auth = _ib(lambda: SERVICE.inbox.auth(self.headers.get("X-Field-Token")))
+                try:
+                    b = json.loads(self._body(limit=256))
+                except (UnicodeDecodeError, ValueError):
+                    raise ApiError(400, "malformed JSON") from None
+                if not isinstance(b, dict) or not set(b) <= {"slot", "lang"} or type(b.get("slot")) is not int or b.get("lang", "en") not in ("en", "ru"):
+                    raise ApiError(400, 'body must be {"slot": <int>, "lang": "en"|"ru"}')
+                sess = SERVICE.get_session(auth["session_uuid"])
+                try:
+                    return self._json(200, GUIDE.build(SERVICE, sess, b["slot"], b.get("lang", "en"), auth.get("role", "occupant")), {"Cache-Control": "no-store"})
+                except ValueError as e:
+                    raise ApiError(422, str(e)) from None
             if p in ("/api/field/mine", "/api/field/answer"):   # the speaker's own read-back (token + same device only)
                 auth = _ib(lambda: SERVICE.inbox.auth(self.headers.get("X-Field-Token")))
                 try:

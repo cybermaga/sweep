@@ -172,7 +172,7 @@ class Handler(BaseHTTPRequestHandler):
     #   GET  /api/field/approved token-scoped, returns only coordinator-approved sanitized state
     # Nothing else under /api/ is reachable from the LAN; the console refuses coordinator routes that arrive with X-Sweep-Proxy.
     FIELD_GET = {"/api/field/approved", "/api/plan/phone-status"}
-    FIELD_POST = {"/api/field/checkins", "/api/field/door-sign", "/api/field/upload", "/api/field/visitor-join", "/api/plan/phone-upload",
+    FIELD_POST = {"/api/field/guidance", "/api/field/checkins", "/api/field/door-sign", "/api/field/upload", "/api/field/visitor-join", "/api/plan/phone-upload",
                   "/api/field/mine", "/api/field/answer"}
     # Atlas addendum: the "Photograph this plan" link adds exactly two more token-scoped paths (photo upload ≤ 25 MB, link status).
     # They carry a plan photo to the Mac in preparation mode; no incident data is readable through them.

@@ -485,9 +485,38 @@ function renderCard() {
     <h2>${esc(zname(slot))}</h2><div class="state-line"><span class="dot"></span><b>${esc(stateTxt(z))}</b></div>
     ${ev.length ? ev.map((e) => e.role === 'superseded' ? `<p class="report-quote small superseded"><s>“${esc(e.quote)}”</s> <span class="muted mono">${esc(lang() === 'ru' ? 'отозвано говорящим → «' + (e.superseded_by || '') + '»' : 'retracted by the speaker → “' + (e.superseded_by || '') + '”')}</span></p>` : `<p class="report-quote small">“${esc(e.quote)}” <span class="muted mono">${esc(e.callsign || '')} · ${esc(fmtTime(e.at))}</span></p>`).join('') : `<p class="muted">${esc(lang() === 'ru' ? 'Принятых докладов нет. Состояние неизвестно, а не безопасно.' : 'No accepted report. Unknown — not safe.')}</p>`}
     ${(z.assigned || []).length ? `<p class="small">${esc(lang() === 'ru' ? 'Назначено' : 'Assigned')}: ${z.assigned.map((a) => esc(`${a.assignee} · ${a.task} · ${a.state}`)).join(', ')}</p>` : ''}
-    ${S.replay == null ? `<footer><button class="small-action" id="assignBtn" type="button">${esc(lang() === 'ru' ? 'Поручить проверку' : 'Assign a check')}</button><button class="small-action" id="recRoom" type="button">${esc(t('record'))}</button></footer>` : ''}</article>`);
+    ${S.replay == null ? `<footer><button class="small-action" id="assignBtn" type="button">${esc(lang() === 'ru' ? 'Поручить проверку' : 'Assign a check')}</button><button class="small-action" id="recRoom" type="button">${esc(t('record'))}</button><button class="small-action" id="routeNow" type="button">🧭 ${esc(local('Route now', 'Маршрут сейчас'))}</button></footer><div id="routeOut" class="route-out" hidden aria-live="polite"></div>` : ''}</article>`);
+  if ($('routeNow')) $('routeNow').onclick = () => routeNow(slot);
   if ($('assignBtn')) $('assignBtn').onclick = () => SH.open(ctx, 'team', { slot });
   if ($('recRoom')) $('recRoom').onclick = () => SH.open(ctx, 'record', { slot });
+}
+// 🧭 the same deterministic guidance a phone gets, for any room (coordinator view = full picture), with local Phonon voice
+async function routeNow(slot) {
+  const out = $('routeOut'); if (!out) return;
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  out.hidden = false; out.replaceChildren(el('p', 'small', local('Checking…', 'Проверяю…')));
+  try {
+    const g = await api(`/api/sessions/${encodeURIComponent(S.u)}/guidance?slot=${slot}&lang=${lang()}`);
+    const parts = [el('p', 'small muted', `${local('Confirmed revision', 'Подтверждённая сводка')} #${g.op_rev} · ${g.status}`), el('p', 'route-head', g.headline)];
+    if ((g.path_rooms || []).length > 1) parts.push(el('p', 'small', g.path_rooms.join(' → ')));
+    parts.push(el('p', 'small', g.advice));
+    const say = el('button', 'small-action', `🔊 ${local('Speak (local voice)', 'Озвучить (локальный голос)')}`); say.type = 'button';
+    say.onclick = async () => {
+      say.disabled = true;
+      try {
+        const r = await api('/api/dispatch-tts', { method: 'POST', body: JSON.stringify({ text: String(g.headline).slice(0, 200) }) });
+        const path = SweepDOM.apiPath(r.tts_url);
+        for (let i = 0; i < 30; i++) {
+          const a = await fetch(path, { cache: 'no-store', redirect: 'error', credentials: 'same-origin' });
+          if (a.ok) { await new Audio(URL.createObjectURL(await a.blob())).play().catch(() => {}); break; }
+          await new Promise((res) => setTimeout(res, 400));
+        }
+      } catch (e) { say.textContent = `🔊 ${local('voice unavailable', 'голос недоступен')}: ${e.message}`; }
+      finally { say.disabled = false; }
+    };
+    parts.push(say);
+    out.replaceChildren(...parts);
+  } catch (e) { out.replaceChildren(el('p', 'small', `${local('Route summary unavailable', 'Сводка недоступна')}: ${e.message}`)); }
 }
 function renderHandoff() {
   const el = $('handoff'); const p = S.preview;
