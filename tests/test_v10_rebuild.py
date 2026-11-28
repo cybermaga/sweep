@@ -1,5 +1,5 @@
-"""SWEEP v10 rebuild — authoritative snapshot, analysis/commit, orthogonal facts, explicit topology, signed context, returns.
-IDs refer to the acceptance matrix of SWEEP_Rebuild_Master_Contract_2026-11-26 (section 13)."""
+"""SWEEP core — authoritative snapshot, analysis/commit, orthogonal facts, explicit topology, signed context, returns.
+Test IDs refer to the project's acceptance matrix."""
 import copy
 import hashlib
 import json

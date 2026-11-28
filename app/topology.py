@@ -111,7 +111,7 @@ def _bfs(adj, a, b):
     return None
 
 
-# ---------------------------------------------------------------- Round 11 · escape routing + CRDT map merge
+# ---------------------------------------------------------------- escape routing + CRDT map merge
 EXIT_RE = re.compile(r"lobby|entrance|loading|gate|assembly|exit", re.I)
 DESIGNATED_EXITS = {"delta-campus-12": [2, 3]}          # Elevator Lobby, The Assembly
 BLOCKED_CODE = 4                                         # UNCONFIRMED · LOCKED = blocked / impassable (smoke, fire, locked)
@@ -155,7 +155,7 @@ def crdt_merge_codes(a: list[int], b: list[int]) -> list[int]:
     return [max(x, y, key=lambda c: (CRDT_RANK[c], c)) for x, y in zip(a, b)]
 
 
-# ---------------------------------------------------------------- v9 · deterministic route evaluator
+# ---------------------------------------------------------------- deterministic route evaluator
 CAUTION_COST = 100
 
 

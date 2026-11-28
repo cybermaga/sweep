@@ -180,7 +180,7 @@ class Store:
         return self.query_rows("SELECT decision, document, toString(created_at) AS created_at FROM signoffs "
                                "WHERE session_uuid = {u:String} ORDER BY created_at", {"u": session_uuid})
 
-    # ---------------- v5.1 Gate 5 · session record rollup (real chDB SQL; constant strings + typed parameters only)
+    # ---------------- session record rollup (real chDB SQL; constant strings + typed parameters only)
     def session_record_sql(self, session_uuid: str) -> dict:
         acc = self.query_rows(
             "SELECT count() AS accepted_reports, "
@@ -208,7 +208,7 @@ class Store:
                 "avg_confirm_latency_s": round(sum(lat) / len(lat), 3) if lat else None,
                 "responder_decisions": [{**d, "latency_s": round(float(d["latency_s"]), 3)} for d in decisions]}
 
-    # ---------------- Round 11 · occupant / warden field reports (anti-panic filter, quorum, triage)
+    # ---------------- occupant / warden field reports (anti-panic filter, quorum, triage)
     def insert_field_report(self, row: dict):
         self.execute("INSERT INTO field_reports SELECT {u:String}, parseDateTime64BestEffort({ts:String}, 3, 'UTC'), {r:String}, {d:String}, "
                      "{t:String}, {o:String}, {b:String}, {x:String}",
@@ -216,7 +216,7 @@ class Store:
                       "o": row["outcome"], "b": row["bucket"], "x": row["detail"]})
 
     def all_field_reports(self) -> list[dict]:
-        """v9: chronological replay source for protocol / phase / checklist / responder state after a restart."""
+        """chronological replay source for protocol / phase / checklist / responder state after a restart."""
         return self.query_rows("SELECT session_uuid, role, device_id, transcript, outcome, bucket, detail, toString(created_at) AS created_at "
                                "FROM field_reports WHERE outcome IN ('PROTOCOL_SET', 'PREVENTION_CHECK', 'RESPONDER_REPORT_PENDING', 'ASSIGNMENT_SET', 'TRANSFER_PREPARED', "
                                "'RESPONDER_REPORT_CONFIRMED', 'RESPONDER_REPORT_DISMISSED') ORDER BY created_at, session_uuid")

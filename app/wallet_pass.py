@@ -1,4 +1,4 @@
-"""Round 11 · Apple Wallet building geo-pass (.pkpass) for The Delta Campus · Donaustrasse 44.
+"""Apple Wallet building geo-pass (.pkpass) for The Delta Campus · Donaustrasse 44.
 
 Pure Python: `cryptography` (x509 + PKCS#7 detached DER signature) and the standard library (zipfile, zlib PNGs).
 No subprocess, no extra packages.

@@ -264,7 +264,7 @@ def rules_extract(transcript: str, phase: Phase, lex: L.Lexicon, state: dict[int
                 elif c.unlock:
                     op = ("REPORTED_CLEAR" if (c.positive and not c.neg) else "KEEP", "ACCESSIBLE")
                 elif c.evac and work[slot]["inspection_status"] == "PERSON_INSIDE":
-                    # v5.1 Gate 1: "person evacuated" is not "room searched and empty" — clear needs both
+                    # "person evacuated" is not "room searched and empty" — clear needs both
                     empty = (c.positive and not (c.neg or c.inspect_neg or c.retract)) or (
                         sc is not None and sc.positive and not (sc.neg or sc.inspect_neg or sc.retract))
                     op = ("REPORTED_CLEAR", "KEEP") if empty else ("UNCONFIRMED", "KEEP")
@@ -438,7 +438,7 @@ def verify(transcript: str, phase: Phase, lex: L.Lexicon, state: dict[int, dict]
     # a service marker or filler in "review" ("Correction", "uh", "over") is not a real clarification request
     real_review = [r for r in result["review"] if not _is_marker_or_filler(str(r))]
     if real_review:
-        if superseded:          # Round 11: the speaker corrects this phrase right away; its unclear fragment changes nothing
+        if superseded:          # the speaker corrects this phrase right away; its unclear fragment changes nothing
             return []
         raise ReviewNeeded("extractor asked for clarification", str(real_review[0]))
     seen_slots, used_starts, out = set(), set(), []
@@ -495,19 +495,19 @@ def verify(transcript: str, phase: Phase, lex: L.Lexicon, state: dict[int, dict]
             # Round 11 (b): "next door in the laundry" is not an open door: drop the unsupported door claim
             op = {**op, "door": "KEEP"}
         if model_binding and op["inspection"] == "PERSON_INSIDE" and not c.person:
-            # Round 11: a person claim needs a person in the quote ("filled with smoke" is a blocked path, not a casualty)
+            # a person claim needs a person in the quote ("filled with smoke" is a blocked path, not a casualty)
             op = {**op, "inspection": "KEEP"}
         if (model_binding and op["inspection"] == "PERSON_INSIDE" and op["door"] == "LOCKED"
                 and not (c.lock or L.door_evidence(toks) or ({t.norm for t in toks} & {"shut", "bolted", "sealed"}))):
-            # v5.2: a casualty report does not lock the door unless the quote says so (no phantom LOCKED)
+            # a casualty report does not lock the door unless the quote says so (no phantom LOCKED)
             op = {**op, "door": "KEEP"}
         if model_binding and c.lock and op["door"] != "LOCKED" and op["inspection"] != "REPORTED_CLEAR":
-            # Round 11: a quote that states smoke / fire / blocked / locked always blocks the path (code 4), whatever the model said
+            # a quote that states smoke / fire / blocked / locked always blocks the path (code 4), whatever the model said
             op = {**op, "door": "LOCKED", "inspection": "KEEP" if op["inspection"] == "PERSON_INSIDE" and not c.person else op["inspection"]}
             if op["inspection"] == "PERSON_INSIDE":
                 op["door"] = "LOCKED"
         if model_binding and op["inspection"] == "REPORTED_CLEAR" and c.unlock and not c.positive and not c.evac:
-            # Round 11: "the exit is open" is an open door, not an inspected, empty room
+            # "the exit is open" is an open door, not an inspected, empty room
             op = {**op, "inspection": "KEEP"}
         if op["inspection"] == "KEEP" and op["door"] == "KEEP":
             raise ReviewNeeded("KEEP/KEEP operation is not allowed")

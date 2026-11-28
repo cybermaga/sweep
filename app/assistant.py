@@ -1,4 +1,4 @@
-"""v9 · read-only, bounded offline operator assistant (EN + RU).
+"""Read-only, bounded offline operator assistant (EN + RU).
 
 * Strictly read-only: one committed v10 snapshot is copied under the service lock, the lock is released before any
   inference, and the answer is marked stale (never a crash) when another report commits meanwhile.

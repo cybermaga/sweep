@@ -192,7 +192,7 @@ _STATIC_CACHE: dict = {}
 
 
 def static_bytes(path: Path) -> bytes:
-    """v10: in-memory static cache keyed by (path, mtime, size). The project lives in an iCloud-synced folder where a cold read
+    """in-memory static cache keyed by (path, mtime, size). The project lives in an iCloud-synced folder where a cold read
     of an evicted file can take seconds; the cache (warmed at start-up) keeps the console's first useful map fast."""
     st = path.stat()
     k = str(path)
@@ -276,7 +276,7 @@ def door_binding(ip: str | None) -> dict:
 
 
 def setup_status() -> dict:
-    """v10: the phone setup URL comes from the actual LAN address (or explicit public HTTPS stage bridge) and is checked to answer."""
+    """the phone setup URL comes from the actual LAN address (or explicit public HTTPS stage bridge) and is checked to answer."""
     import ssl
     ip = lan_ip()
     pub = _public_bridge_origin()
@@ -448,7 +448,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, {"venues": SERVICE.venues(), "plans": PLANS.plans_list()})
             if p == "/api/state":
                 return self._json(200, SERVICE.state(q.get("session_uuid")))
-            if p == "/api/v10/state":                     # v10: one committed operational snapshot for every surface
+            if p == "/api/v10/state":                     # one committed operational snapshot for every surface
                 if q.get("if_op_rev") and q.get("at") is None:
                     s = SERVICE._existing(q.get("session_uuid"))
                     if q["if_op_rev"] == str(s.op_rev):
@@ -494,10 +494,10 @@ class Handler(BaseHTTPRequestHandler):
                     raise ApiError(403, "coordinator-only")
                 return self._json(200, TR.handoff_preview(SERVICE, m.group(1)))
             m = re.fullmatch(r"/api/sessions/([0-9a-f-]{36})/closure", p)
-            if m:                                          # v10: read-only closure preview (what blocks completion)
+            if m:                                          # read-only closure preview (what blocks completion)
                 return self._json(200, SV.closure_preview(SERVICE, m.group(1)))
             m = re.fullmatch(r"/api/sessions/([0-9a-f-]{36})/record", p)
-            if m:                                          # v5.1 Gate 5: signed Sweep Session Record (chDB SQL + quote chain)
+            if m:                                          # signed Sweep Session Record (chDB SQL + quote chain)
                 q_ = QWEN_LABEL()
                 return self._json(200, SV.session_record(SERVICE, SIGNER, m.group(1), model_label=q_, egress_policy="LOCAL_ONLY" if LOCAL_ONLY_INCIDENT else "CONNECTED"))
             m = re.fullmatch(r"/api/zones/(\d{1,2})/history", p)
@@ -530,7 +530,7 @@ class Handler(BaseHTTPRequestHandler):
             m = re.fullmatch(r"/manifests/([a-z0-9-]+)\.json", p)
             if m:
                 return self._file(ROOT / "manifests" / f"{m.group(1)}.json")
-            m = re.fullmatch(r"/profiles/([a-z0-9-]+)\.json", p)          # v10: explicit operational profiles + policy table (read-only)
+            m = re.fullmatch(r"/profiles/([a-z0-9-]+)\.json", p)          # explicit operational profiles + policy table (read-only)
             if m:
                 return self._profile(m.group(1))
             if p.startswith("/phone/"):   # Side 2 receiver embedded for the split-screen demo (same files as :8445)
@@ -608,7 +608,7 @@ class Handler(BaseHTTPRequestHandler):
             s = SERVICE.get_session(m.group(1)); b = self._json_body()
             if not isinstance(b, dict):
                 raise ApiError(400, "body must be a JSON object")
-            if b.get("expected_op_rev") is not None and b["expected_op_rev"] != s.op_rev:      # v10: revision-checked policy changes
+            if b.get("expected_op_rev") is not None and b["expected_op_rev"] != s.op_rev:      # revision-checked policy changes
                 raise ApiError(409, f"stale: incident is at op_rev {s.op_rev}")
             if m.group(2):
                 return self._json(200, SERVICE.protocols.check(s, b.get("item"), bool(b.get("done"))))
@@ -859,9 +859,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, SERVICE.create_session(b))
             if p == "/api/reports":
                 return self._json(200, SERVICE.submit_report(self._json_body()))
-            if p == "/api/reports/analyze":                 # v10: proposal only — no incident mutation
+            if p == "/api/reports/analyze":                 # proposal only — no incident mutation
                 return self._json(200, SERVICE.analyze_report(self._json_body()))
-            if p == "/api/reports/commit":                  # v10: server rechecks the held proposal and commits it atomically
+            if p == "/api/reports/commit":                  # server rechecks the held proposal and commits it atomically
                 return self._json(200, SERVICE.commit_report(self._json_body()))
             m = re.fullmatch(r"/api/sessions/([0-9a-f-]{36})/(assignments|transfer|responder-return)", p)
             if m:
@@ -878,7 +878,7 @@ class Handler(BaseHTTPRequestHandler):
                 if set(b) != {"code"}:
                     raise ApiError(400, 'body must be {"code": "SRR1...."}')
                 return self._json(200, TR.accept_return(SERVICE, m.group(1), b["code"]))
-            if p == "/api/assistant":                       # v9: read-only offline assistant (loopback only, not proxied to phones)
+            if p == "/api/assistant":                       # read-only offline assistant (loopback only, not proxied to phones)
                 try:
                     b = json.loads(self._body(limit=16_384).decode("utf-8") or "{}")
                 except ValueError:
@@ -937,7 +937,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise ApiError(503, str(e)) from None
                 except (OSError, KeyError, ValueError) as e:
                     raise ApiError(502, f"Gemini unavailable: {e.__class__.__name__}") from None
-            if p == "/api/cloud/gradium/briefing":           # v5.1: optional after-action briefing, connected mode only
+            if p == "/api/cloud/gradium/briefing":           # optional after-action briefing, connected mode only
                 b = self._json_body()
                 sess = SERVICE.get_session(b.get("session_uuid"))
                 require_egress(b)

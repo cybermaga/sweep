@@ -1,4 +1,4 @@
-"""v9 · operational regimes: Normal sweep · Fire & Smoke · Earthquake (active / post shaking) · Air Alert / Shelter · Blackout.
+"""Operational regimes: Normal sweep · Fire & Smoke · Earthquake (active / post shaking) · Air Alert / Shelter · Blackout.
 
 A protocol is a COORDINATOR POLICY layer on top of the quote-grounded journal: it never writes a "reported" state.
   * goal      — exit (move outward) · hold (drop, cover, hold on) · shelter (move inward) · inspect (stabilise and check)

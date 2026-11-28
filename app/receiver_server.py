@@ -84,7 +84,7 @@ FILES = {
     "/r/rx-atlas.css": WEB / "receiver/rx-atlas.css",            # shared phone skin (fonts below are OFL, bundled for offline use)
     "/r/fonts/barlow-condensed-bold.woff2": WEB / "atlas/fonts/barlow-condensed-bold.woff2",
     "/r/fonts/bebas-neue.woff2": WEB / "atlas/fonts/bebas-neue.woff2",
-    "/r/fonts/archivo-black.woff2": WEB / "atlas/fonts/archivo-black.woff2",                       # v10: context verification, offline readiness, return QR
+    "/r/fonts/archivo-black.woff2": WEB / "atlas/fonts/archivo-black.woff2",                       # context verification, offline readiness, return QR
     "/js/sweep-route.js": WEB / "js/sweep-route.js",
     "/vendor/qrcode.js": NM / "qrcode-generator/dist/qrcode.js",
     "/profiles/policy.json": ROOT / "operational_profiles/policy.json",
@@ -121,7 +121,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         p = self.path.split("?")[0]
-        if p in ("/", "/receive/"):              # v4.2: /receive/ -> /receive (relative asset paths need the canonical URL)
+        if p in ("/", "/receive/"):              # /receive/ -> /receive (relative asset paths need the canonical URL)
             self.send_response(302)
             self.send_header("Location", "/receive")
             self.send_header("Content-Length", "0")
@@ -145,7 +145,7 @@ class Handler(BaseHTTPRequestHandler):
         cf = (self.headers.get("CF-Connecting-IP") or "").strip()
         return f"cf:{cf[:64]}" if ip in ("127.0.0.1", "::1") and cf else ip
 
-    # ---------------- Round 11: narrow LAN -> loopback console proxy (phones on the building Wi-Fi)
+    # ---------------- narrow LAN -> loopback console proxy (phones on the building Wi-Fi)
     def _proxy(self, method: str, path: str):
         ip = self._client_ip()
         t = time.time()

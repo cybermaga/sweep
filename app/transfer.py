@@ -1,4 +1,4 @@
-"""v10 · responder transfer: one immutable snapshot -> unchanged 0x05 status frame + separately signed operation context.
+"""Responder transfer: one immutable snapshot -> unchanged 0x05 status frame + separately signed operation context.
 
 0x05 (84 raw bytes = 112 base64url chars) is NOT changed here: codec.encode_inc is called exactly as before, once.
 The SWEEP_OPERATION_CONTEXT v1 envelope is a separate, bounded binary object (never called 0x05):

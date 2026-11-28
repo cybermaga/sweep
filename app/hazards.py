@@ -1,4 +1,4 @@
-"""v9 · structured room hazard facts (EN + RU) from accepted quotes and coordinator intents.
+"""Structured room hazard facts (EN + RU) from accepted quotes and coordinator intents.
 
 hazard_of(text) -> "SMOKE" | "NONE" | None
   "SMOKE" — the quote states smoke / fire in the room;
@@ -33,7 +33,7 @@ def hazard_of(text: str | None) -> str | None:
     return None
 
 
-# ---------------------------------------------------------------- v10 · door / access facts (independent of smoke and inspection)
+# ---------------------------------------------------------------- door / access facts (independent of smoke and inspection)
 _LOCK = re.compile(r"\b(locked|lock(?:ed)? (?:shut|tight)|jammed|barred|can'?t get in|couldn'?t get in|could not get in|cannot get in|"
                    r"can'?t open|couldn'?t open|could not open|no access|won'?t open)\b"
                    r"|заперт|закрыт\w*\s+на\s+ключ|не\s+(могу|смог\w*|получается)\s+(попасть|войти|открыть)|не\s+открыва|заклини", re.I)

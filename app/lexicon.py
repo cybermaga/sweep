@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-TOKEN_RE = re.compile(r"[A-Za-z0-9А-Яа-яЁё]+(?:['’][A-Za-z]+)?")      # v10: Cyrillic tokens (RU reports; room names stay as in the plan)
+TOKEN_RE = re.compile(r"[A-Za-z0-9А-Яа-яЁё]+(?:['’][A-Za-z]+)?")      # Cyrillic tokens (RU reports; room names stay as in the plan)
 
 PAIR_WORDS = {
     "east": "west", "west": "east", "left": "right", "right": "left",
@@ -32,12 +32,12 @@ INTENT = {"will", "going", "gonna", "need", "needs", "should", "please", "maybe"
           "let's", "lets", "may", "perhaps", "plan", "planning"}
 RETRACT = {"scratch", "disregard", "ignore", "cancel", "retract", "strike", "unchecked", "unconfirmed"}
 BOTH = {"both", "each"}
-# Round 10 · PERSON_INSIDE: a person / casualty reported inside a zone (the 4th, red status)
+# PERSON_INSIDE: a person / casualty reported inside a zone (the 4th, red status)
 PERSON = {"casualty", "injured", "wounded", "unconscious", "unresponsive", "conscious", "breathing", "bleeding",
           "victim", "hurt", "collapsed", "trapped", "someone's", "somebody's"}
 PERSON_PHRASES = [(w, x) for w in ("someone", "somebody", "person", "man", "woman", "child", "kid", "worker", "patient")
                   for x in ("inside", "down", "trapped", "here", "there", "still", "on", "in", "lying", "stuck")]
-# v10: "a person is in Mars Room" / "someone is still inside" (copula between the subject and the location word)
+# "a person is in Mars Room" / "someone is still inside" (copula between the subject and the location word)
 PERSON_PHRASES3 = [(w, "is", x) for w in ("someone", "somebody", "person", "man", "woman", "child", "kid", "worker", "patient")
                    for x in ("inside", "trapped", "still", "in", "lying", "stuck")]
 PERSON_ABSENT = {"no", "nobody", "none", "zero", "without", "nothing", "no-one"}
@@ -45,7 +45,7 @@ PERSON_ABSENT = {"no", "nobody", "none", "zero", "without", "nothing", "no-one"}
 ABSENCE_NOUNS = {"casualty", "smoke", "fire", "flame", "people", "person", "stowaway", "injury", "injured", "victim",
                  "intruder", "sign", "trace", "damage", "hazard", "leak", "gas", "fume", "odour", "odor", "spill",
                  "occupant", "passenger", "patient", "worker", "staff", "body", "movement"}
-# Round 11 · hazard / impassable path -> same wire meaning as LOCKED (code 4 = blocked, do not route through)
+# hazard / impassable path -> same wire meaning as LOCKED (code 4 = blocked, do not route through)
 HAZARD = {"smoke", "smoky", "blocked", "impassable", "flames", "burning", "flooded", "obstructed"}
 HAZARD_PHRASES = [("filled", "with", "smoke"), ("heavy", "smoke"), ("on", "fire"), ("no", "way", "through"),
                   ("ceiling", "collapsed"), ("roof", "collapsed"), ("wall", "collapsed"), ("has", "collapsed", "ceiling"),
@@ -65,7 +65,7 @@ INSPECT_NEG_TOKENS = {"unchecked", "never", "haven't", "hasn't", "uninspected", 
 INSPECT_NEG_PHRASES = [("still", "to"), ("to", "be", "checked"), ("yet", "to"), ("not", "yet"), ("pending",)]
 ONLY = {"only", "just"}
 
-# ---------------------------------------------------------------- v10 · Russian report vocabulary (same cue model, no new branch logic)
+# ---------------------------------------------------------------- Russian report vocabulary (same cue model, no new branch logic)
 # Room names are matched exactly as written in the venue plan; Russian predicates, negations, absence and correction markers below.
 POSITIVE |= {"чисто", "чист", "чиста", "пусто", "пуст", "пуста", "проверено", "проверена", "проверен", "осмотрено", "осмотрена", "осмотрен", "свободно"}
 POSITIVE_PHRASES += [("никого",), ("никого", "нет"), ("людей", "нет"), ("нет", "людей")]
@@ -298,7 +298,7 @@ def _hazard(norms: list[str]) -> bool:
     return False
 
 
-# v10: a hedge or condition earlier in the SAME sentence ("Probably, X is clear." / "Наверное, X чисто." / "If X is clear, …")
+# a hedge or condition earlier in the SAME sentence ("Probably, X is clear." / "Наверное, X чисто." / "If X is clear, …")
 # makes every following clause hypothetical, even when a comma splits it into its own sub-clause.
 HEDGE = {"probably", "maybe", "perhaps", "presumably", "hopefully", "might", "think", "guess", "assume", "if", "unless", "supposedly",
          "наверное", "возможно", "может", "вероятно", "кажется", "думаю", "видимо", "если", "якобы"}

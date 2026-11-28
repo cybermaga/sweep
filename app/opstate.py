@@ -1,4 +1,4 @@
-"""v10 · authoritative operational snapshot: orthogonal facts, exact inspection partition, history checkpoints, projection.
+"""Authoritative operational snapshot: orthogonal facts, exact inspection partition, history checkpoints, projection.
 
 The legacy reducer keeps its two compressed axes (inspection_status, door_access) for the 0x0x codecs and the legacy UI.
 On top of them every accepted quote also writes INDEPENDENT facts:

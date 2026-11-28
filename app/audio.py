@@ -30,7 +30,7 @@ def wav_info(path_or_bytes) -> dict:
             "duration_s": round(n / sr, 3) if sr else 0.0, "rms": rms}
 
 
-# v5.1 Gate 3: incident read-back is local-only by default (no Gradium API call even when GRADIUM_API_KEY is set)
+# incident read-back is local-only by default (no Gradium API call even when GRADIUM_API_KEY is set)
 LOCAL_ONLY_INCIDENT = os.environ.get("SWEEP_LOCAL_ONLY_INCIDENT", "1") != "0"
 
 

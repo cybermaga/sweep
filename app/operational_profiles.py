@@ -1,4 +1,4 @@
-"""v10 · explicit operational profiles and the policy / route evaluator built on them.
+"""Explicit operational profiles and the policy / route evaluator built on them.
 
 Three truth layers stay separate:
   geometry      — the manifest (rooms, floors, rects); never changed by a report.

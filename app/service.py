@@ -85,15 +85,15 @@ class Session:
     last_rev_of_slot: dict = field(default_factory=dict)
     clear_by: dict = field(default_factory=dict)      # slot -> callsign that last reported it clear
     confidence: dict = field(default_factory=dict)    # slot -> last model confidence
-    slot_observed_ts: dict = field(default_factory=dict)  # v5.1: slot -> unix time of the last state change (observation age in 0x05)
-    n_ops: int = 0                    # v9: accepted non-report mutations (protocol, phase, checklist, responder decisions)
-    hazards: dict = field(default_factory=dict)       # v9: slot -> "SMOKE" (compat view of facts[slot]["smoke"])
-    facts: dict = field(default_factory=dict)         # v10: slot -> independent smoke / door facts with evidence (opstate)
-    history: list = field(default_factory=list)       # v10: committed operational snapshots (replay source)
-    assignments: dict = field(default_factory=dict)   # v10: assignment id -> manual coordination record
-    slot_op_rev: dict = field(default_factory=dict)   # v10: slot -> op_rev of its last committed observation change
-    person_op_rev: dict = field(default_factory=dict) # v10: slot -> op_rev of its latest person-inside statement
-    profile: dict | None = None                       # v10: explicit operational profile bound to this manifest hash
+    slot_observed_ts: dict = field(default_factory=dict)  # slot -> unix time of the last state change (observation age in 0x05)
+    n_ops: int = 0                    # accepted non-report mutations (protocol, phase, checklist, responder decisions)
+    hazards: dict = field(default_factory=dict)       # slot -> "SMOKE" (compat view of facts[slot]["smoke"])
+    facts: dict = field(default_factory=dict)         # slot -> independent smoke / door facts with evidence (opstate)
+    history: list = field(default_factory=list)       # committed operational snapshots (replay source)
+    assignments: dict = field(default_factory=dict)   # assignment id -> manual coordination record
+    slot_op_rev: dict = field(default_factory=dict)   # slot -> op_rev of its last committed observation change
+    person_op_rev: dict = field(default_factory=dict) # slot -> op_rev of its latest person-inside statement
+    profile: dict | None = None                       # explicit operational profile bound to this manifest hash
 
     @property
     def op_rev(self) -> int:
@@ -139,9 +139,9 @@ class Service:
         from .protocols import Protocols
         self.field = Field(self)
         self.protocols = Protocols(self)
-        self.proposals: dict[str, dict] = {}            # v10: server-held report proposals (token -> proposal)
-        self.assignment_requests: dict[str, tuple] = {} # v10: request_id -> (assignment id, state) for idempotent retries
-        self.transfers: dict[str, dict] = {}            # v10: session -> {0x05 frame sha256: {op_rev, issued}} issued by this console
+        self.proposals: dict[str, dict] = {}            # server-held report proposals (token -> proposal)
+        self.assignment_requests: dict[str, tuple] = {} # request_id -> (assignment id, state) for idempotent retries
+        self.transfers: dict[str, dict] = {}            # session -> {0x05 frame sha256: {op_rev, issued}} issued by this console
         self._rebuild()
         self.inbox.resume_pending()
 
@@ -157,7 +157,7 @@ class Service:
         for s in self.sessions.values():
             s.profile = OP.load_for(s.manifest, s.sha)
             self.checkpoint(s, "start", "Simulation incident opened" if s.origin == "simulation" else "Incident opened", norm_iso(s.created_at))
-        # v10: one chronological replay of report events and operational field events -> identical op_rev + history after restart
+        # one chronological replay of report events and operational field events -> identical op_rev + history after restart
         items = []
         for k, ev in enumerate(self.store.all_events()):
             items.append((_iso_ts(ev.get("created_at")) or 0.0, 0, k, ev))
@@ -183,7 +183,7 @@ class Service:
             self.reports[r["report_id"]] = (r["content_hash"], json.loads(r["result_json"]))
 
     def _replay_field(self, s: "Session", r: dict):
-        """v9/v10: replay protocol / phase / checklist / responder / assignment events (chDB field_reports)."""
+        """v9/replay protocol / phase / checklist / responder / assignment events (chDB field_reports)."""
         if True:
             try:
                 d = json.loads(r["detail"] or "{}")
@@ -228,7 +228,7 @@ class Service:
         s.n_ops += 1
 
     def checkpoint(self, s: Session, kind: str, label: str, at: str | None = None):
-        """v10: store the complete committed operational snapshot at this op_rev (replay reads exactly this)."""
+        """store the complete committed operational snapshot at this op_rev (replay reads exactly this)."""
         st = self.protocols.get(s)
         mode, phase = self.protocols.mode(s)
         pending = [{"id": r["id"], "slot": r["slot"], "name": r["name"], "transcript": r["transcript"], "since_iso": r["since_iso"],
@@ -256,7 +256,7 @@ class Service:
                     s.clear_by.pop(ch["slot"], None)
                 if ch.get("confidence"):
                     s.confidence[ch["slot"]] = ch["confidence"]
-                OS.apply_change_facts(s.facts, ch, report_id, at_iso, ch.get("callsign"))     # v10: independent smoke / door facts
+                OS.apply_change_facts(s.facts, ch, report_id, at_iso, ch.get("callsign"))     # independent smoke / door facts
                 touched.add(ch["slot"])
                 if ch["after"]["inspection_status"] == "PERSON_INSIDE":
                     persons.add(ch["slot"])
@@ -295,7 +295,7 @@ class Service:
         return out
 
     def create_session(self, body: dict) -> dict:
-        sim = isinstance(body, dict) and body.get("simulation") is True           # v10: an armed rehearsal incident (labelled simulation)
+        sim = isinstance(body, dict) and body.get("simulation") is True           # an armed rehearsal incident (labelled simulation)
         if sim:
             body = {k: v for k, v in body.items() if k != "simulation"}
         if not isinstance(body, dict) or len(body) != 1 or not ({"preset"} == set(body) or {"manifest"} == set(body)):
@@ -336,7 +336,7 @@ class Service:
         with self.lock:
             if not session_uuid:
                 if not self.order:
-                    self.create_session({"preset": PRESET_IDS[0]})      # Round 11: Delta Campus is the initial venue
+                    self.create_session({"preset": PRESET_IDS[0]})      # Delta Campus is the initial venue
                 return self.sessions[self.order[-1]]
             s = self.sessions.get(session_uuid)
             if s is None:
@@ -403,7 +403,7 @@ class Service:
                "recheck": "{n}: not inspected, recheck required."}
 
     def submit_intent(self, body: dict) -> dict:
-        """v9: deterministic one-click room report (no model call). A canonical verbatim sentence goes through the same
+        """deterministic one-click room report (no model call). A canonical verbatim sentence goes through the same
         rules verifier, chDB journal, quote chain and idempotency as a spoken report."""
         need = {"session_uuid", "report_id", "slot", "intent"}
         if not (need <= set(body) <= need | {"callsign", "expected_op_rev"}):
@@ -417,7 +417,7 @@ class Service:
         name = s.manifest["zones"][slot]["name"]
         with self.lock:
             if body["report_id"] not in self.reports:
-                self._expect(s, body.get("expected_op_rev"), strict=False)     # v10: stale panels must reload, retries stay idempotent
+                self._expect(s, body.get("expected_op_rev"), strict=False)     # stale panels must reload, retries stay idempotent
             cur = s.state[slot]["inspection_status"]
         if it in ("clear", "recheck") and cur == "PERSON_INSIDE":
             raise ApiError(409, f"Open person-inside report in {name}: confirm evacuation / recheck first before marking clear"
@@ -605,7 +605,7 @@ class Service:
                 "issue": None if self.tts is not None else "TTS unavailable",
                 "_focus_group": group}
 
-    # ------------------------------------------------------------ v10 · analysis -> commit (no mutation before Apply)
+    # ------------------------------------------------------------ analysis -> commit (no mutation before Apply)
     PROPOSAL_TTL = 300
     ASSIGN_STATES = ("assigned", "acknowledged", "reported", "closed", "cancelled")
     ASSIGN_NEXT = {"assigned": {"acknowledged", "reported", "closed", "cancelled"}, "acknowledged": {"reported", "closed", "cancelled"},
@@ -743,7 +743,7 @@ class Service:
             self.tts.enqueue(rid, res["summary_text"])
         return out
 
-    # ------------------------------------------------------------ v10 · manual assignments (local coordination records)
+    # ------------------------------------------------------------ manual assignments (local coordination records)
     def assign(self, session_uuid: str, body: dict) -> dict:
         s = self._existing(session_uuid)
         if not isinstance(body, dict):
@@ -785,7 +785,7 @@ class Service:
             self.checkpoint(s, "assignment_set", f"{a['assignee']}: {a['task']} {s.manifest['zones'][a['slot']]['name']} ({a['state']})", e["ts"])
         return {"assignment": a, "duplicate": False, "op_rev": s.op_rev}
 
-    # ------------------------------------------------------------ v10 · one projection for every surface
+    # ------------------------------------------------------------ one projection for every surface
     def _ages(self, s: Session, observed: dict, now: float) -> dict:
         return {sl: max(0.0, now - t) for sl, t in observed.items()}
 
@@ -940,7 +940,7 @@ SCOPE_NOTICE = "Operational sweep session record only; not a building safety or 
 
 
 def closure_preview(svc: "Service", session_uuid: str) -> dict:
-    """v10: read-only view of what blocks a completed sweep (no journal row, no signature)."""
+    """read-only view of what blocks a completed sweep (no journal row, no signature)."""
     s = svc._existing(session_uuid)
     with svc.lock:
         lists = _zone_lists(s)
@@ -972,8 +972,8 @@ def signoff(svc: "Service", signer, session_uuid: str, reason: str | None = None
         topo = T.compute(s.manifest, s.state)
         nxt = topo.get("next_optimal_slot")
     exceptions = {k: lists[k] for k in ("unchecked", "locked", "person_inside", "unconfirmed")}
-    exceptions["prevention"] = svc.protocols.unverified(s)        # v4.2: mandatory prevention tasks (e.g. post-quake kitchen shutoff)
-    # v5.1 Gate 1: an unconfirmed responder report is an open exception — never a clean completion
+    exceptions["prevention"] = svc.protocols.unverified(s)        # mandatory prevention tasks (e.g. post-quake kitchen shutoff)
+    # an unconfirmed responder report is an open exception — never a clean completion
     exceptions["pending_responders"] = [{"id": r["id"], "slot": r["slot"], "name": r["name"], "transcript": r["transcript"], "since_iso": r["since_iso"]}
                                         for r in svc.field.responders.get(s.uuid, []) if r["status"] == "PENDING"]
     clean = not any(exceptions.values())
@@ -1002,7 +1002,7 @@ def signoff(svc: "Service", signer, session_uuid: str, reason: str | None = None
                  "override_reason": reason, "record": rec}
 
 
-# ---------------------------------------------------------------- v5.1 Gate 5 · signed Sweep Session Record
+# ---------------------------------------------------------------- signed Sweep Session Record
 RECORD_SCOPE = ("Authenticates session record bytes relative to a pinned coordinator key; not a qualified electronic signature, "
                 "regulatory compliance certificate, or re-entry authorisation.")
 

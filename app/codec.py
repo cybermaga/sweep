@@ -21,7 +21,7 @@ CODES = {
     3: ("UNCONFIRMED", "UNKNOWN"),
     4: ("UNCONFIRMED", "LOCKED"),
     5: ("UNCONFIRMED", "ACCESSIBLE"),
-    6: ("PERSON_INSIDE", "UNKNOWN"),   # Round 10: rescue status; the exact door axis stays in chDB/server frames
+    6: ("PERSON_INSIDE", "UNKNOWN"),   # rescue status; the exact door axis stays in chDB/server frames
     # 7 (0b111) stays RESERVED: a decoder must reject it
 }
 AXES_TO_CODE = {v: k for k, v in CODES.items()}
@@ -119,7 +119,7 @@ def decode(payload: str, n_zones: int) -> dict:
             "revision_seq": raw[4], "codes": codes, "delta": list(delta)}
 
 
-# ---------------------------------------------------------------- Round 11 · 0x03 Signed Warden Escape Broadcast
+# ---------------------------------------------------------------- 0x03 Signed Warden Escape Broadcast
 # 77 bytes = [0x03][site_hash:2][session_id][revision_seq][codes: 8 bytes = 21 zones x 3 bits][Ed25519 signature: 64]
 # The signature covers bytes 0..12. 77 bytes -> 103 base64url chars (no padding).
 SIGNED_VERSION = 0x03
@@ -195,7 +195,7 @@ def decode_signed(payload: str, n_zones: int, public_key) -> dict:
     return {"version": raw[0], "site_hash": (raw[1] << 8) | raw[2], "session_id": raw[3], "revision_seq": raw[4], "codes": codes}
 
 
-# ---------------------------------------------------------------- v4.2 · 0x04 Timestamped Signed Warden Frame (TTL anti-replay)
+# ---------------------------------------------------------------- 0x04 Timestamped Signed Warden Frame (TTL anti-replay)
 # 78 bytes = [0x04][site_hash:2][revision_seq][issued_ts: uint32 BE unix s][codes: 6 bytes = 16 zones x 3 bits][Ed25519: 64]
 # The signature covers bytes 0..13. 78 bytes -> exactly 104 base64url chars (no padding). Receivers reject frames older than 15 min.
 TS_VERSION = 0x04

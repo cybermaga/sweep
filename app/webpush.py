@@ -1,4 +1,4 @@
-"""Round 11 · Web Push for the lock-screen building alarm. RFC 8291 (aes128gcm message encryption) + RFC 8292 (VAPID, ES256).
+"""Web Push for the lock-screen building alarm. RFC 8291 (aes128gcm message encryption) + RFC 8292 (VAPID, ES256).
 
 Only the installed `cryptography` package is used. Subscriptions are stored under <data>/push/subscriptions.json, the VAPID
 P-256 key under <data>/keys/vapid_p256.pem (mode 0600). Push endpoints are allow-listed to the real browser push services

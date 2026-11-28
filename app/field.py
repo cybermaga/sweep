@@ -1,4 +1,4 @@
-"""Round 11 · field reports from wardens and building occupants, AI inspector feed, triage queue, signed broadcast.
+"""Field reports from wardens and building occupants, AI inspector feed, triage queue, signed broadcast.
 
 Three buckets for an unverified occupant (any person with the phone app):
   1. panic / hearsay / rumour / question / area-wide "all clear"  -> FILTERED_PANIC_OR_HEARSAY (never published)
@@ -52,7 +52,7 @@ class Field:
         self.rescue: dict[str, list] = {}        # session_uuid -> SOS entries
         self.seen_rate: dict[str, list] = {}     # device_id -> timestamps (anti-flood)
         self.responders: dict[str, list] = {}    # session_uuid -> responder return reports awaiting the coordinator
-        self.return_ids: dict[str, dict] = {}    # v10: session_uuid -> {return request_id: responder item id} (dedup of bound returns)
+        self.return_ids: dict[str, dict] = {}    # session_uuid -> {return request_id: responder item id} (dedup of bound returns)
 
     # ------------------------------------------------------------------ helpers
     def _log(self, s, role, device, transcript, outcome, bucket, detail: dict, caller: str):
@@ -157,7 +157,7 @@ class Field:
         caller = f"👤 OCCUPANT #{device[-4:].upper()}"
         zones0 = self._zones_named(s, tr)
         toks0 = L.tokenize(tr); c0 = L.cues(toks0, tr)
-        # v4.2: a rescue request is checked FIRST — "Someone trapped in Mars Room, can anyone help?" is never dropped as hearsay
+        # a rescue request is checked FIRST — "Someone trapped in Mars Room, can anyone help?" is never dropped as hearsay
         if SOS_RE.search(tr) or (c0.person and not PANIC_RE.search(tr)):
             return self._sos(s, device, tr, zones0, caller)
         # bucket 1 · panic, hearsay, rumour, questions, area-wide "all clear"
@@ -212,7 +212,7 @@ class Field:
         e = self._log(s, "occupant", device, tr, "NOTED_NOT_PUBLISHED", "noted", {"why": why}, caller)
         return {"outcome": "NOTED_NOT_PUBLISHED", "bucket": "noted", "why": why, "entry": e}
 
-    # ------------------------------------------------------------------ v4.2 · responder return reports (reverse audio, unsigned)
+    # ------------------------------------------------------------------ responder return reports (reverse audio, unsigned)
     def responder_report(self, s, body: dict) -> dict:
         """A field responder's phone has no console key: its acoustic report is only a REQUEST. It never changes the map
         or unlocks the sign-off until the human coordinator confirms it on the console."""
@@ -242,7 +242,7 @@ class Field:
                 self.responders.setdefault(s.uuid, []).insert(0, item)
                 if binding:
                     self.return_ids.setdefault(s.uuid, {})[binding["request_id"]] = item["id"]
-            self.svc.bump_op(s)                      # v10: a pending return is part of the operational snapshot
+            self.svc.bump_op(s)                      # a pending return is part of the operational snapshot
             item["received_op_rev"] = s.op_rev
         e = self._log(s, "responder", device, tr, "RESPONDER_REPORT_PENDING", "responder",
                       {"slot": slot, "responder_id": item["id"], **({"binding": binding} if binding else {})},
@@ -259,7 +259,7 @@ class Field:
             raise ApiError(404, "unknown responder report")
         if item["status"] != "PENDING":
             raise ApiError(409, f"already {item['status'].lower()}")
-        if reviewed_op_rev is not None and reviewed_op_rev != s.op_rev:        # v10: the decision binds the revision actually reviewed
+        if reviewed_op_rev is not None and reviewed_op_rev != s.op_rev:        # the decision binds the revision actually reviewed
             raise ApiError(409, f"stale review: the incident is now at op_rev {s.op_rev} (you reviewed {reviewed_op_rev}); review again")
         if decision == "dismiss":
             with self.svc.lock:
@@ -272,7 +272,7 @@ class Field:
         slot = item["slot"]
         if slot is None:
             raise ApiError(422, "the report names no room: dismiss it and ask the responder to repeat")
-        # v10: an old evacuation return never downgrades a newer person report (re-review required)
+        # an old evacuation return never downgrades a newer person report (re-review required)
         ref = (item.get("binding") or {}).get("op_rev", item.get("received_op_rev"))
         if ref is not None and s.person_op_rev.get(slot, -1) > ref and s.state[slot]["inspection_status"] == "PERSON_INSIDE":
             raise ApiError(409, f"newer person report in {item['name']} (op_rev {s.person_op_rev[slot]}) arrived after this return (op_rev {ref}): "
@@ -340,7 +340,7 @@ class Field:
         locked = s.state[slot]["door_access"] == "LOCKED"
         if locked and not on_scene:
             raise ApiError(409, f"{name} is locked: report the door open first, then evacuate")
-        # v5.1 Gate 1: journal exactly what was reported — an evacuation, not a search. The room goes to RECHECK
+        # journal exactly what was reported — an evacuation, not a search. The room goes to RECHECK
         # (UNCONFIRMED) and keeps its door state; green needs a separate "searched and empty" report.
         tr = f"Person evacuated from {name}; room not yet searched."
         res = self.svc.submit_report({"session_uuid": s.uuid, "report_id": uuid.uuid4().hex, "source": "triage",
@@ -361,7 +361,7 @@ class Field:
                 res = self.svc._process(s, "dry-" + uuid.uuid4().hex, "typed", eng, transcript)
             changes = [{"name": s.manifest["zones"][c["slot"]]["name"], "after": c["after"]}
                        for f in res["frames"] for c in f["changes"] if c["before"] != c["after"]]
-            final = {}                       # v5: what this engine reads from the words (last statement per room), even when the room already shows it
+            final = {}                       # what this engine reads from the words (last statement per room), even when the room already shows it
             for f in res["frames"]:
                 for c in f["changes"]:
                     final[c["slot"]] = {"slot": c["slot"], "name": s.manifest["zones"][c["slot"]]["name"], "after": c["after"], "quote": c.get("quote")}
@@ -388,7 +388,7 @@ def signed_snapshot(svc, signer, session_uuid: str | None, frame: int = 3) -> di
     with svc.lock:
         codes = svc.protocols.overlay(s, [codec.axes_code(s.state[i]["inspection_status"], s.state[i]["door_access"]) for i in range(s.n)])
         rseq, sid = s.revision_seq, s.session_id
-    if frame == 5 and s.n > codec.INC_MAX_ZONES:              # v9: honest limit, rooms are never truncated
+    if frame == 5 and s.n > codec.INC_MAX_ZONES:              # honest limit, rooms are never truncated
         raise ApiError(422, f"Acoustic 0x05 snapshot supports up to {codec.INC_MAX_ZONES} zones (this plan has {s.n})")
     if s.n > codec.SIGNED_MAX_ZONES:
         raise ApiError(422, f"signed broadcast carries up to {codec.SIGNED_MAX_ZONES} zones; use the 33-byte frame for this venue")
@@ -400,7 +400,7 @@ def signed_snapshot(svc, signer, session_uuid: str | None, frame: int = 3) -> di
         now = time.time()
         obs = [now - svc_ts for slot, svc_ts in s.slot_observed_ts.items() if s.state[slot]["inspection_status"] != "NO_REPORT" or s.state[slot]["door_access"] != "UNKNOWN"]
         obs_age = min(255, max(0, int(max(obs) if obs else 0)) // 10)
-        payload = codec.encode_inc(s.site_hash, codec.incident_id_of(s.uuid), s.op_rev, int(now), obs_age, codes, signer.key)   # v9: op_rev
+        payload = codec.encode_inc(s.site_hash, codec.incident_id_of(s.uuid), s.op_rev, int(now), obs_age, codes, signer.key)   # op_rev
     elif frame == 4:
         if s.n > codec.TS_MAX_ZONES:
             raise ApiError(422, f"timestamped frame carries up to {codec.TS_MAX_ZONES} zones")
