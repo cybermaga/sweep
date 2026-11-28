@@ -503,3 +503,32 @@ html body button.info-tip.info-tip:hover, html body button.info-tip.info-tip:foc
 /* 🧭 route summary in the room card */
 .route-out { margin-top: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(56, 189, 248, .3); background: rgba(56, 189, 248, .06); }
 .route-out p { margin: 0 0 6px; } .route-out .route-head { font-weight: 700; font-size: 15px; }
+
+/* ---------------------------------------------------------------- Tactical radar (4D Hologram): obsidian ground, blind-spot board, legend, radio words */
+body[data-world="hologram"] { --sp-bg: radial-gradient(circle at 50% 44%, #0a1018 0%, #05080d 62%, #020407 100%); --sp-edge: rgba(52, 211, 153, .2); --sp-line: rgba(52, 211, 153, .14); }
+body[data-world="hologram"] #stage { background-image: linear-gradient(rgba(52,211,153,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(52,211,153,.045) 1px, transparent 1px), radial-gradient(circle at 50% 44%, #0a1018 0%, #05080d 62%, #020407 100%) !important; background-size: 40px 40px, 40px 40px, auto !important; }
+.metrics .m-board b { color: #f59e0b !important; }
+.metrics .m-board span { display: inline-flex !important; flex-direction: column; line-height: 1.05 !important; }
+.metrics .m-board em { font-style: normal; font-weight: 800; letter-spacing: .06em; color: var(--sp-ink); }
+.metrics .m-board i { font-style: normal; font-weight: 600; letter-spacing: .08em; font-size: .82em; color: var(--sp-mute); }
+body[data-world="hologram"] .metrics .m-board b { color: #fbbf24 !important; text-shadow: 0 0 14px rgba(245,158,11,.45); }
+body[data-world="hologram"] .metrics .m-REPORTED_CLEAR b { color: #34d399 !important; } body[data-world="hologram"] .metrics .m-PERSON_INSIDE b { color: #fb7185 !important; }
+@media (min-width: 1100px) {
+  .sp-counts .metrics .m-board b { font-size: 30px !important; }
+  .sp-counts .metrics .m-board span, .sp-counts .metrics .m-board span * { font-size: 10.5px !important; }
+}
+.tac-bar { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 0; font: 600 12px/1.2 var(--sp-font); color: var(--sp-sub); pointer-events: none; }
+.tac-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; letter-spacing: .06em; font-size: 11px; }
+.tac-legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.tac-legend i { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+.tac-no i { background: #1a2028; outline: 1.5px solid #e2e8f0; outline-offset: -1.5px; } .tac-clear i { background: #10b981; } .tac-lock i { background: #f59e0b; } .tac-person i { background: #f43f5e; }
+body[data-world="apple"] .tac-no i { background: #fff; outline-color: #94a3b8; } body[data-world="apple"] .tac-clear i { background: #16794b; } body[data-world="apple"] .tac-lock i { background: #b86b11; } body[data-world="apple"] .tac-person i { background: #c81231; }
+.tac-radio { padding: 7px 12px; border-radius: 12px; background: var(--sp-glass); border: 1px solid var(--sp-edge); color: var(--sp-ink); font-weight: 500; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.tac-radio b { font-weight: 700; color: var(--sp-sub); } .tac-radio q { font-style: italic; } .tac-radio span { color: var(--sp-mute); }
+body[data-world="hologram"] .tac-radio { background: rgba(5, 12, 10, .78); border-color: rgba(52, 211, 153, .32); } body[data-world="hologram"] .tac-radio b { color: #6ee7b7; }
+@media (min-width: 1100px) {
+  body.immersive .tac-bar { position: fixed; left: 14px; right: 490px; bottom: 126px; z-index: 5; margin: 0; align-items: flex-start; }
+  body.immersive .tac-legend { padding: 5px 10px; border-radius: 999px; background: var(--sp-glass); border: 1px solid var(--sp-edge); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  body.immersive .tac-radio { max-width: min(760px, 100%); }
+  body.immersive.expanded .tac-bar { display: none; }
+}

@@ -331,12 +331,26 @@ function drawLeader() {
   safeFill(svg, `<path d="M${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" fill="none" stroke="#a57a45" stroke-width="1"/><circle cx="${x1}" cy="${y1}" r="3" fill="#fff8ee" stroke="#a57a45" stroke-width="1.2"/><circle cx="${x2}" cy="${y2}" r="2.5" fill="#a57a45"/>`);
 }
 
+// ------------------------------------------------------------------ colour legend + last radio words under the scene
+function renderTac() {
+  let bar = $('tacBar');
+  if (!bar) { bar = document.createElement('div'); bar.id = 'tacBar'; bar.className = 'tac-bar'; bar.setAttribute('aria-live', 'polite'); $('stage').after(bar); }
+  const words = (S.inbox || []).filter((x) => x.transcript).sort((a, b) => Date.parse(b.received_at || 0) - Date.parse(a.received_at || 0))[0];
+  const key = [['tac-no', local('UNCHECKED', 'НЕ ПРОВЕРЕНО')], ['tac-clear', local('CHECKED & CLEAR', 'ПРОВЕРЕНО · ЧИСТО')], ['tac-lock', local('RECHECK / LOCKED', 'ПЕРЕПРОВЕРКА / ЗАПЕРТО')], ['tac-person', local('PERSON INSIDE', 'ЧЕЛОВЕК ВНУТРИ')]];
+  safeFill(bar, `<div class="tac-legend">${key.map(([c, l]) => `<span class="${c}"><i></i>${esc(l)}</span>`).join('')}</div>`
+    + `<div class="tac-radio" title="${esc(words ? words.transcript : '')}"><b>🎙 ${esc(local('Radio', 'Рация'))}${words && words.callsign ? ' · ' + esc(words.callsign) : ''}:</b> `
+    + (words ? `<q>${esc(words.transcript)}</q>` : `<span>${esc(local('waiting for the first report', 'ждём первый доклад'))}</span>`) + '</div>');
+}
+
 // ------------------------------------------------------------------ header, counts, context
 function renderHeader() {
   const v = shown(); if (!v) return;
   const c = v.counts, n = v.n;
-  safeFill($('metrics'), [['PERSON_INSIDE', 'person'], ['UNCONFIRMED', 'recheck'], ['REPORTED_CLEAR', 'clear'], ['NO_REPORT', 'noReport']]
-    .map(([k, l]) => `<div class="metric m-${k}" data-k="${k}"><b>${c[k]}</b><span>${esc(t(l))}</span></div>`).join('') + `<div class="metric-of">${esc(t('ofRooms', n))}</div>`);
+  // the main board: rooms nobody has checked yet (blind spots), then compact clear / recheck / person
+  safeFill($('metrics'), `<div class="metric m-NO_REPORT m-board" data-k="NO_REPORT"><b>${c.NO_REPORT}</b><span><em>${esc(local('UNCHECKED', 'НЕ ПРОВЕРЕНО'))}</em><i>${esc(local('BLIND SPOTS LEFT', 'СЛЕПЫХ ЗОН'))}</i></span></div>`
+    + [['REPORTED_CLEAR', 'clear'], ['UNCONFIRMED', 'recheck'], ['PERSON_INSIDE', 'person']]
+      .map(([k, l]) => `<div class="metric m-${k}" data-k="${k}"><b>${c[k]}</b><span>${esc(t(l))}</span></div>`).join('') + `<div class="metric-of">${esc(t('ofRooms', n))}</div>`);
+  renderTac();
   const drill = S.sess.origin === 'simulation';
   $('kindTag').textContent = drill ? (lang() === 'ru' ? 'УЧЕНИЯ /' : 'DRILL /') : (lang() === 'ru' ? 'ИНЦИДЕНТ /' : 'LIVE /');
   $('railKind').textContent = drill ? t('drillTag') : t('liveTag'); $('mobKind').textContent = drill ? (lang() === 'ru' ? 'Учения' : 'Drill') : (lang() === 'ru' ? 'Инцидент' : 'Live');
@@ -660,8 +674,8 @@ async function spatialChrome() {
   const distilOn = /distil/i.test((h.Qwen || {}).detail || '');
   const aik = h.Aikido || {};
   safeFill($('techStrip'), [
-    chip('distil', '🧪', 'Distil Labs', distilOn ? local('4B LoRA on this Mac', '4B LoRA на этом Mac') : (st2.distil || {}).state === 'measured' ? local('measured · not loaded', 'замерена · не подгружена') : local('student pending', 'модель ожидается'), distilOn ? 'on' : 'plan'),
-    chip('gemini', '✦', 'Gemini', (st2.gemini || {}).state === 'ready' ? local('Day-0 & post-drill', 'подготовка и разбор') : local('not configured', 'не настроено'), (st2.gemini || {}).state === 'ready' ? 'on' : 'off'),
+    chip('distil', '🧪', 'Distil Labs', distilOn ? local('4B LoRA · local', '4B LoRA · локально') : (st2.distil || {}).state === 'measured' ? local('measured · idle', 'замерена') : local('student pending', 'модель ожидается'), distilOn ? 'on' : 'plan'),
+    chip('gemini', '✦', 'Gemini', (st2.gemini || {}).state === 'ready' ? local('plan & review', 'план и разбор') : local('not configured', 'не настроено'), (st2.gemini || {}).state === 'ready' ? 'on' : 'off'),
     chip('clickhouse', '🗄', 'ClickHouse', stOf(h.chDB) === 'ready' ? local('chDB journal', 'журнал chDB') : local('off', 'выкл.'), stOf(h.chDB) === 'ready' ? 'on' : 'off'),
     chip('gradium', '🔊', 'Gradium', stOf(h.Phonon) === 'ready' ? local('Phonon voice', 'голос Phonon') : local('captions only', 'только субтитры'), stOf(h.Phonon) === 'ready' ? 'on' : 'off'),
     chip('f13', '◇', 'F13', (h.F13 || {}).state === 'used' ? local('API verified', 'API подтверждён') : local('local .svg sheet', 'локальная схема .svg'), (h.F13 || {}).state === 'used' ? 'on' : 'plan'),

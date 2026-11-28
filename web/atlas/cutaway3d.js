@@ -32,15 +32,16 @@ const PAL = {
   apple: { bg: 'linear-gradient(155deg, #d9e3f1 0%, #eef3f9 48%, #dfe7f3 100%)', exposure: 0.98, hemi: [0xf8fafc, 0x94a3b8, 0.8], sun: [0xfff3db, 1.7], rim: [0x93c5fd, 0.4],
     slabTop: 0xeef2f7, slabSide: 0xb8c4d4, corridor: 0xe6ecf4, wall: [0xe4e9f1, 1], cap: 0xffffff, capE: 0x000000, spandrel: 0xcbd5e1, mullion: 0x56657a, glass: [0x7cc3f0, 0.26],
     door: [0xc28e5c, 0x000000, 0], frame: 0x7b8798, furn: [0xd2dae5, 0.95], stair: 0xd2dae5, lift: [0x60a5fa, 0.28], court: 0xc5d8c8, leaf: [0x3d7a54, 0x000000, 0], crown: [0x64748b, 0.55],
-    floor: 0xffffff, open: 0xeef2f6, clearF: 0xe2f1e7, personF: 0xf7dcdf, bloom: false, decor: false, shadow: true },
-  hologram: { bg: 'radial-gradient(circle at 50% 44%, #0c1626 0%, #050911 58%, #020408 100%)', exposure: 1.12, hemi: [0x60a5fa, 0x090d16, 0.6], sun: [0x93c5fd, 0.7], rim: [0x38bdf8, 0.75],
-    slabTop: 0x0b1320, slabSide: 0x070c15, corridor: 0x0f1928, wall: [0x1e334d, 0.46], cap: 0x5282b5, capE: 0x17304f, spandrel: 0x132033, mullion: 0x3b5878, glass: [0x38bdf8, 0.16],
-    door: [0x38bdf8, 0x0284c7, 0.3], frame: 0x476a8f, furn: [0x1e324a, 0.55], stair: 0x274060, lift: [0x38bdf8, 0.18], court: 0x091919, leaf: [0x10b981, 0x065f46, 0.25], crown: [0x7dd3fc, 0.7],
-    floor: 0x101b2b, open: 0x0d1724, clearF: 0x0d2d22, personF: 0x3a0d18, bloom: true, decor: true, shadow: false },
+    floor: 0xffffff, open: 0xeef2f6, clearF: 0xe2f1e7, personF: 0xf7dcdf, bloom: false, decor: false, shadow: true, ol: [0x94a3b8, C.clear, C.recheck, C.person], olOp: 0.6, tac: false },
+  // tactical radar: obsidian ground, matte graphite blind spots with a light wire edge, emerald clear, amber recheck/locked, scarlet person
+  hologram: { bg: 'radial-gradient(circle at 50% 44%, #0a1018 0%, #05080d 62%, #020407 100%)', exposure: 0.9, hemi: [0x94a3b8, 0x020407, 0.32], sun: [0xcbd5e1, 0.45], rim: [0x34d399, 0.4],
+    slabTop: 0x0b1016, slabSide: 0x05080d, corridor: 0x10161d, wall: [0x222a33, 0.55], cap: 0x46525e, capE: 0x0b1f18, spandrel: 0x141a21, mullion: 0x3c4a57, glass: [0x10b981, 0.1],
+    door: [0x34d399, 0x047857, 0.35], frame: 0x4b5a68, furn: [0x1f2830, 0.5], stair: 0x2a343e, lift: [0x0f3d2e, 0.1], court: 0x06140f, leaf: [0x10b981, 0x065f46, 0.3], crown: [0xb6c2cf, 0.55],
+    floor: 0x161b21, open: 0x12171d, clearF: 0x10b981, personF: 0x7f1d2d, bloom: true, decor: true, shadow: false, ol: [0xe2e8f0, 0x34d399, 0xf59e0b, 0xf43f5e], olOp: 0.92, tac: true },
   twilight: { bg: 'radial-gradient(circle at 50% 40%, #172030 0%, #0d131d 68%, #090d14 100%)', exposure: 1.06, hemi: [0x93c5fd, 0x0f172a, 0.85], sun: [0xfde68a, 1.4], rim: [0x60a5fa, 0.75],
     slabTop: 0x1e293b, slabSide: 0x0f172a, corridor: 0x243044, wall: [0x3a4a60, 0.9], cap: 0x94a3b8, capE: 0x000000, spandrel: 0x1e293b, mullion: 0x64748b, glass: [0xfde68a, 0.24],
     door: [0xd4a373, 0x000000, 0], frame: 0x64748b, furn: [0x3b495e, 0.82], stair: 0x475569, lift: [0x93c5fd, 0.26], court: 0x1a2e26, leaf: [0x2f6f4e, 0x000000, 0], crown: [0x94a3b8, 0.5],
-    floor: 0x2a3547, open: 0x223044, clearF: 0x183a2c, personF: 0x4a1622, bloom: false, decor: false, shadow: true },
+    floor: 0x2a3547, open: 0x223044, clearF: 0x183a2c, personF: 0x4a1622, bloom: false, decor: false, shadow: true, ol: [0x94a3b8, C.clear, C.recheck, C.person], olOp: 0.6, tac: false },
 };
 function savedWorld() { try { const w = localStorage.getItem('sweep.atlas.world'); return WORLDS.includes(w) ? w : 'hologram'; } catch { return 'hologram'; } }
 
@@ -193,6 +194,7 @@ export function createCutaway(host, manifest, geometry, opts = {}) {
   // ---------------------------------------------------------------- rooms
   const hatch = (col, bg) => canvasTex((g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = col; g.lineWidth = 10; for (let i = -w; i <= 2 * w; i += 30) { g.beginPath(); g.moveTo(i, h); g.lineTo(i + h, 0); g.stroke(); } });
   const recheckTex = hatch('rgba(184,107,17,0.78)', 'rgba(251,236,206,1)');
+  const recheckTac = hatch('rgba(245,158,11,0.95)', 'rgba(92,52,4,1)');
   const smokeTex = canvasTex((g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(80,76,70,0.55)'; for (let y = 6; y < h; y += 16) for (let x = (y / 16) % 2 ? 6 : 14; x < w; x += 16) { g.beginPath(); g.arc(x, y, 3.2, 0, Math.PI * 2); g.fill(); } });
   const enclosed = manifest.zones.filter((z) => !style[z.id]).map((z) => polys.get(z.slot));
   const built = new Set();
@@ -295,8 +297,28 @@ export function createCutaway(host, manifest, geometry, opts = {}) {
   }
   const crowns = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(crownPts), M.crown); root.add(crowns);
   // hologram decor: radar rings + coordinate grid under the model
-  for (const [r1, r2, op] of [[span * 0.62, span * 0.625, 0.32], [span * 0.7, span * 0.703, 0.16]]) { const ring = new THREE.Mesh(new THREE.RingGeometry(r1, r2, 128), new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: op })); ring.rotation.x = -Math.PI / 2; ring.position.y = -SLAB - 0.02; decor.add(ring); }
-  { const gp = []; const g = span * 0.75; for (let k = -g; k <= g; k += span / 12) { gp.push(new THREE.Vector3(k, -SLAB - 0.04, -g), new THREE.Vector3(k, -SLAB - 0.04, g), new THREE.Vector3(-g, -SLAB - 0.04, k), new THREE.Vector3(g, -SLAB - 0.04, k)); } decor.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gp), new THREE.LineBasicMaterial({ color: 0x1e3a5f, transparent: true, opacity: 0.35 }))); }
+  { // graduated 360° compass ring: ticks every 5° (long every 15°), bearings every 30°, cardinal 000 · 090 · 180 · 270
+    const tex = canvasTex((g, w) => {
+      const c = w / 2, R = w * 0.44; g.clearRect(0, 0, w, w); g.translate(c, c);
+      g.strokeStyle = 'rgba(52,211,153,0.55)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = 'rgba(52,211,153,0.22)'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, R * 0.9, 0, Math.PI * 2); g.stroke();
+      for (let d = 0; d < 360; d += 5) {
+        const a = (d - 90) * Math.PI / 180, major = d % 15 === 0, card = d % 90 === 0, L = card ? 46 : major ? 30 : 14;
+        g.strokeStyle = card ? 'rgba(110,231,183,0.95)' : major ? 'rgba(52,211,153,0.75)' : 'rgba(52,211,153,0.42)'; g.lineWidth = card ? 5 : major ? 3 : 2;
+        g.beginPath(); g.moveTo(Math.cos(a) * R, Math.sin(a) * R); g.lineTo(Math.cos(a) * (R - L), Math.sin(a) * (R - L)); g.stroke();
+        if (d % 30 === 0) {
+          g.save(); g.translate(Math.cos(a) * (R + (card ? 44 : 34)), Math.sin(a) * (R + (card ? 44 : 34))); g.rotate(a + Math.PI / 2);
+          g.fillStyle = card ? 'rgba(167,243,208,0.98)' : 'rgba(52,211,153,0.7)'; g.font = `${card ? 700 : 500} ${card ? 46 : 30}px ui-monospace, Menlo, monospace`;
+          g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(d).padStart(3, '0'), 0, 0); g.restore();
+        }
+      }
+    }, 2048, 2048);
+    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const size = span * 0.68 / 0.44;
+    const dial = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+    dial.rotation.x = -Math.PI / 2; dial.position.y = -SLAB - 0.02; decor.add(dial);
+  }
+  { const gp = []; const g = span * 0.75; for (let k = -g; k <= g; k += span / 12) { gp.push(new THREE.Vector3(k, -SLAB - 0.04, -g), new THREE.Vector3(k, -SLAB - 0.04, g), new THREE.Vector3(-g, -SLAB - 0.04, k), new THREE.Vector3(g, -SLAB - 0.04, k)); } decor.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gp), new THREE.LineBasicMaterial({ color: 0x14532d, transparent: true, opacity: 0.32 }))); }
 
   // ---------------------------------------------------------------- camera + orbit (drag anywhere, incl. over rooms; tap selects)
   const controls = new OrbitControls(cam, el);
@@ -337,6 +359,7 @@ export function createCutaway(host, manifest, geometry, opts = {}) {
     M.court.color.setHex(P.court); M.leaf.color.setHex(P.leaf[0]); M.leaf.emissive.setHex(P.leaf[1]); M.leaf.emissiveIntensity = P.leaf[2];
     M.crown.color.setHex(P.crown[0]); M.crown.opacity = P.crown[1]; M.arc.color.setHex(P.mullion);
     decor.visible = P.decor; catcher.visible = P.shadow;
+    for (const r of rooms.values()) { r.person.children.forEach((m, k) => { if (k) m.material.color.setHex(P.ol[3]); }); r.clearRing.children.forEach((l) => l.material.color.setHex(P.ol[1])); r.outline.material.opacity = P.olOp; }
     if (P.bloom) ensureComposer();
     if (current) api.paint(current.zones, current.extra); else for (const r of rooms.values()) r.fillMat.color.setHex(r.style === 'open' ? P.open : P.floor);
     renderer.shadowMap.needsUpdate = true; draw(); return world;
@@ -396,10 +419,10 @@ export function createCutaway(host, manifest, geometry, opts = {}) {
     for (const z of zones) {
       const r = rooms.get(z.slot); if (!r) continue;
       const ins = z.inspection;
-      const map = ins === 'UNCONFIRMED' ? recheckTex : null;
+      const map = ins === 'UNCONFIRMED' ? (P.tac ? recheckTac : recheckTex) : null;
       if (r.fillMat.map !== map) { r.fillMat.map = map; r.fillMat.needsUpdate = true; }
       r.fillMat.color.setHex(ins === 'PERSON_INSIDE' ? P.personF : ins === 'REPORTED_CLEAR' ? P.clearF : ins === 'UNCONFIRMED' ? 0xffffff : (r.style === 'open' ? P.open : P.floor));
-      r.outline.material.color.setHex(ins === 'NO_REPORT' ? 0x94a3b8 : ins === 'REPORTED_CLEAR' ? C.clear : ins === 'PERSON_INSIDE' ? C.person : C.recheck);
+      r.outline.material.color.setHex(ins === 'REPORTED_CLEAR' ? P.ol[1] : ins === 'PERSON_INSIDE' ? P.ol[3] : ins === 'NO_REPORT' ? P.ol[0] : P.ol[2]);
       r.clearRing.visible = ins === 'REPORTED_CLEAR';
       r.person.visible = ins === 'PERSON_INSIDE';
       const locked = z.door === 'LOCKED';                                             // only a committed fact shuts the door
