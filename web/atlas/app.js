@@ -180,7 +180,8 @@ const immersive = () => window.matchMedia('(min-width: 1100px)').matches;
 // Reference layout (≥1100 px): existing controls are MOVED (ids and handlers kept) into three top pills, a sub-row of incident types,
 // a bottom dock of quick actions and a vertical camera rail; on narrow screens every node returns to its original place.
 const SPMOVE = [['#navBack', 'spBrand'], ['.studio-brand', 'spId'], ['#netBadge', 'spBrand'], ['.floor-info', 'spSub'], ['.world-switch', 'spWorld'], ['#metrics', 'spCounts'], ['#routeLanguage', 'spCounts'],
-  ['#regimes', 'spSub'], ['#regimeLine', 'spSub'], ['#toolRadio', 'spDock'], ['#toolShare', 'spDock'], ['#toolAI', 'spDock'], ['#toolInstr', 'spDock'], ['#railTeam', 'spDock'], ['#recordBtn', 'spDock'], ['#mapTools', 'spRail']];
+  ['#regimes', 'spSub'], ['#regimeLine', 'spSub'], ['#toolRadio', 'spDock'], ['#toolAI', 'spDock'], ['#toolShare', 'spDock'], ['#toolFinish', 'spDock'], ['#toolCompliance', 'spDock'],
+  ['#toolPrepare', 'spMoreList'], ['#toolInstr', 'spMoreList'], ['#railTeam', 'spMoreList'], ['#recordBtn', 'spMoreList'], ['#incidentMenu', 'spMoreList'], ['#mapTools', 'spRail']];
 const spHome = new Map();
 function spatialLayout(on) {
   let root = document.getElementById('spTop');
@@ -189,7 +190,20 @@ function spatialLayout(on) {
     root = mk('spTop', 'sp-top', document.body);
     mk('spBrand', 'sp-pill sp-brand', root); mk('spWorld', 'sp-pill sp-world', root); mk('spCounts', 'sp-pill sp-counts', root);
     mk('spSub', 'sp-sub', document.body); mk('spDock', 'sp-pill sp-dock', document.body); mk('spRail', 'sp-rail', document.body);
-    const fit = document.createElement('button'); fit.type = 'button'; fit.id = 'spFit'; fit.onclick = () => cam('fit'); document.getElementById('spDock').append(fit);
+    // one dock: five primary actions + "More ▾" (secondary actions keep their ids, only their place changes)
+    const more = document.createElement('details'); more.id = 'spMore'; more.className = 'sp-more';
+    const sum = document.createElement('summary'); sum.id = 'spMoreLabel'; more.append(sum);
+    const list = document.createElement('div'); list.id = 'spMoreList'; list.className = 'sp-more-list'; more.append(list);
+    document.getElementById('spDock').append(more);
+    document.addEventListener('pointerdown', (e) => { if (more.open && !more.contains(e.target)) more.open = false; }, true);
+    const fit = document.createElement('button'); fit.type = 'button'; fit.id = 'spFit'; fit.onclick = () => { more.open = false; cam('fit'); }; list.append(fit);
+    // camera: zoom, fit and expand stay visible; rotate / tilt / focus fold behind one button (the model still orbits by mouse and trackpad)
+    const tools = document.getElementById('mapTools');
+    if (tools && !document.getElementById('camMore')) {
+      const cm = document.createElement('button'); cm.type = 'button'; cm.id = 'camMore'; cm.className = 'map-tool cam-more'; cm.setAttribute('aria-expanded', 'false');
+      cm.onclick = () => { const open = !tools.classList.contains('cam-open'); tools.classList.toggle('cam-open', open); cm.setAttribute('aria-expanded', String(open)); };
+      tools.querySelector('.zoom-box')?.after(cm);
+    }
     const idb = document.createElement('div'); idb.id = 'spId'; idb.className = 'sp-id'; document.getElementById('spBrand').append(idb);
     const venue = document.createElement('span'); venue.id = 'spVenue'; venue.className = 'sp-venue'; idb.after(venue); venue.remove(); idb.append(venue);
   }
@@ -199,6 +213,7 @@ function spatialLayout(on) {
     if (on) { const d = document.getElementById(dest); if (node.parentElement !== d) d.append(node); }
     else { const mark = spHome.get(sel); if (mark && node.previousSibling !== mark) mark.after(node); }
   }
+  const moreBox = document.getElementById('spMore'); if (on && moreBox) document.getElementById('spDock').append(moreBox);   // "More ▾" stays last
   if (root) for (const id of ['spTop', 'spSub', 'spDock', 'spRail']) { const e = document.getElementById(id); if (e) e.hidden = !on; }
   if (on) {
     const venue = document.getElementById('spVenue'); if (venue && S.manifest) venue.textContent = `${(S.manifest.name || '').split('—')[0].trim()} · ${S.manifest.zones.length} ${local('rooms', 'помещений')}`;
@@ -207,6 +222,8 @@ function spatialLayout(on) {
     const tr = document.getElementById('toolRadio'); if (tr) safeFill(tr, `🎙 ${esc(local('iPhone radio', 'Рация iPhone'))}`);
     const sb = document.getElementById('shareBtn'); if (sb) safeFill(sb, `✈ ${esc(local('Share the map', 'Передать карту'))}`);
     const ai = document.getElementById('toolAI'); if (ai) safeFill(ai, `✦ ${esc(local('Offline AI', 'Офлайн-ИИ'))}`);
+    const ml = document.getElementById('spMoreLabel'); if (ml) ml.textContent = local('More ▾', 'Ещё ▾');
+    const cm = document.getElementById('camMore'); if (cm) { cm.textContent = '🎥 ⋯'; cm.title = local('Rotate, tilt, focus (or drag the model)', 'Поворот, наклон, фокус (или тяните модель)'); cm.setAttribute('aria-label', cm.title); }
   }
 }
 function immersiveInsets() {
@@ -589,8 +606,13 @@ async function spatialChrome() {
   const wname = { hologram: local('4D Hologram', '4D Голограмма'), apple: local('Apple 3D', 'Apple 3D'), twilight: local('Evening', 'Вечер') };
   document.querySelectorAll('.world-switch [data-world]').forEach((b) => { b.textContent = ({ hologram: '✦ ', apple: '☀ ', twilight: '◐ ' })[b.dataset.world] + wname[b.dataset.world]; b.setAttribute('aria-pressed', String(b.dataset.world === world)); b.title = { apple: local('Daylight model', 'Дневной макет'), hologram: local('4D hologram', '4D голограмма'), twilight: local('Evening model', 'Вечерний макет') }[b.dataset.world]; b.onclick = () => { if (S.scene && S.scene.setWorld) S.scene.setWorld(b.dataset.world); else { try { localStorage.setItem('sweep.atlas.world', b.dataset.world); } catch { /* */ } } spatialChrome(); }; });
   const mode = S.live ? S.live.mode : 'none', names = t('modes');
-  safeFill($('regimes'), Object.keys(REGIME).map((k) => `<button type="button" data-mode="${k}" aria-pressed="${k === mode}" ${S.replay != null || !S.live ? 'disabled' : ''}><span aria-hidden="true">${REGIME[k][0]}</span> ${esc(names[k] || k)}</button>`).join(''));
-  $('regimes').querySelectorAll('[data-mode]').forEach((b) => { b.onclick = () => { if (b.dataset.mode === mode) return; const ms = $('modeSel'); ms.value = b.dataset.mode; ms.dispatchEvent(new Event('change')); }; });
+  const cur = REGIME[mode] || REGIME.none, locked = S.replay != null || !S.live;
+  safeFill($('regimes'), `<button type="button" class="regime-cur" aria-haspopup="true" aria-expanded="false" ${locked ? 'disabled' : ''}><span aria-hidden="true">${cur[0]}</span> ${esc(names[mode] || mode)} ▾</button><div class="regime-menu" role="menu" hidden>`
+    + Object.keys(REGIME).map((k) => `<button type="button" role="menuitemradio" data-mode="${k}" aria-pressed="${k === mode}" aria-checked="${k === mode}" ${locked ? 'disabled' : ''}><span aria-hidden="true">${REGIME[k][0]}</span> ${esc(names[k] || k)}</button>`).join('') + '</div>');
+  const rCur = $('regimes').querySelector('.regime-cur'), rMenu = $('regimes').querySelector('.regime-menu');
+  rCur.onclick = () => { rMenu.hidden = !rMenu.hidden; rCur.setAttribute('aria-expanded', String(!rMenu.hidden)); };
+  if (!$('regimes').dataset.outside) { $('regimes').dataset.outside = '1'; document.addEventListener('pointerdown', (e) => { const m = $('regimes').querySelector('.regime-menu'); if (m && !m.hidden && !$('regimes').contains(e.target)) { m.hidden = true; $('regimes').querySelector('.regime-cur')?.setAttribute('aria-expanded', 'false'); } }, true); }
+  $('regimes').querySelectorAll('[data-mode]').forEach((b) => { b.onclick = () => { rMenu.hidden = true; if (b.dataset.mode === mode) return; const ms = $('modeSel'); ms.value = b.dataset.mode; ms.dispatchEvent(new Event('change')); }; });
   $('regimeLine').textContent = (REGIME[mode] || REGIME.none)[lang() === 'ru' ? 2 : 1];
   if (!healthCache || Date.now() - healthCache.t > 30000) {
     const [h, st] = await Promise.all([api('/api/health').catch(() => null), api('/api/stack').catch(() => null)]); healthCache = { t: Date.now(), h, st };
@@ -603,18 +625,20 @@ async function spatialChrome() {
   const stOf = (x) => (x && x.state) || 'off';
   const pill = (icon, name, status, lvl) => `<span class="tp tp-${lvl}" title="${esc(status)}"><b>${icon} ${esc(name)}</b><small>${esc(status)}</small></span>`;
   const qw = ((h.Qwen || {}).detail || '').replace(/^model /, '').replace(/-Q4_K_M\.gguf$|\.gguf$/, '') || 'Qwen';
+  // the six partners in one line, each with its measured state (green = in use now, amber = available / pending, grey = off)
+  const st2 = healthCache.st || {};
+  const chip = (key, icon, name, status, lvl) => `<span class="tp tp-${lvl}" data-partner="${key}" tabindex="0" aria-label="${esc(name + ' — ' + status)}"><b>${icon} ${esc(name)}</b><small>${esc(status)}</small></span>`;
+  const distilOn = /distil/i.test((h.Qwen || {}).detail || '');
+  const aik = h.Aikido || {};
   safeFill($('techStrip'), [
-    pill('🎙', 'MLX Whisper', stOf(h.Whisper) === 'ready' ? local('local, on this Mac', 'локально, на этом Mac') : local('off', 'выкл.'), stOf(h.Whisper) === 'ready' ? 'on' : 'off'),
-    pill('🧠', qw, stOf(h.Qwen) === 'ready' ? local('local model', 'локальная модель') : local('off', 'выкл.'), stOf(h.Qwen) === 'ready' ? 'on' : 'off'),
-    pill('🧪', 'Distil Labs', local('training planned', 'обучение запланировано'), 'plan'),
-    pill('👤', local('Coordinator Apply', 'Решение координатора'), local('a person decides', 'решает человек'), 'on'),
-    pill('🗄', 'ClickHouse chDB', stOf(h.chDB) === 'ready' ? local('local journal', 'локальный журнал') : local('off', 'выкл.'), stOf(h.chDB) === 'ready' ? 'on' : 'off'),
-    pill('🔊', 'Gradium Phonon', stOf(h.Phonon) === 'ready' ? local('local voice', 'локальный голос') : local('off', 'выкл.'), stOf(h.Phonon) === 'ready' ? 'on' : 'off'),
-    pill('🔐', 'Ed25519', local('signed map', 'подписанная карта'), 'on'),
-    pill('◇', 'F13 SVG', (h.F13 && h.F13.state === 'used') ? local('used / verified', 'используется / проверено') : local('local SVG ready · API optional', 'локальный SVG готов · API опционально'), (h.F13 && h.F13.state === 'used') ? 'on' : 'plan'),
-    pill('🛡', 'Aikido', (h.Aikido && h.Aikido.state === 'verified') ? `${local('scan', 'скан')}: ${h.Aikido.open_issues} ${local('open', 'открыто')} · ${local('internal gates', 'внутр. проверки')} 29/29` : (h.Aikido && h.Aikido.state === 'report') ? local('Aikido report on file · internal gates 29/29', 'отчёт Aikido получен · внутр. проверки 29/29') : (h.Aikido && h.Aikido.state === 'remediated') ? `${h.Aikido.before.groups} ${local('groups fixed · re-scan pending', 'групп исправлено · ждёт пересканирования')}` : local('no report yet · own checks 29/29', 'отчёта пока нет · свои проверки 29/29'), (h.Aikido && ((h.Aikido.state === 'verified' && h.Aikido.open_issues === 0) || h.Aikido.state === 'report')) ? 'on' : 'plan'),
-    pill('✦', 'Gemini Day-0', (healthCache.st && healthCache.st.gemini && healthCache.st.gemini.state === 'ready') ? local('optional import ready', 'импорт доступен') : local('optional · not used', 'опционально · не использовался'), 'plan'),
-  ].join('') + `<span class="tp-note">${esc(local('Doors, trees and furniture in 3D are an illustration, not surveyed exits.', 'Двери, деревья и мебель в 3D — иллюстрация, а не проверенные выходы.'))}</span>`);
+    chip('distil', '🧪', 'Distil Labs', distilOn ? local('student on this Mac', 'модель на этом Mac') : local('student pending · base Qwen', 'модель ожидается · база Qwen'), distilOn ? 'on' : 'plan'),
+    chip('gemini', '✦', 'Gemini', (st2.gemini || {}).state === 'ready' ? local('Day-0 & post-drill', 'подготовка и разбор') : local('not configured', 'не настроено'), (st2.gemini || {}).state === 'ready' ? 'on' : 'off'),
+    chip('clickhouse', '🗄', 'ClickHouse', stOf(h.chDB) === 'ready' ? local('chDB journal', 'журнал chDB') : local('off', 'выкл.'), stOf(h.chDB) === 'ready' ? 'on' : 'off'),
+    chip('gradium', '🔊', 'Gradium', stOf(h.Phonon) === 'ready' ? local('Phonon voice', 'голос Phonon') : local('captions only', 'только субтитры'), stOf(h.Phonon) === 'ready' ? 'on' : 'off'),
+    chip('f13', '◇', 'F13', (h.F13 || {}).state === 'used' ? local('API verified', 'API подтверждён') : local('local .svg sheet', 'локальная схема .svg'), (h.F13 || {}).state === 'used' ? 'on' : 'plan'),
+    chip('aikido', '🛡', 'Aikido', aik.state === 'verified' ? `${local('scan', 'скан')}: ${aik.open_issues} ${local('open', 'открыто')}` : local('scan pending', 'скан ожидается'), aik.state === 'verified' && aik.open_issues === 0 ? 'on' : 'plan'),
+  ].join(''));
+  $('techStrip').title = local('Doors, trees and furniture in 3D are an illustration, not surveyed exits.', 'Двери, деревья и мебель в 3D — иллюстрация, а не проверенные выходы.');
 }
 function renderSource() {
   const el = $('sourceView'); if (el.dataset.for === S.sess.sha) return; el.dataset.for = S.sess.sha;

@@ -268,7 +268,7 @@ html body button.info-tip.info-tip:hover, html body button.info-tip.info-tip:foc
 #infoPop p { margin: 0; color: #e8f1ff !important; }
 @media print { .info-tip, #infoPop { display: none !important; } }
 /* In the dock and the camera rail the badge sits on the button's corner and takes no width, so nothing is pushed off-screen. */
-html body .sp-dock button.info-tip.info-tip { width: 15px !important; height: 15px !important; font-size: 10px !important; margin: -26px -3px 0 -12px !important; position: relative; z-index: 2; background: #0f1a2b !important; }
+/* dock badges sit in the normal flow now (no negative-margin overlap) */
 
 /* ================= Sapphire hologram palette (28.11): one dark-blue glass system on start, prepare, sheets and demo =================
    Dark worlds only (hologram / evening). Paper stays only where content is paper: .qr-block cards, the evidence print preview, door labels. */
@@ -446,3 +446,56 @@ html body .sp-dock button.info-tip.info-tip { width: 15px !important; height: 15
 #infoPop .ip-status { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid rgba(56, 189, 248, .18); font-size: 12px; }
 #infoPop .ip-status.ok { color: #6ee7b7 !important; } #infoPop .ip-status.pending { color: #fcd34d !important; }
 .info-tip:focus-visible { outline: 2px solid #38bdf8 !important; outline-offset: 2px; }
+
+/* ===== Clean focus: one dock, folded camera, regime capsule, six partner chips (28 Nov) ===== */
+@media (min-width: 1100px) {
+  body.immersive .desk-footer { display: none !important; }                         /* its actions live in the dock and in "More ▾" */
+  .sp-dock { display: flex; align-items: center; flex-wrap: nowrap; overflow: visible !important; }
+  .sp-dock > button, .sp-dock > a, .sp-dock > span > button, .sp-dock > .sp-more > summary { min-height: 38px; padding: 6px 12px; border-radius: 999px !important; border: 0 !important;
+    background: transparent !important; box-shadow: none !important; font: 600 13px/1 var(--sp-font) !important; color: var(--sp-ink) !important; text-decoration: none !important;
+    white-space: nowrap; display: inline-flex; align-items: center; cursor: pointer; }
+  .sp-dock > button:hover, .sp-dock > a:hover, .sp-dock > .sp-more > summary:hover { background: rgba(127, 127, 127, .14) !important; }
+  .sp-dock #toolShare { display: inline-flex; }
+  .sp-dock > .info-tip { margin: 0 4px 0 -2px !important; }
+  .sp-more { position: relative; } .sp-more > summary { list-style: none; } .sp-more > summary::-webkit-details-marker { display: none; }
+  .sp-more-list { position: absolute; bottom: calc(100% + 10px); right: 0; min-width: 230px; display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: 16px;
+    background: rgba(9, 16, 28, .97) !important; border: 1px solid rgba(56, 189, 248, .3); box-shadow: 0 18px 44px rgba(0, 0, 0, .5); z-index: 30; }
+  .sp-more-list > button, .sp-more-list summary, .sp-more-list details button { justify-content: flex-start; text-align: left; width: 100%; min-height: 36px; padding: 6px 12px !important;
+    border-radius: 10px !important; border: 0 !important; background: transparent !important; color: #e8f1ff !important; font: 600 13px/1.2 var(--sp-font) !important; cursor: pointer; }
+  .sp-more-list > button:hover, .sp-more-list summary:hover, .sp-more-list details button:hover { background: rgba(56, 189, 248, .14) !important; }
+  .sp-more-list .incident-menu { position: static; } .sp-more-list .incident-menu > div { position: static !important; display: flex; flex-direction: column; box-shadow: none !important; background: transparent !important; border: 0 !important; padding: 0 0 0 10px !important; }
+  /* camera: zoom / fit / expand visible, rotate · tilt · focus behind 🎥 ⋯ */
+  #mapTools .map-tool[data-cam] { display: none !important; }
+  #mapTools.cam-open .map-tool[data-cam] { display: inline-flex !important; }
+  #mapTools .cam-more { font-size: 12px; }
+  /* regime capsule */
+  #regimes { position: relative; display: inline-flex; }
+  #regimes .regime-menu { position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; display: flex; flex-direction: column; gap: 2px; min-width: 230px; padding: 8px; border-radius: 16px;
+    background: rgba(9, 16, 28, .97) !important; border: 1px solid rgba(56, 189, 248, .3); box-shadow: 0 18px 44px rgba(0, 0, 0, .5); }
+  #regimes .regime-menu[hidden] { display: none !important; }
+  #regimes .regime-menu button { justify-content: flex-start; width: 100%; }
+  /* six partner chips: one line, never clipped, between the left edge and the report desk */
+  body.immersive #techStrip { display: flex !important; flex-wrap: nowrap !important; gap: 6px; overflow: visible !important; right: auto !important; max-width: calc(100vw - 520px); }
+  body.immersive #techStrip .tp { flex: 0 1 auto; min-width: 0; padding: 3px 9px !important; cursor: help; }
+  body.immersive #techStrip .tp small { display: block; max-width: 13ch; overflow: hidden; text-overflow: clip; white-space: nowrap; font-size: 10.5px; }
+  body.immersive #techStrip .tp b { white-space: nowrap; font-size: 12px; }
+  body.immersive #techStrip .tp:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+}
+@media (min-width: 1100px) and (max-width: 1365px) {
+  body.immersive #techStrip .tp small { display: none; }                         /* name + status dot colour only on narrow laptops */
+  .sp-dock > button, .sp-dock > a, .sp-dock > .sp-more > summary { padding: 6px 9px; font-size: 12.5px !important; }
+  .sp-dock { max-width: none !important; }                                         /* the report desk ends above the dock */
+}
+@media (min-width: 1100px) { .sp-dock { max-width: none !important; } }
+/* phone-width console: the demo is on the start screen; the floating button must not cover the header */
+@media (max-width: 1099px) { body:not(:has(#start:not([hidden]))) #demoLaunch { display: none !important; } }
+/* "View report / Room details" jump bar: readable in every world */
+#readRoom { background: rgba(12, 22, 38, .92) !important; color: #e8f1ff !important; border: 1px solid rgba(56, 189, 248, .35) !important; }
+#readRoom * { color: #e8f1ff !important; }
+/* start screen: the 60-second demo is the clear first step; the other cards are calmer */
+@media screen {
+  html body #start .start-hero { padding: 22px 26px !important; border-color: rgba(56, 189, 248, .55) !important; box-shadow: 0 0 0 1px rgba(56, 189, 248, .25), 0 22px 60px rgba(10, 108, 255, .18) !important; }
+  html body #start .start-hero #stDemo { font-size: 17px !important; padding: 14px 22px !important; }
+  html body #start :is(.start-card, .start-live, .start-recent) { opacity: .92; }
+  html body #start :is(.start-live, .start-recent) { box-shadow: none !important; }
+}

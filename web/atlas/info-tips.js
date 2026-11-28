@@ -52,28 +52,22 @@ const PARTNERS = {
   },
 };
 
-// [selector, title EN, title RU, text EN, text RU, partner?]
+// [selector, title EN, title RU, text EN, text RU, partner?, inline?]
 const TIPS = [
   ['#netBadge', 'Network', 'Сеть', 'Speech, report understanding, voice and the journal run on this Mac; no cloud AI service is called during an incident. With the public HTTPS bridge on, phone traffic reaches this Mac through a tunnel and leaves the building network.', 'Речь, разбор докладов, голос и журнал работают на этом Mac; облачные ИИ-сервисы во время инцидента не вызываются. С публичным HTTPS-мостом трафик телефонов идёт через туннель и выходит из сети здания.', 'aikido'],
-  ['#spWorld', '3D views', '3D-виды', 'Three lightings of the same 3D model. Rooms, walls and statuses come from the plan and reports; doors, trees and furniture are illustration.', 'Три освещения одной 3D-модели. Комнаты, стены и статусы — из плана и докладов; двери, деревья и мебель — иллюстрация.'],
-  ['#spCounts', 'Room totals', 'Итоги по комнатам', 'Counts at the current applied revision. They change only after a report is applied; every change is a journal event.', 'Счётчики на текущей применённой ревизии. Меняются только после применения доклада; каждое изменение — событие журнала.', 'clickhouse'],
-  ['#hist', 'Replay', 'Повтор', 'Replays earlier revisions from the journal; live data is unchanged.', 'Показывает прежние ревизии из журнала; живые данные не меняются.', 'clickhouse'],
-  ['#regimes', 'Incident type', 'Тип происшествия', 'Routine sweep, fire and smoke, earthquake, air alert or blackout. It changes which questions matter.', 'Обычный обход, пожар и дым, землетрясение, тревога или отключение света. Меняет важные вопросы.'],
   ['#toolRadio', 'iPhone radio', 'Рация на iPhone', 'Phones join by QR, hold to talk, release to send. The Mac reads the report back; a “No” blocks Apply for that reading.', 'Телефоны подключаются по QR: удерживайте и говорите, отпустите — отправлено. Mac переспрашивает; «Нет» блокирует применение.', 'gradium'],
-  ['#toolShare', 'Share the map', 'Передать карту', 'Hands the applied floor to a responder phone as a QR signed by SWEEP (Ed25519); the phone verifies it offline.', 'Передаёт применённую обстановку на телефон спасателя QR-кодом с подписью SWEEP (Ed25519); телефон проверяет её офлайн.', 'aikido'],
   ['#toolAI', 'Offline AI', 'Офлайн-ИИ', 'Answers from current reports with quotes; retracted statements are shown as changed, never as current.', 'Отвечает по текущим докладам с цитатами; отменённое показывается как изменённое.', 'distil'],
-  ['#card', 'Reports', 'Доклады', 'Each report becomes a proposal with its source quote; nothing changes until Apply. Corrections keep their history.', 'Каждый доклад — предложение с исходной цитатой; ничего не меняется до применения. Исправления сохраняют историю.', 'distil'],
-  ['#toolInstr', 'Instructions', 'Инструкции', 'Short steps for the coordinator and for people on the floor.', 'Короткие шаги для координатора и людей на этаже.'],
-  ['#railTeam', 'Team & roles', 'Команда и роли', 'Who is on the floor and what they are asked to do.', 'Кто на этаже и что им поручено.'],
-  ['#recordBtn', 'Type a report', 'Ввести доклад', 'Type what someone reported; you see the proposal first.', 'Введите доклад; сначала покажется предложение.'],
-  ['#mapTools', 'Camera', 'Камера', 'Zoom, rotate, fit. View only.', 'Масштаб, поворот, весь этаж. Только просмотр.'],
-  ['#techStrip', 'Technology', 'Технологии', 'What runs where, with the measured status.', 'Что где работает, с измеренным статусом.'],
-  ['#demoLaunch', '60-second demo', 'Демо за 60 секунд', 'A recorded drill through the real code paths.', 'Записанные учения через настоящий код.'],
-  ['#toolCompliance', 'Compliance', 'Соответствие', 'Technical evidence for DE/EU duties, bound to this incident. Not a certification.', 'Технические доказательства по требованиям DE/EU для этого инцидента. Не сертификация.'],
   ['#pGeminiLbl', 'Scan with Gemini Vision', 'Распознать в Gemini Vision', 'Day 0, connected: a photo of the posted plan becomes a validated venue model that you review; then everything runs offline.', 'Подготовка, с интернетом: фото плана превращается в проверенную модель здания, которую вы проверяете; дальше всё офлайн.', 'gemini'],
   ['#gemAnalyze', 'Analyze Drill with Gemini', 'Разбор учения в Gemini', 'After the drill: neutral room codes and timings only; names stay on this Mac.', 'После учения: только коды комнат и тайминги; названия остаются на Mac.', 'gemini'],
   ['#dlSvg', 'Floor report (.svg)', 'Схема этажа (.svg)', 'Vector sheet of the applied revision: outlines, statuses, locked doors, legend, plan hash.', 'Векторная схема применённой ревизии: контуры, статусы, запертые двери, легенда, хеш плана.', 'f13'],
   ['#dmCap', 'Narration', 'Озвучка', 'Spoken lines and the read-back in the recorded demo.', 'Голос и переспрос в записанном демо.', 'gradium'],
+  ['#vReplay', 'Replay', 'Повтор', 'Replays earlier revisions from the journal; live data is unchanged.', 'Показывает прежние ревизии из журнала; живые данные не меняются.', 'clickhouse'],
+  ['#techStrip [data-partner="distil"]', 'Report understanding', 'Разбор докладов', 'A small local model turns the transcript into a proposed room change; a rule verifier checks it.', 'Небольшая локальная модель превращает расшифровку в предложение; правило-верификатор его проверяет.', 'distil', true],
+  ['#techStrip [data-partner="gemini"]', 'Gemini', 'Gemini', 'Day-0 plan photo import and post-drill review, both outside incidents.', 'Импорт фото плана в День 0 и разбор после учения — оба вне происшествия.', 'gemini', true],
+  ['#techStrip [data-partner="clickhouse"]', 'Journal & replay', 'Журнал и повтор', 'Every applied change is a journal event; Replay reads it back.', 'Каждое применённое изменение — событие журнала; «Повтор» читает его.', 'clickhouse', true],
+  ['#techStrip [data-partner="gradium"]', 'Spoken read-back', 'Голосовой переспрос', 'Local voice for read-back and narration.', 'Локальный голос для переспроса и озвучки.', 'gradium', true],
+  ['#techStrip [data-partner="f13"]', 'Floor report (.svg)', 'Схема этажа (.svg)', 'Vector sheet of the applied revision for the drill record.', 'Векторная схема применённой ревизии для записи учения.', 'f13', true],
+  ['#techStrip [data-partner="aikido"]', 'Security scan', 'Скан безопасности', 'Repository scan for SAST and dependency issues.', 'Скан репозитория: SAST и зависимости.', 'aikido', true],
 ];
 
 let pop = null, openFor = null, openTip = null, hideTimer = 0;
@@ -135,6 +129,14 @@ function placeBadges() {
       const key = tip[0] + '#' + i;
       let b = document.querySelector(`.info-tip[data-tip-key="${CSS.escape(key)}"]`);
       if (!el.getClientRects().length) { if (b) b.hidden = true; return; }
+      if (tip[6]) {                                                      // inline: the element itself opens the popover (no badge)
+        if (!el.dataset.tipBound) { el.dataset.tipBound = '1'; let was = false;
+          el.addEventListener('mouseenter', () => open(el, tip)); el.addEventListener('mouseleave', () => scheduleHide());
+          el.addEventListener('focus', () => open(el, tip)); el.addEventListener('blur', () => scheduleHide());
+          el.addEventListener('pointerdown', () => { was = openFor === el && !!pop && !pop.hidden; });
+          el.addEventListener('click', (e) => { if (e.pointerType && e.pointerType !== 'mouse' && was) close(); else open(el, tip); }); }
+        return;
+      }
       if (!b) b = badgeFor(tip, key);
       b.hidden = false;
       if (el.matches('button, a, select, input, label, summary')) { if (el.nextElementSibling !== b) el.after(b); }   // never inside a control

@@ -171,3 +171,7 @@ a { color: #7dd3fc !important; }
   color: #bae6fd; background: rgba(56, 189, 248, .14); border: 1px solid rgba(56, 189, 248, .4); }
 .rb-acts.rb-rooms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; max-height: 46vh; overflow-y: auto; padding-right: 2px; }
 .rb-acts.rb-rooms button { min-height: 44px; font-size: 14px; text-align: left; padding: 8px 10px; }
+
+/* read-back: what was heard must be readable; one Wi-Fi line only when the room came from the door */
+body.ph .rb .rb-heard, .rb-heard { color: #dbe7f5 !important; font-size: 14px; }
+.dest:has(#roomChip:not([hidden])) + .net-line { display: none !important; }
