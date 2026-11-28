@@ -19,8 +19,9 @@ const gemModel = (s) => (((s.gemini || {}).detail || '').split(' ')[0]) || 'Gemi
 const PARTNERS = {
   distil: {
     strip: () => T('Powered by Distil Labs · Offline Fine-Tuned SLM (0 cloud calls)', 'Distil Labs · офлайн дообученная SLM (0 облачных вызовов)'),
-    status: ({ h }) => /distil/i.test(model(h))
-      ? [true, T(`Active on this Mac: ${model(h)}`, `Работает на этом Mac: ${model(h)}`)]
+    status: ({ h, s }) => /distil/i.test(model(h))
+      ? [true, T(`Active on this Mac: ${model(h)}`, `Работает на этом Mac: ${model(h)}`) + ((s.distil || {}).measured ? ` · ${((s.distil.measured.f1) * 100).toFixed(1)}% F1 vs ${((s.distil.measured.base_f1) * 100).toFixed(1)}% ${T('base', 'база')} (${s.distil.measured.set})` : '')]
+      : (s.distil || {}).state === 'measured' ? [false, (s.distil || {}).detail]
       : [false, T(`Fine-tuned student not active in this build — the base ${model(h) || 'local model'} answers on this Mac (0 cloud calls).`, `Дообученная модель в этой сборке не активна — отвечает базовая ${model(h) || 'локальная модель'} на этом Mac (0 облачных вызовов).`)],
   },
   gradium: {

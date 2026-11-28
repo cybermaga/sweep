@@ -660,7 +660,7 @@ async function spatialChrome() {
   const distilOn = /distil/i.test((h.Qwen || {}).detail || '');
   const aik = h.Aikido || {};
   safeFill($('techStrip'), [
-    chip('distil', '🧪', 'Distil Labs', distilOn ? local('student on this Mac', 'модель на этом Mac') : local('student pending · base Qwen', 'модель ожидается · база Qwen'), distilOn ? 'on' : 'plan'),
+    chip('distil', '🧪', 'Distil Labs', distilOn ? local('4B LoRA on this Mac', '4B LoRA на этом Mac') : (st2.distil || {}).state === 'measured' ? local('measured · not loaded', 'замерена · не подгружена') : local('student pending', 'модель ожидается'), distilOn ? 'on' : 'plan'),
     chip('gemini', '✦', 'Gemini', (st2.gemini || {}).state === 'ready' ? local('Day-0 & post-drill', 'подготовка и разбор') : local('not configured', 'не настроено'), (st2.gemini || {}).state === 'ready' ? 'on' : 'off'),
     chip('clickhouse', '🗄', 'ClickHouse', stOf(h.chDB) === 'ready' ? local('chDB journal', 'журнал chDB') : local('off', 'выкл.'), stOf(h.chDB) === 'ready' ? 'on' : 'off'),
     chip('gradium', '🔊', 'Gradium', stOf(h.Phonon) === 'ready' ? local('Phonon voice', 'голос Phonon') : local('captions only', 'только субтитры'), stOf(h.Phonon) === 'ready' ? 'on' : 'off'),

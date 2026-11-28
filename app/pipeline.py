@@ -361,8 +361,12 @@ def support_issue(c: L.Cues, ins: str, door: str, cur: dict, is_correction: bool
     no question/plan, no REPORTED_CLEAR against an explicit negation of the inspection, a retraction,
     a lock marker or a reported person, and PERSON_INSIDE is only lifted by an explicit evacuation.
     """
-    if c.question or (c.intent and not c.lock):
+    if c.question or (c.intent and not c.lock and not (ins == "UNCONFIRMED" and c.inspect_neg)):
+        # "<Y> still needs a look / I need to go back, it's not checked yet" withdraws a clear (UNCONFIRMED), never clears
         return "statement is a question, request or intention"
+    if ins == "REPORTED_CLEAR" and (c.no_answer or c.distress):
+        # silence after a doorway call, or a cry for help, is never an inspected empty room (both engines)
+        return "no answer from the doorway or a cry for help is not a clear"
     if cur["inspection_status"] == "PERSON_INSIDE":
         if ins == "REPORTED_CLEAR" and not (c.evac and c.positive):
             return "a person was reported inside: clear needs explicit evacuation plus a room-empty inspection"

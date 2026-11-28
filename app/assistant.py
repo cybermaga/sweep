@@ -148,10 +148,18 @@ def backend_state(use_model: bool) -> dict:
             ok = False
         q = {"engine": "Qwen3.5-4B (local llama-server)", "state": "ready" if ok else "unavailable",
              "detail": "free-form questions; core questions use grounded templates" if ok else "model server not answering — templates only"}
-    from pathlib import Path
-    d = Path(__file__).resolve().parent.parent / "distil"
-    art = [p.name for p in d.glob("**/*.gguf")] if d.is_dir() else []
-    return {"qwen": q, "distil": {"state": "loaded" if art else "training planned", "artifact": art[0] if art else None},
+    from . import distil_status as DS
+    label = None
+    if use_model and q["state"] == "ready":
+        try:
+            with safehttp.fetch("GET", QWEN_URL + "/v1/models", timeout=1.5) as r:
+                label = (r.json().get("data") or [{}])[0].get("id")
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+            label = None
+    ds = DS.status(label)
+    if label:
+        q["engine"] = f"{label} (local llama-server)"
+    return {"qwen": q, "distil": {"state": ds["state"], "detail": ds["detail"], "artifact": "sweep-distil-4b-lora-f16.gguf" if ds["state"] == "ready" else None},
             "voice": "local readback only where its engine is available (EN)"}
 
 

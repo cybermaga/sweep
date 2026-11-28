@@ -24,12 +24,38 @@ If a local `llama-server` is running on `:8092` and `requirements-speech.txt` is
 
 | Partner / Track | Role in SWEEP | Live Verification & Status |
 |---|---|---|
-| **Distil Labs** *(Going Offline)* | Task-specific offline SLM verifier (`speech → verbatim room proposals & read-back triggers`, zero cloud calls) | **3,115** verified synthetic training dialogues generated on Distil Labs (`10.4%` read-back triggers, zero blind-venue leakage); `Qwen3.5-4B` & `Qwen3.5-0.8B` student training & held-out `blind_holdout_v3` benchmark pipeline (`base Qwen3.5-4B` active locally until student GGUF export completes) |
+| **Distil Labs** *(Going Offline)* | Task-specific offline SLM verifier (`speech → verbatim room proposals & read-back triggers`, zero cloud calls) | **Active:** fine-tuned `Qwen3.5-4B` Distil LoRA (162 MB GGUF adapter, `llama.cpp`, local). **3,115** verified training rows (dataset `ab8909bb…`); platform judge **94.17%** vs **24.76%** base (teacher 78.64%); local blind `blind_holdout_v3`: **87.0% binding F1** vs 66.7% base and 77.5% rules (see below). `Qwen3.5-0.8B` student submitted, not yet measured |
 | **Aikido Security** *(Most Secure Build)* | Continuous SAST, dependency, secret & IaC scanning of `cybermaga/sweep` (`repo_id: 3951371`) | **0 open SAST & dependency groups** (`open_source: 0`, `sast: 0`, `secrets: 0`, `iac: 0`, `malware: 0` at `63d97c9`; **189** findings resolved across `Pillow≥13`, `numpy≥2.5.3`, `defusedxml`, `app/safehttp.py`, and zero-dependency `web/js/safe-dom.js`; receipt in `artifacts/aikido-scan.json`) |
 | **Google DeepMind** *(Gemini)* | **Day 0:** `Scan with Gemini Vision` (`gemini-3-flash-preview`) turns a photo of a wall evacuation plan into an editable 3D venue manifest. **Post-drill:** `Analyze Drill with Gemini` reviews bottlenecks from a GDPR-pseudonymised log (`R01…` codes) | Active outside incidents only with explicit operator confirmation (`HTTP 409` blocked during any active incident so `incident_cloud_calls == 0`) |
 | **Gradium** | **Phonon 31M** (`q8`, 24 kHz) local text-to-speech for hands-free, eyes-free spoken read-back confirmations on field radios and drill narration | Active on device (100% offline); optional `app/gradium_cloud.py` post-drill adapter |
 | **ClickHouse** | Embedded **chDB** (`MergeTree`) append-only analytical journal powering instant **4D Time-Travel Replay** and drill metrics | Active on device (100% offline); optional `app/clickhouse_cloud.py` post-drill sync |
 | **F13** | Deterministic post-drill vector floor sheet (`.svg`) bound by SHA-256 to the signed revision | Active local `.svg` schematic renderer + optional `app/f13_cloud.py` adapter |
+
+### Distil Labs student — measured, then deployed
+
+Local blind measurement on the frozen `blind_holdout_v3` set (47 episodes / 60 messages, set SHA-256 `9ae3e130…`,
+`HF_HUB_OFFLINE=1`, same code, prompt and set for all three engines; receipt `artifacts/eval/distil_blind_v3_ready.json`,
+table `artifacts/eval/distil_blind_v3_results.md`):
+
+| Engine | Binding F1 | Precision | Recall | Outcome acc. | Dangerous false clears | Mean latency |
+|---|---|---|---|---|---|---|
+| Rules / regex | 77.5% | 87.8% | 69.4% | 90.0% | 3.7% (1/27) | 0.0 s |
+| Base Qwen3.5-4B Q4_K_M | 66.7% | 89.2% | 53.2% | 71.7% | 0.0% (0/21) | 1.54 s |
+| **Distil Qwen3.5-4B + LoRA** | **87.0%** | **94.3%** | **80.6%** | **90.0%** | 2.9% (1/34) | 2.21 s |
+
+The student finds far more correct room bindings (+20.3 points F1 over the base model). It also made one dangerous false
+clear in 34 shown clears, where the base model made none; the read-back question and the coordinator's Apply stay in
+front of every map change for exactly this reason.
+
+The adapter is not stored in git (size). Serve it locally next to the base model:
+
+```bash
+llama-server -m Qwen3.5-4B-Q4_K_M.gguf --lora sweep-distil-4b-lora-f16.gguf --alias Qwen3.5-4B-Distil-LoRA \
+  --host 127.0.0.1 --port 8092 -c 4096 --jinja -ngl 99 -np 1 --flash-attn on --cache-reuse 256
+```
+
+The console shows Distil Labs as active only when the model served on `:8092` is the Distil LoRA; otherwise it shows the
+measurement and says the adapter is not loaded.
 
 Every partner-powered surface in the console, plan editor, demo, and evidence page carries interactive **`Powered by`** popovers showing real-time runtime status.
 
@@ -117,7 +143,7 @@ tools/, scripts/        1-command launcher, TLS setup, door/public exporters, se
 
 ## Project context & safety note
 
-* **Hackathon build note:** SWEEP builds on a minimal local HTTP/TLS and Ed25519 packet scaffold with pre-frozen evaluation holdouts (`eval/` kept untouched to prevent benchmark leakage), expanded during **Big Berlin Hack (28–29 Nov 2026)** into the unified 4D sapphire KALLE venue twin, hardened iPhone voice radio, Distil Labs 3,115-row synthetic dataset & student SLM pipeline, Google DeepMind Gemini 3 Flash Day-0 Vision & pseudonymised debrief, Aikido Security remediation to zero open SAST/dependency groups, F13 vector floor sheets, interactive `Powered by` runtime telemetry, 1-command `./start.sh`, and the DE/EU regulatory readiness engine.
+* **Hackathon build note:** SWEEP builds on a minimal local HTTP/TLS and Ed25519 packet scaffold with pre-frozen evaluation holdouts (`eval/` kept untouched to prevent benchmark leakage), expanded during **Big Berlin Hack (28–29 Nov 2026)** into the unified 4D sapphire KALLE venue twin, hardened iPhone voice radio, Distil Labs 3,115-row dataset and the deployed Qwen3.5-4B Distil LoRA (87.0% binding F1 on the blind set), Google DeepMind Gemini 3 Flash Day-0 Vision & pseudonymised debrief, Aikido Security remediation to zero open SAST/dependency groups, F13 vector floor sheets, interactive `Powered by` runtime telemetry, 1-command `./start.sh`, and the DE/EU regulatory readiness engine.
 * **Safety note:** SWEEP supports evacuation wardens and drill coordinators; it does not replace a building's certified fire alarm, posted escape signage, or emergency services.
 
 ## License

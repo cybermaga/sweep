@@ -40,6 +40,20 @@ PERSON_PHRASES = [(w, x) for w in ("someone", "somebody", "person", "man", "woma
 # "a person is in Mars Room" / "someone is still inside" (copula between the subject and the location word)
 PERSON_PHRASES3 = [(w, "is", x) for w in ("someone", "somebody", "person", "man", "woman", "child", "kid", "worker", "patient")
                    for x in ("inside", "trapped", "still", "in", "lying", "stuck")]
+# groups of people reported inside ("people sheltering in the drill hall", "staff are still inside")
+GROUP_SUBJECTS = ("people", "staff", "crew", "kids", "children", "students", "pupils", "passengers", "families", "family",
+                  "occupants", "workers", "civilians", "residents", "guests", "visitors", "patients")
+PERSON |= {"sheltering"}
+PERSON_PHRASES += [(w, x) for w in GROUP_SUBJECTS for x in ("inside", "trapped", "still", "in", "stuck", "hiding", "waiting", "taking")]
+PERSON_PHRASES3 += [(w, "are", x) for w in GROUP_SUBJECTS for x in ("inside", "trapped", "still", "in", "stuck", "sheltering", "hiding")]
+# no answer to a call from the doorway is not an inspection ("nobody answered")
+NO_ANSWER_PHRASES = [(w, v) for w in ("nobody", "none") for v in ("answered", "answers", "answering", "responded", "responding",
+                                                                    "replied", "replying", "answer", "respond", "reply")]
+NO_ANSWER_PHRASES += [("no", "one", v) for v in ("answered", "answering", "responded", "replied")]
+NO_ANSWER_PHRASES += [("no", x) for x in ("answer", "response", "reply")]
+# a cry for help / distress sound: somebody may be there, never a clear
+DISTRESS = {"help", "shouting", "screaming", "yelling", "crying", "moaning", "groaning", "knocking", "banging", "screams", "shouts"}
+DISTRESS_PHRASES = [("calling", "for"), ("calling", "out"), ("calling", "from"), ("cry", "for"), ("cries", "for")]
 PERSON_ABSENT = {"no", "nobody", "none", "zero", "without", "nothing", "no-one"}
 # "no <noun>" reporting the ABSENCE of people / hazards is a positive finding, not a negation of the report
 ABSENCE_NOUNS = {"casualty", "smoke", "fire", "flame", "people", "person", "stowaway", "injury", "injured", "victim",
@@ -64,6 +78,23 @@ INSPECT_VERBS = {"checked", "check", "inspected", "inspect", "cleared", "swept",
 INSPECT_NEG_TOKENS = {"unchecked", "never", "haven't", "hasn't", "uninspected", "unswept"}
 INSPECT_NEG_PHRASES = [("still", "to"), ("to", "be", "checked"), ("yet", "to"), ("not", "yet"), ("pending",)]
 ONLY = {"only", "just"}
+# a person heard or moving inside a zone ("someone calling from under the debris", "we can hear him")
+VOICE = ("calling", "shouting", "screaming", "yelling", "crying", "moving", "banging", "knocking", "moaning", "groaning", "sheltering", "hiding")
+PERSON_PHRASES += [(w, x) for w in ("someone", "somebody", "person", "man", "woman", "child", "kid", "worker") for x in VOICE]
+PERSON_PHRASES3 += [(w, "is", x) for w in ("someone", "somebody", "person", "man", "woman", "child", "kid", "worker") for x in VOICE]
+PERSON_PHRASES += [("hear", x) for x in ("him", "her", "them", "someone", "somebody", "voices", "a", "people")]
+# earthquake collapse wording -> blocked path
+HAZARD |= {"rubble", "debris", "debri", "pancaked"}
+HAZARD_PHRASES += [(x, v, "down") for x in ("ceiling", "ceiling's", "roof", "roof's", "wall", "wall's") for v in ("came", "come", "fell", "coming")]
+HAZARD_PHRASES += [(x, "down") for x in ("ceiling's", "roof's", "wall's")] + [("ceiling", "dropped"), ("ceiling", "fell"), ("roof", "fell")]
+# "we got the casualty out of", "carried the two casualties out", "pulled him out"
+# "nobody got out" / "couldn't get him out" / "haven't got them out yet" is the opposite of an evacuation
+EVAC_NEG = {"nobody", "no", "none", "not", "never", "didn't", "couldn't", "haven't", "hasn't", "can't", "cannot", "won't", "no-one", "one"}
+EVAC_VERBS = {"got", "carried", "brought", "pulled", "dragged", "helped", "led", "took", "lifted", "walked", "moved"}
+# "the aft one still needs a look" = not yet checked (inspection negated), not an intention
+INSPECT_NEG_PHRASES += [("still", "needs"), ("still", "need"), ("needs", "a", "look"), ("need", "a", "look"), ("needs", "a", "check"),
+                        ("needs", "checking"), ("needs", "a", "re-check"), ("needs", "re-checking"), ("not", "re-checked"),
+                        ("haven't", "re-checked"), ("hasn't", "been", "re-checked")]
 
 # ---------------------------------------------------------------- Russian report vocabulary (same cue model, no new branch logic)
 # Room names are matched exactly as written in the venue plan; Russian predicates, negations, absence and correction markers below.
@@ -259,6 +290,8 @@ class Cues:
     person: bool = False       # a person / casualty is reported inside
     evac: bool = False         # the person was taken out (evacuated, rescued, brought out)
     inspect_neg: bool = False  # the inspection action itself is negated ("didn't go in", "not checked")
+    no_answer: bool = False    # a doorway call got no answer ("nobody answered") - not an inspection
+    distress: bool = False     # a cry for help / distress sound - never a clear
 
 
 def _person(toks: list[Tok], norms: list[str]) -> bool:
@@ -329,7 +362,9 @@ def _inspect_neg(toks: list[Tok], norms: list[str]) -> bool:
 def cues(toks: list[Tok], raw_text: str) -> Cues:
     norms = [t.norm for t in toks]
     dnorms = strip_next_door(norms)          # door / path cues ignore "next door" (a neighbouring room)
-    pos_phrase = has_phrase(norms, POSITIVE_PHRASES)
+    no_answer = has_phrase(norms, NO_ANSWER_PHRASES)
+    # "nobody answered" is silence, not emptiness: the bare "nobody" / "no one" phrase is not a positive finding then
+    pos_phrase = has_phrase(norms, [p for p in POSITIVE_PHRASES if p not in (("nobody",), ("no", "one"))] if no_answer else POSITIVE_PHRASES)
     neg_toks = [t for t in toks if is_neg(t)]
     # "no one"/"nobody" inside expresses emptiness, not negation
     if pos_phrase:
@@ -351,10 +386,15 @@ def cues(toks: list[Tok], raw_text: str) -> Cues:
     positive = any(n in POSITIVE for n in norms) or pos_phrase
     # imperative "check the X" at clause start is a request, not a report
     intent = any(n in INTENT for n in norms) or (bool(norms) and norms[0] in ("check", "inspect", "sweep"))
-    evac = any(n in EVAC for n in norms) or has_phrase(norms, EVAC_PHRASES)
+    evac = any(n in EVAC for n in norms) or has_phrase(norms, EVAC_PHRASES) or any(
+        n in EVAC_VERBS and "out" in norms[i + 1:i + 5] and not (set(norms[max(0, i - 3):i]) & EVAC_NEG)
+        and not (set(norms[i + 1:i + 7]) & {"yet", "still"}) for i, n in enumerate(norms))
+    if evac and has_phrase(norms, [(x, v) for x in ("haven't", "hasn't", "didn't", "couldn't", "can't", "not", "never") for v in ("got", "get", "brought", "carried")]):
+        evac = False        # "we haven't got them out yet" / "couldn't get him out" is not an evacuation
     # "casualty evacuated" resolves the person; "one rescued, another still trapped" does not
     person = _person(toks, norms) and not (evac and not ({"still", "another", "second", "more"} & set(norms)))
     return Cues(positive=positive, lock=lock, unlock=unlock, neg=neg, intent=intent,
                 question="?" in raw_text or "ли" in norms, retract=any(n in RETRACT for n in norms),
                 both=any(n in BOTH for n in norms), only=any(n in ONLY for n in norms),
-                person=person, evac=evac, inspect_neg=_inspect_neg(toks, norms))
+                person=person, evac=evac, inspect_neg=_inspect_neg(toks, norms), no_answer=no_answer,
+                distress=any(n in DISTRESS for n in norms) or has_phrase(norms, DISTRESS_PHRASES))

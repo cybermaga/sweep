@@ -156,7 +156,7 @@ def test_assistant_core_questions_are_grounded_and_read_only(svc):
     r = AS.answer(svc, u, "Почему Babylon на перепроверке?", lang="ru", use_model=False)
     assert "Babylon A.1" in r["answer"] and "Причина" in r["answer"]
     assert svc.view(u)["op_rev"] == op                              # asking never changes the incident
-    assert AS.backend_state(False)["distil"]["state"] in ("training planned", "loaded")
+    assert AS.backend_state(False)["distil"]["state"] in ("planned", "measured", "ready")   # never a bare claim: see app/distil_status.py
 
 
 # ---------------------------------------------------------------- responder preview

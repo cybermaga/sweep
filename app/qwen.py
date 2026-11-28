@@ -29,14 +29,17 @@ Rules:
 - door = LOCKED if the door or hatch is reported locked or there is no access; ACCESSIBLE if reported unlocked or open; otherwise KEEP.
 - A locked zone gets inspection UNCONFIRMED, unless a person is reported inside it.
 - inspection = PERSON_INSIDE when the speaker reports a person, casualty, injured, trapped, unconscious or breathing person inside that zone (door LOCKED if they are behind a locked door, ACCESSIBLE if the door is open, else KEEP). This overrides every other value.
-- A zone in CURRENT with PERSON_INSIDE becomes REPORTED_CLEAR only when the speaker says the person was evacuated, rescued or brought out. If a correction moves the casualty to another zone, the first zone gets UNCONFIRMED and the new zone PERSON_INSIDE.
+- A zone in CURRENT with PERSON_INSIDE becomes REPORTED_CLEAR only when the speaker says the person was evacuated, rescued or brought out AND explicitly reports the room checked empty ("room empty", "nobody inside"). Evacuation alone ("casualty brought out", "evacuated", "got him out") gives UNCONFIRMED: the room must be re-checked. If a correction moves the casualty to another zone, the first zone gets UNCONFIRMED and the new zone PERSON_INSIDE.
+- Smoke, fire, flames, a collapsed ceiling or rubble, a jammed door frame, or an electronic / magnetic lock without power, with no person reported inside: inspection UNCONFIRMED and door LOCKED (blocked path: not a person and not clear). If a person is reported inside such a zone (trapped, calling from under the rubble): PERSON_INSIDE and door LOCKED.
+- A door reported open or unlocked with no inspection of the room: inspection KEEP, door ACCESSIBLE.
+- No answer to a call from the doorway ("nobody answered"), a guess ("probably fine", "should be fine", "I think") or an "all clear" for a whole floor or area never gives REPORTED_CLEAR: emit no op for it.
 - Never emit REPORTED_CLEAR from silence, from "all clear" for a whole floor or area without a named zone, from a question, request, plan, guess or negation, or for a neighbouring zone that is only used as a landmark.
 - Words like "both", "east only", "west", "left only", "right" refer to the FOCUS_GROUP zones.
 - "<X> only" narrows an earlier report: FOCUS_GROUP zones that are not named lose their clear report (UNCONFIRMED); the named zone keeps it (emit REPORTED_CLEAR as a reaffirmation).
 - inspection KEEP together with door KEEP is not allowed.
 - quote: copy the exact contiguous words from PHASE that support the op, verbatim, with the same case and punctuation.
 - IS_CORRECTION=true means the speaker just said "Correction" (or "scratch that"): this phase amends the previous statement about the FOCUS_GROUP. The marker word itself is not a fragment to review.
-- review: verbatim fragments that you cannot bind to exactly one zone. Otherwise an empty list. Do not put correction markers, fillers ("uh", "over") or requests there.
+- review: verbatim fragments that you cannot bind to exactly one zone, for example a room word that matches two zones of PLAN with nothing that picks one ("the cowling" when PLAN has a left and a right cowling), or a person or cry for help that names no zone. Emit no op for such a fragment. Otherwise an empty list. Do not put correction markers, fillers ("uh", "over") or requests there.
 Return only the JSON object."""
 
 EXAMPLE_USER = json.dumps({

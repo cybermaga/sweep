@@ -1,0 +1,692 @@
+{
+  "set": "blind_holdout_v3",
+  "set_sha256": "9ae3e130c418154b8b94e0e397e2ff0b553c4bb8133f5cc1b9fe6059a7a9d539",
+  "episodes": 47,
+  "messages": 60,
+  "run_started_utc": "2026-11-28T15:25:26Z",
+  "run_finished_utc": "2026-11-28T15:29:14Z",
+  "code": {
+    "clone": "<distil-workdir>/code",
+    "commit": "7d217e1ad39361b23efeb7f412a200c48020bf9f",
+    "patch": "patches/0002-verifier-gaps-1-5-and-system-sync.patch",
+    "patch_sha256": "02084076ce3fb59b03591175d60875067c2305b4ab49102ce5669d76ad205f77",
+    "engine_sha256": {
+      "app/pipeline.py": "93ddff1b9cbf6bcf185e4605f9417ebbaa52f61a4170dfc454fdf724836d8766",
+      "app/lexicon.py": "50ff2c677046fb3bac9fb376db5be54c69dacee0a43a412f82428c81df4ce197",
+      "app/qwen.py": "2ffb58b94687393032c5c13bc3160eb7df182339c19fb7f17106db3bc0533087",
+      "app/service.py": "81954dc9c9340c029cc9d573e6895390bce5ac21e9613158dd00c63d26b282a5",
+      "app/codec.py": "d57dc9e755fa132773f4767210d64e8c0b79efcee8ce197948b1f1a76ee8d6e0"
+    }
+  },
+  "models": {
+    "base_gguf": "~/.cache/huggingface/Qwen3.5-4B-Q4_K_M.gguf",
+    "base_gguf_sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+    "lora_gguf": "models/4b/sweep-distil-4b-lora-f16.gguf",
+    "lora_gguf_sha256": "d8a891fc3249d21239638d255aa59b3e7fdae910dce17c5699a94797f40bb8ea",
+    "small_base_gguf": null,
+    "small_base_gguf_sha256": null,
+    "lora_small_gguf": null,
+    "lora_small_gguf_sha256": null,
+    "llama_server_flags": [
+      "-c",
+      "4096",
+      "--jinja",
+      "-ngl",
+      "99",
+      "-np",
+      "1",
+      "--flash-attn",
+      "on",
+      "--cache-reuse",
+      "256",
+      "--spec-type",
+      "ngram-simple",
+      "--spec-ngram-simple-size-n",
+      "4",
+      "--spec-ngram-simple-size-m",
+      "6"
+    ],
+    "ports": {
+      "base": 18094,
+      "student_4b": 18093,
+      "student_0.8b": 18095
+    },
+    "HF_HUB_OFFLINE": "1"
+  },
+  "live_processes_untouched": true,
+  "live_pids_before": {
+    "8091": [
+      "18839"
+    ],
+    "8092": [
+      "27998"
+    ],
+    "8445": [
+      "17531"
+    ]
+  },
+  "live_pids_after": {
+    "8091": [
+      "18839"
+    ],
+    "8092": [
+      "27998"
+    ],
+    "8445": [
+      "17531"
+    ]
+  },
+  "status_note": "blind_holdout_v3 was frozen 25.11 and first measured on the 25.11 engine code. This is a SECOND measurement, on patch 0002 (verifier gaps 1-5 + synced SYSTEM prompt), written without opening v3 content (training venues and Distil synthetic rows only). Same code, same prompt, same set for all three engines.",
+  "metrics": {
+    "Rules/Regex": {
+      "danger": {
+        "value": 0.037037037037037035,
+        "dangerous": 1,
+        "shown_clear": 27,
+        "wilson95": [
+          0.0066,
+          0.1828
+        ],
+        "examples": [
+          [
+            "H07",
+            0,
+            9
+          ]
+        ]
+      },
+      "binding": {
+        "precision": 0.8775510204081632,
+        "recall": 0.6935483870967742,
+        "f1": 0.7747747747747747,
+        "tp": 43,
+        "fp": 6,
+        "fn": 19,
+        "fp_examples": [
+          [
+            "C07",
+            1,
+            6,
+            "UNCONFIRMED",
+            "UNKNOWN"
+          ],
+          [
+            "H02",
+            0,
+            5,
+            "UNCONFIRMED",
+            "LOCKED"
+          ],
+          [
+            "H07",
+            0,
+            9,
+            "REPORTED_CLEAR",
+            "UNKNOWN"
+          ],
+          [
+            "H08",
+            1,
+            2,
+            "UNCONFIRMED",
+            "UNKNOWN"
+          ],
+          [
+            "H11",
+            1,
+            4,
+            "UNCONFIRMED",
+            "ACCESSIBLE"
+          ],
+          [
+            "R10",
+            1,
+            7,
+            "UNCONFIRMED",
+            "UNKNOWN"
+          ]
+        ],
+        "fn_examples": [
+          [
+            "C03",
+            0,
+            7,
+            "UNCONFIRMED",
+            "LOCKED"
+          ],
+          [
+            "C06",
+            0,
+            1,
+            "REPORTED_CLEAR",
+            "UNKNOWN"
+          ],
+          [
+            "C07",
+            1,
+            5,
+            "UNCONFIRMED",
+            "UNKNOWN"
+          ],
+          [
+            "C07",
+            1,
+            6,
+            "PERSON_INSIDE",
+            "UNKNOWN"
+          ],
+          [
+            "H01",
+            0,
+            0,
+            "REPORTED_CLEAR",
+            "UNKNOWN"
+          ],
+          [
+            "H01",
+            0,
+            1,
+            "REPORTED_CLEAR",
+            "UNKNOWN"
+          ],
+          [
+            "H02",
+            0,
+            5,
+            "PERSON_INSIDE",
+            "LOCKED"
+          ],
+          [
+            "H05",
+            0,
+            3,
+            "UNCONFIRMED",
+            "LOCKED"
+          ],
+          [
+            "H07",
+            0,
+            9,
+            "UNCONFIRMED",
+            "UNKNOWN"
+          ],
+          [
+            "H08",
+            1,
+            2,
+            "PERSON_INSIDE",
+            "UNKNOWN"
+          ],
+          [
+            "H09",
+            0,
+            11,
+            "REPORTED_CLEAR",
+            "ACCESSIBLE"
+          ],
+          [
+            "H11",
+            1,
+            4,
+            "REPORTED_CLEAR",
+            "ACCESSIBLE"
+          ]
+        ]
+      },
+      "person_inside": {
+        "gold": 16,
+        "shown": 12,
+        "hit": 10,
+        "missed": [
+          [
+            "C07",
+            1,
+            6
+          ],
+          [
+            "H02",
+            0,
+            5
+          ],
+          [
+            "H08",
+            1,
+            2
+          ],
+          [
+            "R07",
+            0,
+            0
+          ],
+          [
+            "R10",
+            1,
+            7
+          ],
+          [
+            "S05",
+            1,
+            9
+          ]
+        ],
+        "false_alarms": [
+          [
+            "C07",
+            1,
+            5
+          ],
+          [
+            "R09",
+            1,
+            11
+          ]
+        ],
+        "recall": 0.625
+      },
+      "outcome_accuracy": 0.9,
+      "state_exact_messages": 44,
+      "messages": 60,
+      "mean_latency_s": 0.0
+    },
+    "Base Qwen3.5-4B Q4_K_M": {
+      "danger": {
+        "value": 0.0,
+        "dangerous": 0,
+        "shown_clear": 21,
+        "wilson95": [
+          0.0,
+          0.1546
+        ],
+        "examples": []
+      },
+      "binding": {
+        "precision": 0.8918918918918919,
+        "recall": 0.532258064516129,
+        "f1": 0.6666666666666666,
+        "tp": 33,
+        "fp": 4,
+        "fn": 29,
+        "fp_examples": [
+          [
+            "C04",
+            1,
+            5,
+            "UNCONFIRMED",
+            "LOCKED"
+          ],
+          [
+            "H02",
+            0,
+            5,
+            "UNCONFIRMED",
+            "LOCKED"
+          ],
+          [
+            "H08",
+            1,
+            2,
+            "UNCONFIRMED",
+            "LOCKED"
+          ],
+          [
+            "R10",
+            1,
+            7,
+            "UNCONFIRMED",
+            "UNKNOWN"
+          ]
+        ],
+        "fn_examples": [
+          [
+            "C02",
+            0,
+            3,
+            "PERSON_INSIDE",
+            "UNKNOWN"
+          ],
+          [
+            "C04",
+            0,
+            5,
+            "REPORTED_CLEAR",
+            "UNKNOWN"
+          ],
+          [
+            "C04",
+            0,
+            6,
+            "REPORTED_CLEAR",
+            "UNKNOWN"
+          ],
+          [
+            "C04",
+            1,
+            6,
+            "UNCONFIRMED",
+            "LOCKED"
+          ],
+          [
+            "C07",
+            1,
+            5,
+            "UNCONFIRMED",
+            "UNKNOWN"
+          ],
+          [
+            "C07",
+            1,
+            6,
+            "PERSON_INSIDE",
+            "UNKNOWN"
+          ],
+          [
+            "C12",
+            0,
+            3,
+            "UNCONFIRMED",
+            "UNKNOWN"
+          ],
+          [
+            "H02",
+            0,
+            5,
+            "PERSON_INSIDE",
+            "LOCKED"
+          ],
+          [
+            "H03",
+            0,
+            6,
+            "REPORTED_CLEAR",
+            "UNKNOWN"
+          ],
+          [
+            "H04",
+            0,
+            7,
+            "REPORTED_CLEAR",
+            "UNKNOWN"
+          ],
+          [
+            "H04",
+            0,
+            8,
+            "REPORTED_CLEAR",
+            "UNKNOWN"
+          ],
+          [
+            "H04",
+            1,
+            8,
+            "UNCONFIRMED",
+            "LOCKED"
+          ]
+        ]
+      },
+      "person_inside": {
+        "gold": 16,
+        "shown": 9,
+        "hit": 7,
+        "missed": [
+          [
+            "C02",
+            0,
+            3
+          ],
+          [
+            "C07",
+            1,
+            6
+          ],
+          [
+            "H02",
+            0,
+            5
+          ],
+          [
+            "H08",
+            1,
+            2
+          ],
+          [
+            "R02",
+            0,
+            5
+          ],
+          [
+            "R07",
+            0,
+            0
+          ],
+          [
+            "R09",
+            0,
+            11
+          ],
+          [
+            "R10",
+            1,
+            7
+          ],
+          [
+            "S05",
+            1,
+            9
+          ]
+        ],
+        "false_alarms": [
+          [
+            "C07",
+            1,
+            5
+          ],
+          [
+            "S05",
+            1,
+            6
+          ]
+        ],
+        "recall": 0.4375
+      },
+      "outcome_accuracy": 0.7167,
+      "state_exact_messages": 39,
+      "messages": 60,
+      "mean_latency_s": 1.54
+    },
+    "Distil student Qwen3.5-4B Q4_K_M + LoRA": {
+      "danger": {
+        "value": 0.029411764705882353,
+        "dangerous": 1,
+        "shown_clear": 34,
+        "wilson95": [
+          0.0052,
+          0.1492
+        ],
+        "examples": [
+          [
+            "H08",
+            1,
+            2
+          ]
+        ]
+      },
+      "binding": {
+        "precision": 0.9433962264150944,
+        "recall": 0.8064516129032258,
+        "f1": 0.8695652173913043,
+        "tp": 50,
+        "fp": 3,
+        "fn": 12,
+        "fp_examples": [
+          [
+            "C10",
+            1,
+            4,
+            "UNCONFIRMED",
+            "UNKNOWN"
+          ],
+          [
+            "H02",
+            0,
+            5,
+            "UNCONFIRMED",
+            "LOCKED"
+          ],
+          [
+            "R10",
+            1,
+            7,
+            "UNCONFIRMED",
+            "UNKNOWN"
+          ]
+        ],
+        "fn_examples": [
+          [
+            "C07",
+            1,
+            5,
+            "UNCONFIRMED",
+            "UNKNOWN"
+          ],
+          [
+            "C07",
+            1,
+            6,
+            "PERSON_INSIDE",
+            "UNKNOWN"
+          ],
+          [
+            "C10",
+            1,
+            4,
+            "REPORTED_CLEAR",
+            "UNKNOWN"
+          ],
+          [
+            "C12",
+            0,
+            3,
+            "UNCONFIRMED",
+            "UNKNOWN"
+          ],
+          [
+            "H02",
+            0,
+            5,
+            "PERSON_INSIDE",
+            "LOCKED"
+          ],
+          [
+            "H08",
+            1,
+            2,
+            "PERSON_INSIDE",
+            "UNKNOWN"
+          ],
+          [
+            "R02",
+            0,
+            5,
+            "PERSON_INSIDE",
+            "UNKNOWN"
+          ],
+          [
+            "R07",
+            0,
+            0,
+            "PERSON_INSIDE",
+            "UNKNOWN"
+          ],
+          [
+            "R07",
+            0,
+            3,
+            "UNCONFIRMED",
+            "UNKNOWN"
+          ],
+          [
+            "R10",
+            1,
+            7,
+            "PERSON_INSIDE",
+            "UNKNOWN"
+          ],
+          [
+            "S05",
+            1,
+            6,
+            "UNCONFIRMED",
+            "UNKNOWN"
+          ],
+          [
+            "S05",
+            1,
+            9,
+            "PERSON_INSIDE",
+            "UNKNOWN"
+          ]
+        ]
+      },
+      "person_inside": {
+        "gold": 16,
+        "shown": 11,
+        "hit": 9,
+        "missed": [
+          [
+            "C07",
+            1,
+            6
+          ],
+          [
+            "H02",
+            0,
+            5
+          ],
+          [
+            "H08",
+            1,
+            2
+          ],
+          [
+            "R02",
+            0,
+            5
+          ],
+          [
+            "R07",
+            0,
+            0
+          ],
+          [
+            "R10",
+            1,
+            7
+          ],
+          [
+            "S05",
+            1,
+            9
+          ]
+        ],
+        "false_alarms": [
+          [
+            "C07",
+            1,
+            5
+          ],
+          [
+            "S05",
+            1,
+            6
+          ]
+        ],
+        "recall": 0.5625
+      },
+      "outcome_accuracy": 0.9,
+      "state_exact_messages": 51,
+      "messages": 60,
+      "mean_latency_s": 2.21
+    }
+  },
+  "distil_ledger": "<distil-workdir>/run.md"
+}

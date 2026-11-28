@@ -30,6 +30,7 @@ from app import f13_cloud as F13C  # noqa: E402
 from app.aikido_cloud import AikidoCloud  # noqa: E402
 from app import gemini_drill as GDRILL  # noqa: E402
 from app import guidance as GUIDE  # noqa: E402
+from app import distil_status as DISTIL  # noqa: E402
 from app import manifest as MF  # noqa: E402
 from app.gradium_cloud import GradiumCloud  # noqa: E402
 from app.service import ApiError, Service  # noqa: E402
@@ -116,8 +117,8 @@ def stack_status() -> dict:
             bench[name] = None
     return {"partners": [
         {"partner": "Google DeepMind", "node": "Day-0 plan import (photo → venue JSON)", "tech": "Gemini", **FP.gemini_status()},
-        {"partner": "Distil Labs", "node": "Offline 4B verifier (speech → zone facts)", "tech": "base Qwen3.5-4B Q4_K_M runs here · Distil student: training planned",
-         "state": "planned", "detail": ("base Qwen model available locally" if QWEN else "local model off") + "; no student model exported, matched or evaluated in this build"},
+        {"partner": "Distil Labs", "node": "Offline 4B verifier (speech → zone facts)", "tech": "Qwen3.5-4B Q4_K_M + Distil LoRA (llama.cpp, local)",
+         **DISTIL.status(model_label())},
         {"partner": "ClickHouse", "node": "Immutable audit & OLAP", "tech": "chDB embedded MergeTree", "state": "ready", "detail": CH_CLOUD.status()["mode"]},
         {"partner": "Gradium", "node": "Hands-free voice readback", "tech": "Phonon 31M local + Gradium API (optional)",
          "state": TTS.state if TTS else "off", "detail": (TTS.detail if TTS else "disabled") + " · cloud: " + GRADIUM.status()["detail"]},
@@ -125,7 +126,7 @@ def stack_status() -> dict:
          **F13.status()},
         {"partner": "Aikido Security", "node": "External security scan of the repository", "tech": "Aikido report / public API receipt",
          **AIKIDO.status(), "internal": "SWEEP's own checks (scripts/security-check.py: CSP + headers, typed SQL, quote verifier, CRC-16) are separate internal tests"},
-    ], "benchmarks": bench, "clickhouse_cloud": CH_CLOUD.status(), "gradium_cloud": GRADIUM.status(), "gemini": FP.gemini_status(), "f13": F13.status(), "aikido": AIKIDO.status()}
+    ], "benchmarks": bench, "clickhouse_cloud": CH_CLOUD.status(), "gradium_cloud": GRADIUM.status(), "gemini": FP.gemini_status(), "f13": F13.status(), "aikido": AIKIDO.status(), "distil": DISTIL.status(model_label())}
 
 
 def lan_ip() -> str | None:
