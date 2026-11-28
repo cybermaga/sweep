@@ -1,8 +1,8 @@
 """After the drill, connected and explicitly confirmed: an anonymised summary of the applied revisions → Google Gemini →
 a structured review of evacuation bottlenecks. Never during an incident (the server requires allow_egress under LOCAL_ONLY).
 
-What leaves the Mac: room names, statuses, door states, report timings and read-back outcomes. What never leaves:
-audio, transcripts, callsigns, device IDs, tokens, signer keys, incident UUID.
+What leaves the Mac (allowlist): neutral room codes R01…, statuses, door states, relative timings and read-back outcomes.
+What never leaves: site and room names, audio, transcripts, callsigns, device IDs, tokens, signer keys, incident UUID.
 """
 from __future__ import annotations
 
@@ -37,23 +37,48 @@ def _t(iso: str | None) -> float | None:
         return None
 
 
-def build_summary(state: dict, items: list[dict]) -> dict:
-    names = {z["slot"]: z["name"] for z in state["manifest"]["zones"]}
-    zs = state["zones_state"]
+def build_summary(state: dict, items: list[dict]) -> tuple[dict, dict]:
+    """Outbound payload built from an allowlist: neutral room codes (R01…), statuses, door states, relative timings and
+    read-back outcomes. Returns (outbound, local_map); the code → room-name map never leaves the Mac. Pseudonymised, not
+    proven anonymous: timings and floor structure could still be linked by someone who knows the drill."""
+    zones = state["manifest"]["zones"]
+    code = {z["slot"]: f"R{i + 1:02d}" for i, z in enumerate(zones)}
+    local_map = {code[z["slot"]]: z["name"] for z in zones}
+    ins_ok = {"NO_REPORT", "REPORTED_CLEAR", "UNCONFIRMED", "PERSON_INSIDE"}
+    door_ok = {"UNKNOWN", "ACCESSIBLE", "LOCKED"}
     t0 = min((t for t in (_t(i.get("received_at")) for i in items) if t), default=None)
     reports = []
     for i in sorted(items, key=lambda x: x.get("received_at") or ""):
         sp, dec = i.get("speaker") or {}, i.get("decision") or {}
         rec, ans, dect = _t(i.get("received_at")), _t(sp.get("answered_at")), _t(dec.get("at") if isinstance(dec, dict) else None)
-        reports.append({"t_s": round(rec - t0, 1) if rec and t0 else None, "status": i.get("status"), "priority": i.get("priority"),
-                        "rooms": [names.get(s, "?") for s in i.get("rooms_named") or []],
-                        "proposed": [{"room": r.get("name"), "to": r.get("after")} for r in ((i.get("proposal") or {}).get("items") or [])],
-                        "readback": sp.get("state"), "readback_s": round(ans - rec, 1) if ans and rec else None,
-                        "decision_s": round(dect - rec, 1) if dect and rec else None, "applied_rev": i.get("applied_op_rev")})
-    return {"site": state["manifest"]["name"], "rooms": len(zs), "op_rev": state["op_rev"], "mode": state.get("mode"),
-            "final": [{"room": names[z["slot"]], "inspection": z.get("inspection_status"), "door": z.get("door_access"),
-                       "hazard": z.get("hazard")} for z in zs],
-            "reports": reports}
+        prop = []
+        for r in ((i.get("proposal") or {}).get("items") or []):
+            after = r.get("after") or {}
+            prop.append({"room": code.get(r.get("slot"), "R??"), "inspection": after.get("inspection") if after.get("inspection") in ins_ok else None,
+                         "door": after.get("door") if after.get("door") in door_ok else None, "smoke": bool(after.get("smoke"))})
+        reports.append({"t_s": round(rec - t0, 1) if rec and t0 else None, "status": str(i.get("status") or "")[:24], "priority": str(i.get("priority") or "")[:3],
+                        "rooms": [code.get(s, "R??") for s in i.get("rooms_named") or []], "proposed": prop,
+                        "readback": sp.get("state") if sp.get("state") in ("awaiting", "confirmed", "rejected") else None,
+                        "readback_s": round(ans - rec, 1) if ans and rec else None,
+                        "decision_s": round(dect - rec, 1) if dect and rec else None,
+                        "applied_rev": i.get("applied_op_rev") if isinstance(i.get("applied_op_rev"), int) else None})
+    outbound = {"site": "SITE", "rooms": len(zones), "op_rev": int(state["op_rev"]), "mode": str(state.get("mode") or "none")[:24],
+                "final": [{"room": code[z["slot"]], "inspection": z.get("inspection_status") if z.get("inspection_status") in ins_ok else None,
+                           "door": z.get("door_access") if z.get("door_access") in door_ok else None, "hazard": z.get("hazard") if z.get("hazard") in (None, "SMOKE") else None}
+                          for z in state["zones_state"]],
+                "reports": reports}
+    return outbound, local_map
+
+
+def localise(review: dict, local_map: dict) -> dict:
+    """Map the neutral room codes in Gemini's answer back to this floor's names, on this Mac only."""
+    import re as _re
+    sub = lambda txt: _re.sub(r"\bR\d{2}\b", lambda m: local_map.get(m.group(0), m.group(0)), str(txt))
+    out = {"summary": sub(review.get("summary", "")), "spoken_briefing": sub(review.get("spoken_briefing", "")),
+           "bottlenecks": [{**b, "room": sub(b.get("room", "")), "issue": sub(b.get("issue", "")), "evidence": sub(b.get("evidence", "")),
+                            "room_on_floor": b.get("room") in local_map} for b in review.get("bottlenecks", [])],
+           "recommendations": [{**r, "action": sub(r.get("action", ""))} for r in review.get("recommendations", [])]}
+    return out
 
 
 def analyze(summary: dict, env=None) -> dict:
@@ -72,7 +97,4 @@ def analyze(summary: dict, env=None) -> dict:
     review = json.loads(text)
     if not isinstance(review, dict) or not all(k in review for k in ("summary", "bottlenecks", "recommendations")):
         raise FP.PlanError("Gemini returned an incomplete review")
-    known = {f["room"] for f in summary["final"]}
-    for b in review["bottlenecks"]:                                  # never show a room that is not on this floor as fact
-        b["room_on_floor"] = b.get("room") in known
     return {"model": model, "review": review, "sent_fields": sorted(summary.keys()), "label": "AI draft for the responsible person · not legal advice"}

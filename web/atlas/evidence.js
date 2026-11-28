@@ -3,6 +3,8 @@
 // export (HTML print preview + machine-readable extract), and the technology/partner evidence for that run. Nothing here writes to an
 // incident. Legal references are reproduced as listed in the release brief (27 Nov 2026) and are not a legal opinion.
 import { esc } from '/atlas/i18n.js';
+import { initInfoTips } from '/atlas/info-tips.js';
+
 
 const q = new URLSearchParams(location.search);
 let LANG = q.get('lang') === 'ru' || (!q.get('lang') && (localStorage.getItem('sweep.atlas.lang') === 'ru')) ? 'ru' : 'en';
@@ -36,19 +38,20 @@ async function main() {
   document.documentElement.lang = LANG;
   $('lang').textContent = LANG === 'en' ? 'RU' : 'EN';
   $('lang').onclick = () => { LANG = LANG === 'en' ? 'ru' : 'en'; try { localStorage.setItem('sweep.atlas.lang', LANG); } catch { /* */ } const u = new URL(location.href); u.searchParams.set('lang', LANG); history.replaceState(null, '', u); main(); };
-  $('navObl').textContent = L('Obligations', 'Обязанности'); $('navEx').textContent = L('Working example', 'Пример'); $('navRec').textContent = L('Drill record', 'Запись учения'); $('navTech').textContent = L('Technology & partners', 'Технологии и партнёры');
+  $('navComp').textContent = L('Compliance', 'Соответствие'); $('navObl').textContent = L('Obligations', 'Обязанности'); $('navEx').textContent = L('Working example', 'Пример'); $('navRec').textContent = L('Drill record', 'Запись учения'); $('navTech').textContent = L('Technology & partners', 'Технологии и партнёры');
   document.title = `SWEEP · ${L('Drill evidence', 'Документы учения')}`;
   const [inc, health, stack] = await Promise.all([api('/api/incidents').catch(() => ({ incidents: [] })), api('/api/health').catch(() => ({})), api('/api/stack').catch(() => ({}))]);
   const list = inc.incidents || [];
   let u = q.get('session');
-  if (!u || !list.some((x) => x.session_uuid === u)) u = (list.find((x) => x.demo) || list.find((x) => x.origin === 'simulation') || list[0] || {}).session_uuid;
+  const explicit = !!(u && list.some((x) => x.session_uuid === u));
+  if (!explicit) u = (list.find((x) => x.demo) || list.find((x) => x.origin === 'simulation') || list[0] || {}).session_uuid;
   let st = null, v = null, ib = null;
   if (u) [st, v, ib] = await Promise.all([api(`/api/state?session_uuid=${u}`).catch(() => null), api(`/api/v10/state?session_uuid=${u}`).catch(() => null), api(`/api/inbox?session_uuid=${u}&filter=all`).catch(() => null)]);
   const items = (ib && ib.items) || [];
   const rid = q.get('report');
   const rep = items.find((x) => x.id === rid) || items.find((x) => x.status === 'APPLIED' && (x.proposal?.items || []).some((p) => /Babylon/.test(p.name))) || items.find((x) => x.status === 'APPLIED') || null;
   const drill = st && st.origin === 'simulation';
-  $('main').innerHTML = `
+  safeFill($('main'), `
   <section class="hero"><p class="kicker">${esc(L('Germany / EU · workplace evacuation exercise', 'Германия / ЕС · учебная эвакуация на рабочем месте'))}</p>
     <h1>${esc(L('Drill evidence', 'Документы учения'))}</h1>
     <p class="lede">${esc(L('Prepare the records behind a German workplace evacuation exercise.', 'Подготовьте документы по учебной эвакуации на рабочем месте в Германии.'))}</p>
@@ -67,7 +70,10 @@ async function main() {
     <div id="preview" class="preview" hidden></div>
     <div class="acts gem-acts"><button type="button" id="gemAnalyze" class="primary" ${u && (stack.gemini || {}).state === 'ready' ? '' : 'disabled'}>✦ ${esc(L('Analyze Drill with Gemini', 'Разбор учения в Gemini'))}</button><span id="gemOut" role="status" class="small">${esc((stack.gemini || {}).state === 'ready' ? L('Connected step after the drill: sends an anonymised summary (rooms, statuses, timings; no audio, transcripts, callsigns or device IDs) to Google Gemini.', 'Шаг после учения, с интернетом: в Google Gemini уходит обезличенная сводка (комнаты, статусы, тайминги; без аудио, расшифровок, позывных и ID устройств).') : L('Needs GEMINI_API_KEY on this Mac.', 'Нужен GEMINI_API_KEY на этом Mac.'))}</span></div>
     <div id="gemReview" class="gem-review" hidden></div></section>
-  <section id="technology">${technology(health, stack, rep, v)}</section>`;
+  <section id="technology">${technology(health, stack, rep, v)}</section>
+  <section id="compliance">${compliance({ u, explicit, st, items, h: health, s: stack })}</section>`);
+  void floorSheetDigest(u, st ? st.op_rev : null);
+  initInfoTips();
   $('back').href = u && !(list.find((x) => x.session_uuid === u) || {}).demo ? `/?session=${encodeURIComponent(u)}` : '/';
   $('back').textContent = L('← Back to SWEEP', '← Назад в SWEEP');
   if ($('prep')) $('prep').onclick = () => prepare(st, v, items, drill);
@@ -97,6 +103,70 @@ function example(st, v, rep, drill) {
     <div><dt>${esc(L('Alarm reach · evacuation time', 'Слышимость тревоги · время эвакуации'))}</dt><dd>${NO()}</dd></div></dl></details>`;
 }
 
+// ---------- Regulatory & Audit Readiness (DE / EU): a technical evidence map bound to one incident, not a certification ----------
+const LAW = {
+  arbschg: 'https://www.gesetze-im-internet.de/arbschg/__10.html', arbstaettv: 'https://www.gesetze-im-internet.de/arbst_ttv_2004/__4.html',
+  asr: 'https://www.baua.de/DE/Angebote/Regelwerk/ASR/ASR-A2-3.html', aiact: 'https://eur-lex.europa.eu/eli/reg/2024/1689/oj',
+  nis2: 'https://eur-lex.europa.eu/eli/dir/2022/2555/oj', gdpr: 'https://eur-lex.europa.eu/eli/reg/2016/679/oj', dora: 'https://eur-lex.europa.eu/eli/reg/2022/2554/oj',
+};
+const VSTATE = { ok: ['Verified', 'Проверено'], fail: ['Failed', 'Не пройдено'], nr: ['Not recorded', 'Не записано'], obs: ['Needs observer', 'Нужен наблюдатель'], scope: ['Scope not assessed', 'Применимость не оценена'] };
+const vs = (k) => `<span class="vs vs-${k}">${esc(L(...VSTATE[k]))}</span>`;
+async function sha256hex(buf) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map((b) => b.toString(16).padStart(2, '0')).join(''); }
+function compliance(ctx) {
+  const { u, explicit, st, items, h, s } = ctx;
+  if (!st) return `<h2>${esc(L('Regulatory & Audit Readiness (DE / EU)', 'Готовность к требованиям и аудиту (DE / EU)'))}</h2><p>${vs('nr')} ${esc(L('No incident selected.', 'Инцидент не выбран.'))}</p>`;
+  const applied = items.filter((x) => x.status === 'APPLIED');
+  const rejected = items.filter((x) => (x.speaker || {}).state === 'rejected');
+  const blockedOk = rejected.every((x) => x.status !== 'APPLIED');
+  const confirmed = items.filter((x) => (x.speaker || {}).state === 'confirmed');
+  const lineage = items.filter((x) => (x.proposal?.items || []).some((r) => (r.quotes || []).length > 1));
+  const roles = [...new Set(items.map((x) => x.role).filter(Boolean))];
+  const fromPhone = items.filter((x) => x.room_hint).length;
+  const local = h.egress_policy === 'LOCAL_ONLY', calls = h.incident_cloud_calls;
+  const aik = s.aikido || {}, gem = s.gemini || {};
+  const bench = (s.benchmarks || {})['blind_v3 (final)'];
+  const scopeLine = `${L('Incident', 'Инцидент')} <code>${esc(u)}</code> · ${L('applied revision', 'применённая ревизия')} ${esc(String(st.op_rev))} · ${L('plan', 'план')} <code>${esc((st.manifest_sha256 || '').slice(0, 16))}</code> · ${esc(st.manifest.name)}`;
+  const row = (law, href, scope, control, artifact, state, human) => `<div class="tr" role="row"><span role="cell"><b>${esc(law)}</b><br><span class="small">${esc(scope)}</span><br><a href="${esc(href)}" target="_blank" rel="noopener" class="src">${esc(L('Official text', 'Официальный текст'))}</a></span><span role="cell">${esc(control)}</span><span role="cell">${artifact}</span><span role="cell">${state}</span><span role="cell">${esc(human)}</span></div>`;
+  const rows = [
+    row('ArbSchG §10(1)–(2) · ArbStättV §4(4) · ASR A2.3 sec. 10–11', LAW.arbschg, L('Applies to employers in Germany (workplace evacuation, drills).', 'Работодатели в Германии (эвакуация, учения).'),
+      L('Warden/coordinator roles; QR radio and door participation without an app; source plan + human-reviewed import; drill timeline; signed record; vector floor sheet.', 'Роли дежурных и координатора; участие по QR-рации и табличке без приложения; исходный план и проверенный человеком импорт; хронология; подписанная запись; векторная схема.'),
+      `${esc(L('Roles in this incident', 'Роли в инциденте'))}: ${roles.length ? esc(roles.join(', ')) : vs('nr')} · ${esc(L('reports', 'докладов'))} ${items.length} (${fromPhone} ${esc(L('with a room chosen on the phone', 'с комнатой с телефона'))}) · ${esc(L('plan origin', 'источник плана'))}: ${esc(st.origin || '—')} · <span id="svgDigest">${esc(L('floor sheet digest…', 'хеш схемы…'))}</span>`,
+      items.length ? vs('ok') : vs('nr'),
+      L('QR participation is not a visitor register and does not account for everyone present. A digitised plan is not an approved Flucht- und Rettungsplan: observer checks, training, regular drill dates and employer approval remain separate.', 'Участие по QR — не реестр посетителей и не учёт всех присутствующих. Оцифрованный план — не утверждённый план эвакуации: наблюдатель, обучение, регулярные даты учений и утверждение работодателем остаются отдельными.')),
+    row('EU AI Act · Reg. (EU) 2024/1689 · Art. 12(1)–(2), 14(4)(b),(d), 15(1)', LAW.aiact, L('Conditional: depends on intended purpose. Annex III point 5(d) covers emergency-call classification, emergency first-response dispatch/prioritisation and emergency healthcare triage; evacuation support is not automatically high-risk. Dates for Annex III obligations as amended (owner-supplied reference: Reg. (EU) 2026/1744, Art. 113(c)(i) — 2 Dec 2027) must be checked against the current consolidated text.', 'Условно: зависит от назначения. Приложение III п. 5(d) — классификация экстренных вызовов, диспетчеризация экстренного реагирования и сортировка в экстренной медицине; поддержка эвакуации не становится автоматически высокорисковой. Сроки по Приложению III в изменённой редакции (ссылка владельца: Рег. (ЕС) 2026/1744, ст. 113(c)(i) — 2.12.2027) нужно сверить с актуальным консолидированным текстом.'),
+      L('Read-back gate (speaker can reject; rejected reading cannot be applied), coordinator Apply with the source quote, correction lineage, append-only journal, model and evaluation identity, scan evidence.', 'Переспрос (говорящий может отклонить; отклонённое нельзя применить), применение координатором с цитатой, история исправлений, журнал только на добавление, идентичность модели и оценки, данные скана.'),
+      `${esc(L('Read-back', 'Переспрос'))}: ${confirmed.length} ${esc(L('confirmed', 'подтверждено'))}, ${rejected.length} ${esc(L('rejected', 'отклонено'))}${rejected.length ? ` (${blockedOk ? esc(L('none applied', 'ни одно не применено')) : esc(L('one was applied', 'одно применено'))})` : ''} · Apply: ${applied.length} · ${esc(L('corrections kept', 'исправлений сохранено'))}: ${lineage.length} · ${esc(L('journal revision', 'ревизия журнала'))} ${esc(String(st.op_rev))} · ${esc(L('model', 'модель'))}: ${esc(((h.Qwen || {}).detail || '—').replace(/^model /, ''))} · ${esc(L('evaluation', 'оценка'))}: ${bench ? esc(`blind_v3 ${bench.sha256} · ${bench.run_at_utc}`) : vs('nr')} · Aikido: ${esc(aik.detail || '—')}`,
+      `${rejected.length && !blockedOk ? vs('fail') : (items.length ? vs('ok') : vs('nr'))} ${vs('scope')}`,
+      L('Applicability, risk classification, conformity steps and human-oversight training are for the provider/deployer; these controls are partial readiness evidence.', 'Применимость, классификация рисков, процедуры соответствия и обучение надзору — задача поставщика/пользователя; это лишь частичные доказательства готовности.')),
+    row('NIS2 · Dir. (EU) 2022/2555 · Art. 21(2)(c)', LAW.nis2, L('Applies only to in-scope entities, via national implementation.', 'Только для субъектов в сфере действия, через национальное право.'),
+      L('All-hazards local-only incident operation; offline signed handoff.', 'Работа инцидента только локально; офлайн-передача с подписью.'),
+      `SWEEP_LOCAL_ONLY_INCIDENT: <b>${local ? 'on' : 'off'}</b> · incident_cloud_calls (${esc(L('SWEEP cloud adapters', 'облачные адаптеры SWEEP'))}): ${calls == null ? vs('nr') : esc(String(calls))}${h.public_bridge ? ` · <span class="nr">${esc(L('public HTTPS bridge on: phone traffic leaves the building network', 'публичный HTTPS-мост включён: трафик телефонов выходит из сети здания'))}</span>` : ''} · ${esc(L('handoff verification on a phone', 'проверка передачи на телефоне'))}: ${vs('nr')}`,
+      `${local && calls === 0 ? vs('ok') : vs('nr')} ${vs('scope')}`,
+      L('A flag and a counter are not a tested continuity plan; continuity exercises and the national scope are separate.', 'Флаг и счётчик — не проверенный план непрерывности; учения по непрерывности и применимость — отдельно.')),
+    row('GDPR · Reg. (EU) 2016/679 · Art. 25(1), 32(1)(a)–(b)', LAW.gdpr, L('Applies when personal data (voice, names) is processed.', 'Применимо при обработке персональных данных (голос, имена).'),
+      L('Phone audio may cross the local network and is processed on the coordinator laptop. Post-drill export leaves out audio, transcripts, callsigns, device IDs, tokens and keys; the Gemini review sends neutral room codes (R01…) and relative timings only, the code→name map stays on the Mac.', 'Аудио с телефона может идти по локальной сети и обрабатывается на ноутбуке координатора. Выгрузка после учения без аудио, расшифровок, позывных, ID устройств, токенов и ключей; в Gemini уходят только коды комнат (R01…) и относительные тайминги, таблица соответствия остаётся на Mac.'),
+      esc(L('Tested: tests/test_gemini_drill.py (names, phone numbers, site and room names absent from the outbound payload).', 'Проверено: tests/test_gemini_drill.py (имена, телефоны, названия здания и комнат отсутствуют в исходящих данных).')),
+      vs('ok'),
+      L('Pseudonymised, not proven anonymous. Local processing is not encryption at rest; a lawful basis, retention and a DPIA (if required) remain with the controller.', 'Псевдонимизировано, анонимность не доказана. Локальная обработка — не шифрование данных; правовое основание, сроки хранения и DPIA (если нужна) остаются за контролёром.')),
+    row('DORA · Reg. (EU) 2022/2554 · Art. 11(1)–(2)', LAW.dora, L('Only for an in-scope financial entity deployment.', 'Только при использовании финансовой организацией в сфере действия.'),
+      L('Continuity artifacts: local-only operation, offline signed handoff, journal and backups.', 'Артефакты непрерывности: локальная работа, офлайн-передача с подписью, журнал и резервные копии.'),
+      vs('nr'), vs('scope'),
+      L('Not applicable to every building; ICT continuity testing is the entity\'s duty.', 'Применимо не к каждому зданию; тестирование непрерывности ИКТ — обязанность организации.')),
+  ];
+  return `<h2>${esc(L('Regulatory & Audit Readiness (DE / EU)', 'Готовность к требованиям и аудиту (DE / EU)'))}</h2>
+    <p class="small">${scopeLine}${explicit ? '' : ` · <span class="nr">${esc(L('no incident was passed: this is the shown sample/drill session, not your current incident', 'инцидент не передан: показан пример/учебная сессия, а не ваш текущий инцидент'))}</span>`}</p>
+    <p class="small">${esc(L('Technical evidence mapping, not a compliance certification. Legal applicability and technical verification are separate columns. Mapping prepared 28 Nov 2026 · legal review:', 'Техническое соответствие доказательств, не сертификация. Применимость и техническая проверка — разные столбцы. Подготовлено 28.11.2026 · юридическая проверка:'))} ${NR()}</p>
+    <div class="tbl comp" role="table"><div class="tr th" role="row"><span role="columnheader">${esc(L('Legal reference & scope', 'Норма и применимость'))}</span><span role="columnheader">${esc(L('SWEEP control', 'Контроль SWEEP'))}</span><span role="columnheader">${esc(L('Artifact / test (this incident)', 'Артефакт / тест (этот инцидент)'))}</span><span role="columnheader">${esc(L('Technical verification', 'Техническая проверка'))}</span><span role="columnheader">${esc(L('Remaining human check', 'Остаётся человеку'))}</span></div>${rows.join('')}</div>`;
+}
+async function floorSheetDigest(u, rev) {
+  const el = $('svgDigest'); if (!el || !u) return;
+  try {
+    const r = await fetch(`/api/sessions/${encodeURIComponent(u)}/floor-report.svg`, { redirect: 'error', credentials: 'same-origin' });
+    if (!r.ok) throw new Error(String(r.status));
+    const hex = await sha256hex(await r.arrayBuffer());
+    el.textContent = `${L('floor sheet (.svg) of revision', 'схема (.svg) ревизии')} ${rev} · SHA-256 ${hex.slice(0, 16)}… ${L('(the signed record covers the record JSON, not these SVG bytes)', '(подпись записи охватывает JSON записи, а не байты SVG)')}`;
+  } catch { el.textContent = L('floor sheet: not available', 'схема: недоступна'); }
+}
 function technology(h, s, rep, v) {
   const used = (cond) => (cond ? ['used', L('used in this run', 'использовано в этом прогоне')] : null);
   const lvl = (k) => ({ used: L('used in this run', 'использовано в этом прогоне'), local: L('available locally', 'доступно локально'), optional: L('optional connected step', 'опциональный шаг со связью'), none: L('planned or no evidence', 'запланировано / нет доказательств') })[k];
@@ -144,7 +214,7 @@ function prepare(st, v, items, drill) {
   const json = JSON.stringify(rec, null, 2);
   const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
   const pv = $('preview'); pv.hidden = false;
-  pv.innerHTML = `<div class="pv-head"><b>${esc(L('Print preview — exactly what a recipient receives', 'Предпросмотр печати — ровно то, что получит адресат'))}</b><span><button type="button" id="print">${esc(L('Print / save as PDF', 'Печать / PDF'))}</button> <a id="dl" download="sweep-drill-record-${esc(st.session_uuid.slice(0, 8))}.json" href="${url}">${esc(L('Download extract (JSON)', 'Скачать выписку (JSON)'))}</a></span></div>
+  safeFill(pv, `<div class="pv-head"><b>${esc(L('Print preview — exactly what a recipient receives', 'Предпросмотр печати — ровно то, что получит адресат'))}</b><span><button type="button" id="print">${esc(L('Print / save as PDF', 'Печать / PDF'))}</button> <a id="dl" download="sweep-drill-record-${esc(st.session_uuid.slice(0, 8))}.json" href="${url}">${esc(L('Download extract (JSON)', 'Скачать выписку (JSON)'))}</a></span></div>
     <article class="doc"><h3>${esc(L('Drill record (draft, unsigned)', 'Запись учения (черновик, без подписи)'))}${drill ? ` · <span class="drill">${esc(L('DRILL — synthetic records', 'УЧЕНИЕ — синтетические записи'))}</span>` : ''}</h3>
       <p>${esc(st.manifest.name)} · ${esc(L('plan', 'план'))} <code>${esc(st.manifest_sha256.slice(0, 16))}</code> · ${esc(L('revision', 'ревизия'))} ${esc(String(rec.scope.revision))} · ${esc(rec.generated_at)}</p>
       <h4>${esc(L('Approved entries', 'Подтверждённые записи'))} (${applied.length})</h4>
@@ -153,7 +223,7 @@ function prepare(st, v, items, drill) {
       <ul>${rec.open_items.map((o) => `<li>${esc(o.status)} · ${esc(o.priority || '')} · ${esc(o.rooms.join(', ') || L('no room named', 'комната не названа'))}</li>`).join('') || '<li>—</li>'}</ul>
       <h4>${esc(L('Reviewer fields', 'Поля проверяющего'))}</h4>
       <ul>${Object.entries(rec.reviewer_fields).map(([k, val]) => `<li>${esc(k.replace(/_/g, ' '))}: ${val ? esc(val) : NR()}</li>`).join('')}</ul>
-      <p class="small">${esc(L('Left out by default', 'По умолчанию исключено'))}: ${esc(rec.excluded_by_default.join(', '))}.</p></article>`;
+      <p class="small">${esc(L('Left out by default', 'По умолчанию исключено'))}: ${esc(rec.excluded_by_default.join(', '))}.</p></article>`);
   const svgUrl = `/api/sessions/${encodeURIComponent(st.session_uuid)}/floor-report.svg`;
   const head = pv.querySelector('.pv-head span');
   const svgLink = document.createElement('a');
@@ -179,13 +249,13 @@ async function geminiReview(u) {
     const j = await r.json(); if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
     const rv = j.review;
     box.hidden = false;
-    box.innerHTML = `<h3>✦ ${esc(L('Drill review', 'Разбор учения'))} · ${esc(j.model)}</h3><p class="small">${esc(j.label)}</p><p>${esc(rv.summary)}</p>
+    safeFill(box, `<h3>✦ ${esc(L('Drill review', 'Разбор учения'))} · ${esc(j.model)}</h3><p class="small">${esc(j.label)}</p><p>${esc(rv.summary)}</p>
       <h4>${esc(L('Bottlenecks', 'Узкие места'))}</h4><ul>${rv.bottlenecks.map((b) => `<li><b>${esc(b.room)}</b>${b.room_on_floor ? '' : ` <span class="nr">${esc(L('not on this floor', 'нет на этаже'))}</span>`}: ${esc(b.issue)} · <span class="small">${esc(b.evidence)}</span></li>`).join('') || '<li>—</li>'}</ul>
       <h4>${esc(L('Recommendations', 'Рекомендации'))}</h4><ul>${rv.recommendations.map((x) => `<li>${esc(x.action)} · <span class="small">${esc(x.basis)}</span></li>`).join('') || '<li>—</li>'}</ul>
-      ${rv.spoken_briefing ? `<p class="small"><b>${esc(L('Spoken briefing', 'Для озвучки'))}:</b> ${esc(rv.spoken_briefing)}</p>` : ''}`;
+      ${rv.spoken_briefing ? `<p class="small"><b>${esc(L('Spoken briefing', 'Для озвучки'))}:</b> ${esc(rv.spoken_briefing)}</p>` : ''}`);
     out.textContent = L('Sent fields', 'Отправлено') + ': ' + j.sent_fields.join(', ');
   } catch (e) { out.textContent = L('Gemini review failed', 'Разбор Gemini не удался') + ': ' + e.message; }
   finally { btn.disabled = false; }
 }
 
-main().catch((e) => { $('main').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
+main().catch((e) => { safeFill($('main'), `<p class="err">${esc(e.message)}</p>`); });

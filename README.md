@@ -1,5 +1,26 @@
 # SWEEP
 
+## Quick start (1 command)
+
+```bash
+git clone https://github.com/cybermaga/sweep && cd sweep && ./start.sh
+```
+
+`./start.sh` finds Python 3.12+ and Node 20.19+/22.12+, installs `requirements.txt` into `./.venv` and the locked browser
+libraries (`package-lock.json`) into `./node_modules` on first run only, and starts the coordinator console at
+**http://127.0.0.1:8091**. Measured on a MacBook (Apple Silicon): console healthy 2 s after start with a prepared environment;
+the first run additionally downloads the packages (time depends on the network). An occupied port is never killed: an
+existing SWEEP console is reused, any other program makes the script stop with a hint (`SWEEP_CONSOLE_PORT=8191 ./start.sh`).
+
+* **Start screen:** `/?screen=start` → "Open a drill" or "Prepare a building" → "Open the prepared KALLE floor" (39-room 3D model)
+* **60-second demo:** `/?demo=1`
+* **Drill evidence:** `/atlas/evidence.html`
+
+If a local `llama-server` already answers on `:8092` (probed for 2 s, never started or stopped) and the speech packages from
+`requirements-speech.txt` are installed, the script starts the full local speech and model mode; model weights are never
+downloaded implicitly and there is no cloud fallback. `SWEEP_NO_ML=1` forces the fallback. Otherwise it sets `SWEEP_NO_ML=1`: the console, the 3D model, typed reports, drills and the evidence page
+work, but there is no live voice, and the recorded demo needs the speech mode. Needs macOS or Linux, Python 3.12+ and npm (first run).
+
 **Offline building-sweep coordination by voice.** During an evacuation or a drill, floor wardens report by speaking into
 a phone ("Babylon A1 is clear", "Correction, Babylon A1 is locked"). SWEEP turns each report into a room status on a live
 building map. Before the map changes, it reads the report back to the speaker and waits for a yes. Everything runs on one
@@ -51,6 +72,12 @@ laptop inside the building's Wi-Fi. No cloud service and no internet connection 
 * **Public HTTPS bridge (optional).** `scripts/start-stage-bridge.sh` opens a Cloudflare quick tunnel to the receiver so phones
   without the local CA can join; processing stays on the Mac, but phone traffic then leaves the building network, and the
   console badge says so. `scripts/stop-stage-bridge.sh` returns to LAN-only.
+* **Safe rendering.** Every page renders SWEEP-built markup through one shared allowlist builder (`web/js/safe-dom.js`): inert
+  parse, then only allowlisted elements/attributes are rebuilt; same-origin URLs only; no scripts, event handlers, `srcdoc`,
+  `foreignObject` or external resources. Dynamic audio URLs must be this console's `/api/` paths (`SweepDOM.apiPath`).
+* **Regulatory & audit readiness.** `evidence.html#compliance` maps ArbSchG/ArbStättV/ASR A2.3, the EU AI Act (conditional),
+  NIS2, GDPR and DORA (conditional) to the artifacts of the current incident. It is a technical evidence map, not a
+  certification; legal applicability and technical verification are separate columns, and missing evidence stays "Not recorded".
 * **Evidence lineage.** When a speaker corrects themselves, the earlier span is kept with `role: "superseded"` and
   `superseded_by`. The assistant cites only current spans.
 
@@ -63,7 +90,7 @@ laptop inside the building's Wi-Fi. No cloud service and no internet connection 
 | **Google DeepMind** — Gemini (`gemini-3-flash-preview`) | Day 0: photo of a posted plan → validated venue manifest ("Scan with Gemini Vision"). After the drill: anonymised revision summary → structured bottleneck review ("Analyze Drill with Gemini") | Used outside incidents only, with an explicit egress confirmation; never during an incident |
 | **F13** | Vector floor sheet (.svg) of the applied revision after the drill; optional F13 API enrichment and Day-0 plan SVG | Local SVG renderer used; F13 API optional and not yet verified by a real response |
 | **Distil Labs** | Small task-specific student model for report understanding | Dataset prepared; training and measured comparison in progress, not yet in this build |
-| **Aikido Security** | Repository security scan (repo `cybermaga/sweep`, id 3951371) | First scan: 7 issue groups / 34 findings; all 7 groups fixed in commit `1eb6d1e` ("Fix all 7 security issue groups identified by Aikido Security"); receipt in `artifacts/aikido-scan.json`; the console shows green only after Aikido's re-scan result is recorded |
+| **Aikido Security** | Repository security scan (repo `cybermaga/sweep`, id 3951371) | First scan: 7 issue groups / 34 findings, fixed in `1eb6d1e`; four further groups reported by the owner (dynamic `require`, file reads, `fetch` destinations, HTML sinks) fixed in this release; **re-scan of the pushed SHA pending** — the console shows green only from a recorded Aikido result |
 | MLX Whisper (`whisper-large-v3-turbo`) | Speech-to-text | Used, on device |
 | Qwen3.5-4B (GGUF, `llama-server`) | Report understanding | Used, on device |
 | Ed25519 (`cryptography`) | Signed records | Used |

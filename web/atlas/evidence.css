@@ -64,3 +64,25 @@ details { background: #FFFDF8; border: 1px solid var(--ink); padding: 10px 16px;
 @media print { .floor-svg img { border: 0; } }
 .gem-acts { margin-top: 18px; } .gem-review { margin-top: 12px; padding: 14px 18px; border-radius: 16px; border: 1px solid rgba(125, 211, 252, .3); background: rgba(15, 25, 42, .7); }
 @media print { .gem-acts, .gem-review { display: none !important; } }
+.comp .tr { grid-template-columns: 1.3fr 1.2fr 1.5fr .8fr 1.2fr; }
+.vs { display: inline-block; margin: 0 4px 4px 0; padding: 1px 7px; border-radius: 6px; font-size: 12.5px; font-weight: 700; border: 1px solid; }
+.vs-ok { color: #6ee7b7; border-color: rgba(52, 211, 153, .45); background: rgba(16, 185, 129, .14); }
+.vs-fail { color: #fda4af; border-color: rgba(251, 113, 133, .45); background: rgba(225, 29, 72, .14); }
+.vs-nr, .vs-obs { color: #fcd34d; border-color: rgba(251, 191, 36, .45); background: rgba(217, 119, 6, .14); }
+.vs-scope { color: #cbd5e1; border-color: rgba(203, 213, 225, .3); background: rgba(255, 255, 255, .06); }
+@media (max-width: 820px) { .comp .tr { grid-template-columns: 1fr; } }
+@media print { .vs { color: #000 !important; background: none !important; } }
+
+/* partner popover (shared by console, plan editor, demo and evidence page) */
+#infoPop { position: fixed; z-index: 2147483000; max-width: 340px; padding: 12px 14px; border-radius: 14px; background: rgba(9, 16, 28, .97) !important; color: #e8f1ff !important;
+  border: 1px solid rgba(56, 189, 248, .4); box-shadow: 0 18px 44px rgba(0, 0, 0, .55); font: 13px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif; }
+#infoPop .ip-strip { margin: -12px -14px 10px; padding: 8px 14px; border-radius: 14px 14px 0 0; background: linear-gradient(90deg, rgba(47, 149, 255, .28), rgba(10, 108, 255, .12));
+  border-bottom: 1px solid rgba(56, 189, 248, .35); color: #ffffff !important; font-weight: 800; font-size: 12px; letter-spacing: .01em; }
+#infoPop b { display: block; margin-bottom: 4px; color: #7dd3fc !important; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+#infoPop p { margin: 0 0 6px; color: #e8f1ff !important; }
+#infoPop .ip-status { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid rgba(56, 189, 248, .18); font-size: 12px; }
+#infoPop .ip-status.ok { color: #6ee7b7 !important; } #infoPop .ip-status.pending { color: #fcd34d !important; }
+.info-tip:focus-visible { outline: 2px solid #38bdf8 !important; outline-offset: 2px; }
+.info-tip { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin: 0 6px; padding: 0; border-radius: 50%; border: 1px solid rgba(56, 189, 248, .55);
+  background: rgba(56, 189, 248, .16); color: #7dd3fc; font: italic 700 11px/1 Georgia, serif; cursor: help; vertical-align: middle; }
+@media print { .info-tip, #infoPop { display: none !important; } }

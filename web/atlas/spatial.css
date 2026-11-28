@@ -262,7 +262,7 @@ html body button.info-tip.info-tip { display: inline-flex; align-items: center; 
   color: #7dd3fc !important; font: italic 700 11px/1 Georgia, "Times New Roman", serif !important; cursor: help; vertical-align: middle; box-shadow: none !important; }
 html body:not([data-world="hologram"]):not([data-world="twilight"]) button.info-tip.info-tip { color: #0369a1 !important; background: rgba(14, 165, 233, .12) !important; border-color: rgba(2, 132, 199, .5) !important; }
 html body button.info-tip.info-tip:hover, html body button.info-tip.info-tip:focus-visible { background: rgba(56, 189, 248, .32) !important; outline: none; }
-#infoPop { position: fixed; z-index: 10000; max-width: 300px; padding: 12px 14px; border-radius: 14px; background: rgba(11, 18, 32, .96); color: #e8f1ff;
+#infoPop { position: fixed; z-index: 10000; /* superseded below */ max-width: 300px; padding: 12px 14px; border-radius: 14px; background: rgba(11, 18, 32, .96); color: #e8f1ff;
   border: 1px solid rgba(125, 211, 252, .35); box-shadow: 0 16px 40px rgba(0, 0, 0, .5); font: 13px/1.45 var(--sp-font, -apple-system, sans-serif); }
 #infoPop b { display: block; margin-bottom: 4px; color: #7dd3fc; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
 #infoPop p { margin: 0; color: #e8f1ff !important; }
@@ -435,3 +435,14 @@ html body .sp-dock button.info-tip.info-tip { width: 15px !important; height: 15
   html body[data-world="apple"] #sheet .paper-sheet { background: rgba(9, 16, 28, .97) !important; }
   html body[data-world="apple"] #sheet .sheet-scrim { background: rgba(4, 7, 13, .55) !important; }
 }
+
+/* partner popover (shared by console, plan editor, demo and evidence page) */
+#infoPop { position: fixed; z-index: 2147483000; max-width: 340px; padding: 12px 14px; border-radius: 14px; background: rgba(9, 16, 28, .97) !important; color: #e8f1ff !important;
+  border: 1px solid rgba(56, 189, 248, .4); box-shadow: 0 18px 44px rgba(0, 0, 0, .55); font: 13px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif; }
+#infoPop .ip-strip { margin: -12px -14px 10px; padding: 8px 14px; border-radius: 14px 14px 0 0; background: linear-gradient(90deg, rgba(47, 149, 255, .28), rgba(10, 108, 255, .12));
+  border-bottom: 1px solid rgba(56, 189, 248, .35); color: #ffffff !important; font-weight: 800; font-size: 12px; letter-spacing: .01em; }
+#infoPop b { display: block; margin-bottom: 4px; color: #7dd3fc !important; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+#infoPop p { margin: 0 0 6px; color: #e8f1ff !important; }
+#infoPop .ip-status { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid rgba(56, 189, 248, .18); font-size: 12px; }
+#infoPop .ip-status.ok { color: #6ee7b7 !important; } #infoPop .ip-status.pending { color: #fcd34d !important; }
+.info-tip:focus-visible { outline: 2px solid #38bdf8 !important; outline-offset: 2px; }

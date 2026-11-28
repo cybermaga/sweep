@@ -935,9 +935,10 @@ class Handler(BaseHTTPRequestHandler):
                     raise ApiError(400, 'body must be {"session_uuid": "...", "allow_egress": true}')
                 require_egress(b)
                 st = SERVICE.state(b.get("session_uuid"))
-                summary = GDRILL.build_summary(st, SERVICE.inbox.coordinator_view(st["session_uuid"])["items"])
+                summary, local_map = GDRILL.build_summary(st, SERVICE.inbox.coordinator_view(st["session_uuid"])["items"])
                 try:
-                    return self._json(200, {**GDRILL.analyze(summary), "summary": summary})
+                    res = GDRILL.analyze(summary)
+                    return self._json(200, {**res, "review": GDRILL.localise(res["review"], local_map), "sent": summary})
                 except FP.PlanError as e:
                     raise ApiError(503, str(e)) from None
                 except (OSError, KeyError, ValueError) as e:
