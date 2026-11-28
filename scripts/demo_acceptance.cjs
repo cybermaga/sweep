@@ -82,7 +82,12 @@ function spoken(log) {                                   // intervals of audible
   for (let k = 0; k < n; k++) { const t = rec0 + k / 30; while (j + 1 < frames.length && frames[j + 1].t <= t) j++; const fn = path.join(dir, `f${String(k).padStart(6, '0')}.jpg`); if (j < 0) { fs.writeFileSync(fn, Buffer.from(frames[0].data, 'base64')); continue; } if (j !== w) { fs.writeFileSync(fn, Buffer.from(frames[j].data, 'base64')); w = j; lastFile = fn; } else fs.linkSync(lastFile, fn); }
   const media = {}; const narr = (ev.narration && ev.narration.lines) || {};
   const mdir = path.join(OUT, 'media'); fs.mkdirSync(mdir, { recursive: true });
-  const fetchTo = async (url, f) => { const r = await fetch(B + url); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); return f; };
+  const fetchTo = async (url, f) => {                                  // only this console's own /api/ media, no redirects
+    const target = new URL(url, B), base = new URL(B);
+    if (target.origin !== base.origin || !target.pathname.startsWith('/api/') || target.username || target.password) throw new Error(`refusing media URL ${url}`);
+    const r = await fetch(target.href, { redirect: 'error' }); if (!r.ok) throw new Error(`${target.pathname} → HTTP ${r.status}`);
+    fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); return f;
+  };
   media.voice = await fetchTo(ev.voice.audio_url, path.join(mdir, 'voice.wav'));
   for (const [k, v] of Object.entries(narr)) media['n-' + k] = await fetchTo(v.url, path.join(mdir, `n-${k}.wav`));
   const inputs = [], filters = []; let idx = 0;

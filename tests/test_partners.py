@@ -166,7 +166,7 @@ def test_sql_scanner_catches_concatenation(qa_dir):
 def test_csp_hash_matches_importmap():
     import base64, hashlib, re
     from app import security as SEC
-    html = (ROOT / "web/console/index.html").read_bytes()
+    html = (ROOT / "web/atlas/index.html").read_bytes()
     body = re.search(rb'<script type="importmap">(.*?)</script>', html, re.S).group(1)
     h = "'sha256-" + base64.b64encode(hashlib.sha256(body).digest()).decode() + "'"
-    assert h in SEC.csp(ROOT / "web/console/index.html") and len(re.findall(rb"<script(?![^>]*\bsrc=)", html)) == 1
+    assert h in SEC.csp(ROOT / "web/atlas/index.html") and len(re.findall(rb"<script(?![^>]*\bsrc=)", html)) == 1

@@ -83,7 +83,7 @@ export class ConsoleAudio {
     const pick = usable.find((d) => d.deviceId === deviceId) || usable[0];
     if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
     this.stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: { exact: pick.deviceId }, echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
-    if (!this.workletLoaded) { await this.ctx.audioWorklet.addModule('/static/pcm-worklet.js'); this.workletLoaded = true; }
+    if (!this.workletLoaded) { await this.ctx.audioWorklet.addModule('/js/pcm-worklet.js'); this.workletLoaded = true; }
     if (this.src) this.src.disconnect();
     this.src = this.ctx.createMediaStreamSource(this.stream);
     this.node = new AudioWorkletNode(this.ctx, 'pcm-capture');

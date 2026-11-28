@@ -43,8 +43,8 @@ def req(host, port, method, path, body=None, headers=None):
 
 
 def check_headers(host, port, results):
-    expect_csp = SEC.csp(ROOT / "web/console/index.html")
-    for path in ("/", "/api/health", "/static/app.js", "/phone/receive"):
+    expect_csp = SEC.csp(ROOT / "web/atlas/index.html")
+    for path in ("/", "/api/health", "/atlas/app.js", "/phone/receive"):
         st, h, _ = req(host, port, "GET", path)
         missing = [k for k in SEC.REQUIRED if k.lower() not in h]
         ok = st == 200 and not missing and h.get("x-frame-options") == "SAMEORIGIN" and h.get("referrer-policy") == "no-referrer"
@@ -58,8 +58,8 @@ def check_headers(host, port, results):
 
 
 def check_traversal(host, port, results):
-    probes = ["/static/../app/server.py", "/static/..%2f..%2fapp/server.py", "/js/../../app/store.py", "/vendor/three/examples/jsm/../../../../package.json",
-              "/manifests/..%2Fapp%2Fserver.json", "/static/%2e%2e/%2e%2e/data/keys/audit_ed25519.pem", "/phone/../app/server.py"]
+    probes = ["/atlas/../app/server.py", "/atlas/..%2f..%2fapp/server.py", "/js/../../app/store.py", "/vendor/three/examples/jsm/../../../../package.json",
+              "/manifests/..%2Fapp%2Fserver.json", "/js/%2e%2e/%2e%2e/data/keys/audit_ed25519.pem", "/phone/../app/server.py"]
     for p in probes:
         st, _, body = req(host, port, "GET", p)
         results.append((f"traversal {p}", st == 404 and b"import" not in body and b"PRIVATE KEY" not in body, f"status {st}"))

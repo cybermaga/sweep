@@ -20,8 +20,8 @@ from pathlib import Path
 from .manifest import ManifestError, validate
 
 ROOT = Path(__file__).resolve().parent.parent
-SAMPLES = {"clinic-8": ROOT / "web/console/samples/clinic-8.svg",
-           "delta-campus-12": ROOT / "web/console/samples/delta-campus-12.svg"}
+SAMPLES = {"clinic-8": ROOT / "web/atlas/samples/clinic-8.svg",
+           "delta-campus-12": ROOT / "web/atlas/samples/delta-campus-12.svg"}
 NS = "{http://www.w3.org/2000/svg}"
 MAX_SVG = 400_000
 UNIT_PX = 10            # 10 px on the drawing = 1 plan unit

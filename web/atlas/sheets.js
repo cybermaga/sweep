@@ -260,7 +260,7 @@ async function share(ctx) {
     box.querySelector('#reprep').onclick = prep;
     box.querySelector('#sound').onclick = async () => {
       if (D.sound === 'playing') return; D.sound = 'playing'; draw();
-      try { await loadGgwave(); if (!audioMod) { const m = await import('/static/audio.js'); audioMod = new m.ConsoleAudio({}); } await Promise.race([audioMod.playPacket(cur.payload, 'GGWAVE_PROTOCOL_AUDIBLE_FAST'), new Promise((_, j) => setTimeout(() => j(new Error('timeout')), 15000))]); D.sound = 'emitted'; } catch { D.sound = 'failed'; }
+      try { await loadGgwave(); if (!audioMod) { const m = await import('/js/audio.js'); audioMod = new m.ConsoleAudio({}); } await Promise.race([audioMod.playPacket(cur.payload, 'GGWAVE_PROTOCOL_AUDIBLE_FAST'), new Promise((_, j) => setTimeout(() => j(new Error('timeout')), 15000))]); D.sound = 'emitted'; } catch { D.sound = 'failed'; }
       draw();
     };
   };

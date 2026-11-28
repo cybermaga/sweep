@@ -590,10 +590,10 @@ def test_v5_pipeline_em_dash_before_correction_keeps_first_phase():
     assert 'if not model_binding and op["inspection"] == "KEEP" and op["door"] == "KEEP":' in src
 
 
-def test_v5_console_routes_and_csp():
+def test_console_routes_and_csp():
     root = Path(__file__).resolve().parent.parent
     src = (root / "app/server.py").read_text()
-    assert 'return self._file(WEB / UI_DIR / "index.html")' in src and 'os.environ.get("SWEEP_UI_DIR", "v5")' in src and 'if p == "/legacy":' in src
+    assert 'return self._file(WEB / "atlas" / "index.html")' in src and '"/classic"' not in src and '"/legacy"' not in src   # one console
     from app import security as SEC
-    assert SEC.csp(root / "web/v5/index.html") == SEC.csp(root / "web/console/index.html")   # / keeps the exact strict CSP
+    assert "script-src 'self'" in SEC.csp(root / "web/atlas/index.html")                    # strict CSP from the Atlas page
     assert "except (BrokenPipeError, ConnectionResetError)" in src

@@ -63,6 +63,55 @@
         }
       ],
       "note": "commit of the scanned main branch not recorded in the export; the scan ran after block 3 (25e968e) was pushed"
+    },
+    {
+      "phase": "after_remediation",
+      "scanned_at_unix": 1795876123,
+      "commit": "506428f7ad5f8d34826f5a12942ae3120aa4477d",
+      "branch": "main",
+      "source": "Aikido result reported by the repository owner for this commit",
+      "categories": [
+        "open_source",
+        "secrets",
+        "iac",
+        "malware",
+        "sast"
+      ],
+      "category_open_groups": {
+        "open_source": 0,
+        "secrets": 0,
+        "iac": 0,
+        "malware": 0,
+        "sast": 3
+      },
+      "not_rescanned": {
+        "ai_pentest": {
+          "open_cards": 13,
+          "note": "initial automated review cards; not re-evaluated by the SAST Start Scan"
+        }
+      },
+      "grouped_issues_count": 3,
+      "groups": [
+        {
+          "name": "AIK_node_tls_reject",
+          "type": "sast",
+          "file": "scripts/burst_300.cjs",
+          "sub_issues": 1
+        },
+        {
+          "name": "AIK_js_ssrf",
+          "type": "sast",
+          "file": "scripts/demo_acceptance.cjs",
+          "sub_issues": 1
+        },
+        {
+          "name": "AIK_python_B101",
+          "type": "sast",
+          "file": "scripts/qa_visitor_burst.py",
+          "sub_issues": 7
+        }
+      ],
+      "fixed_after_scan_in": "next commit (QA scripts); a new scan is needed to confirm 0"
     }
   ],
   "remediation": {
@@ -77,5 +126,6 @@
       64437233,
       64437230
     ]
-  }
+  },
+  "owner_reported_total_resolved": 179
 }

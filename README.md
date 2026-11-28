@@ -26,6 +26,43 @@ a phone ("Babylon A1 is clear", "Correction, Babylon A1 is locked"). SWEEP turns
 building map. Before the map changes, it reads the report back to the speaker and waits for a yes. Everything runs on one
 laptop inside the building's Wi-Fi. No cloud service and no internet connection are needed.
 
+## Built at Big Berlin Hack (28–29 Nov 2026)
+
+This repository was published in blocks on 28 Nov 2026, so its public commit dates are not development dates. The split
+below follows the dated development history of the release branch.
+
+**Prepared before the event (development history 27 Nov – 28 Nov 02:14):**
+* the core server, local loopback HTTP/TLS receiver, Ed25519 packet codec and signed handoff; speech-to-proposal pipeline,
+  coordinator review/Apply and the read-back gate; chDB journal;
+* the Atlas coordinator console (incl. its first 4D spatial layout), the "Prepare a building" plan editor, the voice-first
+  iPhone radio (`/ptt`), door labels and the certificate-free door entrance (`web/door`), the static Ed25519 public receiver
+  (`web/public-receiver`), the 60-second recorded drill demo and the 300-signal burst test;
+* the frozen blind evaluation sets in `eval/` (kept untouched, so models trained later are evaluated without test leakage).
+
+**Built during the event (28 Nov 2026):**
+* one sapphire design across console, plan editor, demo, evidence page and phone pages, with `Powered by` partner popovers
+  that show the measured status; `./start.sh` one-command launch;
+* fixes from the live iPhone test in the hall: quiet-speech normalisation, Whisper no-speech filter and room-name prompt,
+  condition-only reports bound to the room chosen on the phone, one-tap room picker, Russian phones, engine badges;
+* **Google DeepMind** — Gemini (`gemini-3-flash-preview` as configured): Day-0 "Scan with Gemini Vision" plan import into a
+  validated manifest, and "Analyze Drill with Gemini" on a pseudonymised summary (`R01…` room codes; names stay on the Mac);
+* **Aikido Security** — repository scan and remediation: the first scan reported 7 issue groups / 34 findings (fixed in
+  `1eb6d1e`); further groups were fixed with `app/safehttp.py`, `defusedxml` and the zero-dependency `web/js/safe-dom.js`.
+  Aikido's scan of `506428f` (as reported by the team): open_source 0, secrets 0, IaC 0, malware 0, SAST 3 groups — all
+  three in QA scripts, fixed in the following commit; 13 older `ai_pentest` cards are not re-evaluated by that scan. The team
+  counts 179 findings resolved in total; receipt in `artifacts/aikido-scan.json`. A new scan is needed to confirm SAST 0.
+* **F13** — deterministic vector `.svg` floor report of the applied revision (local renderer; the F13 API path is optional
+  and not yet verified by a real response);
+* **Distil Labs** (Going Offline) — a 3,115-row verified training set built on the Distil Labs platform for the report
+  verifier; Qwen3.5-4B student training submitted, Qwen3.5-0.8B planned. No fine-tuned student is exported or used by the
+  console in this build; the base Qwen3.5-4B (GGUF) answers locally;
+* **Gradium** Phonon 31M spoken read-back and **ClickHouse** chDB append-only journal and replay, wired into the new popovers
+  and evidence views;
+* **DE / EU Regulatory & Audit Readiness** (`evidence.html#compliance`): incident-bound technical evidence for ArbSchG §10,
+  ArbStättV §4(4) / ASR A2.3, NIS2 Art. 21(2)(c), GDPR Art. 25 & 32, DORA Art. 11 (conditional) and the EU AI Act
+  (Reg. (EU) 2024/1689 as amended by Reg. (EU) 2026/1744; citations checked on 28 Nov 2026 against the EUR-Lex consolidated
+  text of 27 Jul 2026). Technical evidence mapping, not a certification; the legal assessment of applicability is not recorded.
+
 > Repository status: the code is published in blocks, each block only after it passed its checks.
 > Block 1: core server, speech and language understanding, read-back rules, evidence journal, building data, Python tests.
 > Block 2: the phone side — voice-first radio (`/ptt`), responder receiver, door labels, certificate-free door entrance,
@@ -90,7 +127,7 @@ laptop inside the building's Wi-Fi. No cloud service and no internet connection 
 | **Google DeepMind** — Gemini (`gemini-3-flash-preview`) | Day 0: photo of a posted plan → validated venue manifest ("Scan with Gemini Vision"). After the drill: anonymised revision summary → structured bottleneck review ("Analyze Drill with Gemini") | Used outside incidents only, with an explicit egress confirmation; never during an incident |
 | **F13** | Vector floor sheet (.svg) of the applied revision after the drill; optional F13 API enrichment and Day-0 plan SVG | Local SVG renderer used; F13 API optional and not yet verified by a real response |
 | **Distil Labs** | Small task-specific student model for report understanding | Dataset prepared; training and measured comparison in progress, not yet in this build |
-| **Aikido Security** | Repository security scan (repo `cybermaga/sweep`, id 3951371) | First scan: 7 issue groups / 34 findings, fixed in `1eb6d1e`; four further groups reported by the owner (dynamic `require`, file reads, `fetch` destinations, HTML sinks) fixed in this release; **re-scan of the pushed SHA pending** — the console shows green only from a recorded Aikido result |
+| **Aikido Security** | Repository security scan (repo `cybermaga/sweep`, id 3951371) | Scan of `506428f`: dependencies 0, secrets/IaC/malware 0, SAST 3 groups in QA scripts (fixed afterwards, re-scan pending); 13 older `ai_pentest` cards not re-evaluated; receipt `artifacts/aikido-scan.json`; the console turns green only at 0 open groups |
 | MLX Whisper (`whisper-large-v3-turbo`) | Speech-to-text | Used, on device |
 | Qwen3.5-4B (GGUF, `llama-server`) | Report understanding | Used, on device |
 | Ed25519 (`cryptography`) | Signed records | Used |
@@ -146,7 +183,7 @@ PYTHON=python3 node --test tests/js/*.test.cjs   # JS unit tests
 ```bash
 scripts/qa_up.sh 18294 18645 /tmp/sweep-qa ml          # isolated console + receiver with fresh storage
 HEADLESS=1 node scripts/demo_acceptance.cjs             # 60-second recorded drill through the real code paths
-CONSOLE_URL=http://127.0.0.1:18294 RECEIVER_URL=https://127.0.0.1:18645 node scripts/burst_300.cjs
+NODE_EXTRA_CA_CERTS=run/tls/ca.pem CONSOLE_URL=http://127.0.0.1:18294 RECEIVER_URL=https://127.0.0.1:18645 node scripts/burst_300.cjs
 ```
 
 The demo is a recorded drill, prepared through the normal paths: a door-label room hint, a synthesized voice clip through

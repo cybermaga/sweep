@@ -38,8 +38,6 @@ PORT = int(os.environ.get("SWEEP_CONSOLE_PORT", "8091"))
 DATA = Path(os.environ.get("SWEEP_DATA", str(ROOT / "data")))
 NO_ML = os.environ.get("SWEEP_NO_ML") == "1"
 WEB = ROOT / "web"
-UI_DIR = os.environ.get("SWEEP_UI_DIR", "v5") if os.environ.get("SWEEP_UI_DIR", "v5") in ("v5", "v10") else "v5"   # v5 module dir (QA-only switch)
-ROOT_UI = os.environ.get("SWEEP_ROOT_UI", "atlas") if os.environ.get("SWEEP_ROOT_UI", "atlas") in ("atlas", "v5") else "atlas"   # '/' = atlas console; v5 at /classic
 NM = ROOT / "node_modules"
 
 STATIC = {
@@ -96,7 +94,7 @@ SERVICE.model_label = model_label
 F13 = F13C.F13Cloud()
 AIKIDO = AikidoCloud()
 GRADIUM = TTS.cloud if TTS is not None and getattr(TTS, "cloud", None) else GradiumCloud()
-SEC_HEADERS = SEC.headers(SEC.csp(WEB / "console/index.html"))
+SEC_HEADERS = SEC.headers(SEC.csp(WEB / "atlas/index.html"))
 STARTED = time.time()
 
 
@@ -210,7 +208,7 @@ def warm_static():
     import threading
 
     def run():
-        for p in list(STATIC.values()) + sorted((WEB / UI_DIR).glob("*")) + sorted((WEB / "receiver").glob("*")) + [WEB / "js/sweep-core.js", WEB / "js/sweep-route.js", WEB / "console/architecture.js", WEB / "console/audio.js", WEB / "console/pcm-worklet.js"]:
+        for p in list(STATIC.values()) + sorted((WEB / "atlas").glob("*.js")) + sorted((WEB / "receiver").glob("*")) + [WEB / "js/sweep-core.js", WEB / "js/sweep-route.js", WEB / "js/audio.js", WEB / "js/pcm-worklet.js"]:
             try:
                 if p.is_file():
                     static_bytes(p.resolve())
@@ -510,15 +508,11 @@ class Handler(BaseHTTPRequestHandler):
             m = re.fullmatch(r"/api/tts/([A-Za-z0-9-]{1,64})\.wav", p)
             if m:
                 return self._tts(m.group(1))
-            if p in ("/", "/index.html"):                   # atlas console (v5 "One Story" console at /classic)
-                return self._file(WEB / ("atlas" if ROOT_UI == "atlas" else UI_DIR) / "index.html")
-            if p == "/classic":
-                return self._file(WEB / UI_DIR / "index.html")
+            if p in ("/", "/index.html"):                   # the Atlas coordinator console
+                return self._file(WEB / "atlas" / "index.html")
             m = re.fullmatch(r"/atlas/([A-Za-z0-9_.\-/]+)", p)
             if m and ".." not in p:
                 return self._file(WEB / "atlas" / m.group(1))
-            if p == "/legacy":                               # v4.2 console, kept for the regression suite
-                return self._file(WEB / "console/index.html")
             if p == "/api/security-report":
                 f = ROOT / "artifacts/security-check.json"
                 return self._json(200, json.loads(f.read_text()) if f.is_file() else {"results": [], "note": "run scripts/security-check.py"})
@@ -530,9 +524,9 @@ class Handler(BaseHTTPRequestHandler):
                 if target.is_relative_to(base) and target.suffix == ".js" and target.is_file():
                     return self._send(200, target.read_bytes(), "text/javascript")
                 return self._err(404, "not found")
-            m = re.fullmatch(r"/(static|js|v5)/([A-Za-z0-9_.\-/]+)", p)
+            m = re.fullmatch(r"/js/([A-Za-z0-9_.\-/]+)", p)                 # shared browser modules (safe-dom, audio, core, route)
             if m and ".." not in p:
-                return self._file(WEB / {"static": "console", "js": "js", "v5": UI_DIR}[m.group(1)] / m.group(2))
+                return self._file(WEB / "js" / m.group(1))
             m = re.fullmatch(r"/manifests/([a-z0-9-]+)\.json", p)
             if m:
                 return self._file(ROOT / "manifests" / f"{m.group(1)}.json")

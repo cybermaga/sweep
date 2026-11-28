@@ -2,7 +2,10 @@
 // Reports rate, failures, p50/p95 receipt time, duplicates (each signal sent twice with the same idempotency key), P1 queue state and oldest
 // unprocessed item. Synthetic button presses — not a 300-device or audio latency claim.
 //   CONSOLE_URL=http://127.0.0.1:18294 RECEIVER_URL=https://127.0.0.1:18645 node scripts/burst_300.cjs
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';                  // QA loopback receiver only
+// TLS stays verified: trust the local SWEEP CA explicitly, e.g. NODE_EXTRA_CA_CERTS=run/tls/ca.pem node scripts/burst_300.cjs
+if (/^https:/.test(process.env.RECEIVER_URL || 'https:') && !process.env.NODE_EXTRA_CA_CERTS) {
+  console.error('Set NODE_EXTRA_CA_CERTS to the SWEEP local CA (run/tls/ca.pem) so the receiver certificate is verified.'); process.exit(2);
+}
 const B = process.env.CONSOLE_URL || 'http://127.0.0.1:18294', RX = process.env.RECEIVER_URL || 'https://127.0.0.1:18645';
 const J = async (m, u, b, h = {}) => { const t0 = performance.now(); const r = await fetch(u, { method: m, headers: { 'Content-Type': 'application/json', ...h }, body: b ? JSON.stringify(b) : undefined }); const j = await r.json().catch(() => null); return { s: r.status, j, ms: performance.now() - t0 }; };
 const KINDS = ['smoke', 'locked', 'person', 'help'];

@@ -167,8 +167,11 @@ class AikidoCloud:
                 return {"state": "verified", "open_issues": last["grouped_issues_count"], "repo": sr.get("repository"), "repo_id": sr["repo_id"],
                         "sast_and_dependencies": {"sast", "open_source"} <= cats, "scanned_sha": last.get("commit"), "scanned_at_unix": last.get("scanned_at_unix"),
                         "commit": last.get("commit"), "before": {"groups": first["grouped_issues_count"], "findings": findings(first)},
-                        "detail": f"Aikido re-scan of {sr.get('repository')}: {last['grouped_issues_count']} open issue groups "
-                                  f"(before: {first['grouped_issues_count']} groups / {findings(first)} findings)"}
+                        "categories": last.get("category_open_groups"), "not_rescanned": last.get("not_rescanned"),
+                        "detail": f"Aikido scan of {sr.get('repository')} @ {str(last.get('commit') or '?')[:7]}: {last['grouped_issues_count']} open issue groups"
+                                  + (" (" + ", ".join(f"{k} {v}" for k, v in (last.get("category_open_groups") or {}).items()) + ")" if last.get("category_open_groups") else "")
+                                  + "".join(f"; {k}: {v.get('open_cards')} older cards not re-evaluated by this scan" for k, v in (last.get("not_rescanned") or {}).items())
+                                  + f"; first scan {first['grouped_issues_count']} groups / {findings(first)} findings"}
             return {"state": "remediated" if rem.get("commit") else "scanned", "open_issues": last["grouped_issues_count"], "repo": sr.get("repository"),
                     "repo_id": sr["repo_id"], "commit": rem.get("commit"), "before": {"groups": first["grouped_issues_count"], "findings": findings(first)},
                     "detail": f"Aikido scan of {sr.get('repository')}: {first['grouped_issues_count']} groups / {findings(first)} findings"

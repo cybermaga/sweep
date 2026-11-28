@@ -77,33 +77,40 @@ def run():
 
         def submit(i):
             guest = join(i)
-            assert guest["role"] == "occupant"
+            if not (guest["role"] == "occupant"):
+                raise RuntimeError('check failed: guest["role"] == "occupant"')
             signal = ("help", "smoke", "locked", "outside")[i % 4]
             data = {"signal": signal, "room_slot": None if signal == "outside" else i % 39}
             headers = {"X-Field-Token": guest["token"], "X-Idem-Key": f"signal-{i:04d}"}
             start = time.monotonic()
             receipt = post(receiver, "/api/field/upload", data, headers)
             elapsed = time.monotonic() - start
-            assert receipt["received"]
+            if not (receipt["received"]):
+                raise RuntimeError('check failed: receipt["received"]')
             if i == 0:
-                assert join(i)["token"] == guest["token"]
+                if not (join(i)["token"] == guest["token"]):
+                    raise RuntimeError('check failed: join(i)["token"] == guest["token"]')
                 retry = post(receiver, "/api/field/upload", data, headers)
-                assert retry["duplicate"] and retry["report_id"] == receipt["report_id"]
+                if not (retry["duplicate"] and retry["report_id"] == receipt["report_id"]):
+                    raise RuntimeError('check failed: retry["duplicate"] and retry["report_id"] == receipt["report_id"]')
             return signal, elapsed, receipt["report_id"], guest["token"]
 
         start = time.monotonic()
         with ThreadPoolExecutor(max_workers=32) as pool:
             rows = list(pool.map(submit, range(300)))
         elapsed = time.monotonic() - start
-        assert len({r[2] for r in rows}) == len({r[3] for r in rows}) == 300
+        if not (len({r[2] for r in rows}) == len({r[3] for r in rows}) == 300):
+            raise RuntimeError('check failed: len({r[2] for r in rows}) == len({r[3] for r in rows}) == 300')
         stored = len(list((Path(tmp) / "inbox" / session).glob("*.json")))
         revision = server.SERVICE.sessions[session].op_rev
-        assert stored == 300 and revision == 0
+        if not (stored == 300 and revision == 0):
+            raise RuntimeError('check failed: stored == 300 and revision == 0')
         post(base, "/api/field/visitor-links/" + link["entry_id"] + "/revoke", {"session_uuid": session})
         try:
             join(0)
         except urllib.error.HTTPError as refused:
-            assert refused.code == 401
+            if not (refused.code == 401):
+                raise RuntimeError('check failed: refused.code == 401')
         else:
             raise AssertionError("revoked invitation accepted a join")
 
