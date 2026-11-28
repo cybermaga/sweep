@@ -35,8 +35,8 @@ fi
 # 3 · Browser libraries (three.js, QR codec) served by the console
 if [ ! -f node_modules/three/build/three.module.js ]; then
   command -v npm >/dev/null 2>&1 || die "npm is required once to fetch the browser libraries (macOS: brew install node)."
-  node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(a>22||(a===22&&b>=12)||(a===20&&b>=19)?0:1)' \
-    || die "Node $(node --version) is too old for the locked browser libraries; use Node 20.19+ or 22.12+."
+  node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 18 ? 0 : 1)' \
+    || die "Node $(node --version) is too old; the console's browser libraries need Node 18+ (macOS: brew install node)."
   say "Installing browser libraries (first run only)"
   npm ci --omit=dev --ignore-scripts --no-audit --no-fund >/dev/null || die "npm ci failed."
 fi
