@@ -49,9 +49,10 @@ def whisper_prompt(manifest: dict, hint: dict | None, lang: str = "en") -> str:
     if hint and hint.get("name") in names:
         names.remove(hint["name"]); names.append(hint["name"])
     text = ", ".join(names)[-480:].split(", ", 1)[-1] if len(", ".join(names)) > 480 else ", ".join(names)
+    # Natural sentence case: Whisper copies the prompt's style, so a list of capitalised words makes it Title-Case the speech.
     if lang == "ru":                                                # Cyrillic status words keep Russian speech in Cyrillic (the lexicon is Russian-aware)
-        return f"{text}. Чисто. Заперто. Дым. Человек внутри. Поправка. Clear. Locked."
-    return f"{text}. Clear. Locked. Smoke. Person inside. Correction."
+        return f"Комнаты: {text}. Комната чисто, дверь заперта, дым, человек внутри. Поправка: там заперто."
+    return f"Rooms: {text}. The room is clear. Correction, the door is locked and I could not enter. There is smoke, a person is inside."
 
 class InboxError(Exception):
     def __init__(self, status: int, message: str):

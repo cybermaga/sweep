@@ -48,8 +48,9 @@ def test_prompt_echo_without_condition_is_dropped():
 def test_prompt_lists_rooms_with_chosen_room_last_and_russian_words_for_russian_phones():
     m = M.load_preset(FULL)
     en, ru = IB.whisper_prompt(m, {"name": "Babylon A.1"}), IB.whisper_prompt(m, None, "ru")
-    assert "Babylon A.1. Clear." in en and len(en) < 700
-    assert "Заперто" in ru and "Чисто" in ru
+    assert "Babylon A.1. The room is clear." in en and len(en) < 760
+    assert "заперта" in ru and "чисто" in ru
+    assert "Clear. Locked." not in en                       # a list of capitalised words makes Whisper Title-Case the speech
 
 
 @pytest.mark.parametrize("said", ["The door is locked.", "Smoke here.", "Room is clear.", "Дверь заперта."])
