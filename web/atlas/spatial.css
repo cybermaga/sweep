@@ -274,81 +274,81 @@ html body .sp-dock button.info-tip.info-tip { width: 15px !important; height: 15
    Dark worlds only (hologram / evening). Paper stays only where content is paper: .qr-block cards, the evidence print preview, door labels. */
 @media screen {
   body[data-world="hologram"] { --sp-bg: radial-gradient(circle at 50% 22%, #102038 0%, #070d18 58%, #04070d 100%); --sp-glass: rgba(12, 22, 38, .76); --sp-edge: rgba(56, 189, 248, .24); }
-  :is(body[data-world="hologram"], body[data-world="twilight"]) { --sw-bg: radial-gradient(circle at 50% 22%, #102038 0%, #070d18 58%, #04070d 100%); --sw-card: rgba(12, 22, 38, .76); --sw-edge: rgba(56, 189, 248, .24);
+  :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) { --sw-bg: radial-gradient(circle at 50% 22%, #102038 0%, #070d18 58%, #04070d 100%); --sw-card: rgba(12, 22, 38, .76); --sw-edge: rgba(56, 189, 248, .24);
     --sw-ink: #e8f1ff; --sw-sub: #94a3b8; --sw-link: #38bdf8; --sw-well: #08111f; --sw-accent: linear-gradient(180deg, #2f95ff, #0a6cff); }
 
   /* ---- start screen ---- */
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #start { background: var(--sw-bg) !important; color: var(--sw-ink);
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start { background: var(--sw-bg) !important; color: var(--sw-ink);
     --paper: #070d18; --paper2: var(--sw-card); --ink: var(--sw-ink); --muted: var(--sw-sub); --line: var(--sw-edge); --soft: rgba(56, 189, 248, .12); }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #start :is(.start-card, .start-card.red, .start-live, .start-recent, .start-hero) {
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start :is(.start-card, .start-card.red, .start-live, .start-recent, .start-hero) {
     background: var(--sw-card) !important; border: 1px solid var(--sw-edge) !important; box-shadow: 0 12px 34px rgba(0, 0, 0, .45), 0 1px 0 rgba(56, 189, 248, .10) inset !important; color: var(--sw-ink) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #start .start-card:hover { border-color: rgba(56, 189, 248, .55) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #start :is(.start-brand, .start-in h1, .start-card b, .start-live > b, .start-recent > b, .event-row b) { color: #ffffff !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #start :is(p, .muted, .small, small, .event-row small) { color: var(--sw-sub) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #start :is(.go, .start-card.red .go, .event-row .st, .start-links a, a) { color: var(--sw-link) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #start .start-nav { border-bottom-color: var(--sw-edge) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #start :is(.route-language, .route-back, .action-paper, select) { background: rgba(255, 255, 255, .06) !important; color: var(--sw-ink) !important; border: 1px solid var(--sw-edge) !important; border-radius: 10px; text-decoration: none; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #start option { background: #0b1424; color: var(--sw-ink); }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #start .event-row { background: transparent !important; border-bottom-color: rgba(56, 189, 248, .16) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #start .event-row:hover { background: rgba(56, 189, 248, .08) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #start .event-row .pri { color: var(--sw-ink) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #start #stPrep::after { border-color: var(--sw-edge); }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start .start-card:hover { border-color: rgba(56, 189, 248, .55) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start :is(.start-brand, .start-in h1, .start-card b, .start-live > b, .start-recent > b, .event-row b) { color: #ffffff !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start :is(p, .muted, .small, small, .event-row small) { color: var(--sw-sub) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start :is(.go, .start-card.red .go, .event-row .st, .start-links a, a) { color: var(--sw-link) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start .start-nav { border-bottom-color: var(--sw-edge) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start :is(.route-language, .route-back, .action-paper, select) { background: rgba(255, 255, 255, .06) !important; color: var(--sw-ink) !important; border: 1px solid var(--sw-edge) !important; border-radius: 10px; text-decoration: none; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start option { background: #0b1424; color: var(--sw-ink); }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start .event-row { background: transparent !important; border-bottom-color: rgba(56, 189, 248, .16) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start .event-row:hover { background: rgba(56, 189, 248, .08) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start .event-row .pri { color: var(--sw-ink) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start #stPrep::after { border-color: var(--sw-edge); }
   /* brand: large white word, sapphire dot (every world keeps the dot sapphire; light world keeps dark ink) */
   html body #start .start-brand { font-size: clamp(64px, 7.4vw, 104px) !important; font-weight: 800 !important; letter-spacing: -.06em; }
   html body #start .start-brand span { color: #38bdf8 !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #start .start-in h1 { color: #e8f1ff !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start .start-in h1 { color: #e8f1ff !important; }
 
   /* ---- prepare a building (plan-prep.css / plan-editor.css load later, hence html body #sheet specificity) ---- */
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep { background: var(--sw-bg) !important; color: var(--sw-ink);
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep { background: var(--sw-bg) !important; color: var(--sw-ink);
     --paper: #070d18; --paper2: var(--sw-card); --ink: var(--sw-ink); --muted: var(--sw-sub); --line: var(--sw-edge); --soft: rgba(56, 189, 248, .12); --amberbg: rgba(245, 158, 11, .14); }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep :is(.prep-h, .prep-body, .ed-cap, .ed-frame, .ed-bar, .ed-panes, .ed-cap-side, .ed-frame-side) { background: transparent !important; border-color: var(--sw-edge) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep .prep-h { background: rgba(7, 13, 24, .72) !important; border-bottom: 1px solid var(--sw-edge) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep .ed-bar { background: rgba(7, 13, 24, .45) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep :is(.ed-pane, .ed-pane > header, .ed-room, .ed-side .dapprove, .ed-orig, .prep-sample, .corners aside, .drop, .tm, .tm.none, .d3, .seg, .ed-path) {
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep :is(.prep-h, .prep-body, .ed-cap, .ed-frame, .ed-bar, .ed-panes, .ed-cap-side, .ed-frame-side) { background: transparent !important; border-color: var(--sw-edge) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .prep-h { background: rgba(7, 13, 24, .72) !important; border-bottom: 1px solid var(--sw-edge) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed-bar { background: rgba(7, 13, 24, .45) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep :is(.ed-pane, .ed-pane > header, .ed-room, .ed-side .dapprove, .ed-orig, .prep-sample, .corners aside, .drop, .tm, .tm.none, .d3, .seg, .ed-path) {
     background: var(--sw-card) !important; border-color: var(--sw-edge) !important; color: var(--sw-ink) !important; box-shadow: none !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep .ed-room { border-top: 3px solid #38bdf8 !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep .ed-pane > header { background: rgba(255, 255, 255, .03) !important; border-bottom: 1px solid rgba(56, 189, 248, .16) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep :is(.ed-hero, .ed-frame-img, .ed-fit) { background: var(--sw-well) !important; border-color: var(--sw-edge) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep .ed-3d { background: radial-gradient(ellipse at 48% 35%, #13233c 0%, #08111f 80%) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep :is(.ed-hero figcaption, .ed-3d .d3-note, .d3-note, .ed-cam button, .ed-tag > span) { background: rgba(11, 18, 32, .9) !important; border: 1px solid var(--sw-edge) !important; color: var(--sw-ink) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep :is(h1, h2, h3, .ed-name, .prep-intro h2, .drop b) { color: #ffffff !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep :is(p, .muted, .small, small, .ed-meta, .ed-legend, .ed-cap-side h3, .ed-pane > footer, .prep-steps, .prep-steps li, .drop span, .ed-path, .ed-cap-side > p, .prep-intro p) { color: var(--sw-sub) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep .prep-steps li.on { color: #ffffff !important; border-bottom-color: #38bdf8 !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep .prep-steps li.on::after { background: #38bdf8 !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep :is(a, .linkish, .ed-kicker, .go) { color: var(--sw-link) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep .ed-live-dot { background: #38bdf8 !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep :is(input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) { background: rgba(255, 255, 255, .06) !important; color: var(--sw-ink) !important; border: 1px solid var(--sw-edge) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep option { background: #0b1424; color: var(--sw-ink); }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep table.clist tr.on { background: rgba(56, 189, 248, .14) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep :is(table.clist td, .dlist tr) { border-color: rgba(56, 189, 248, .14) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep .ed-legend .lg-acc { border-top-color: #e8f1ff !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep .ed .seltag text { stroke: #070d18 !important; fill: #ffffff !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep .ed .seltag tspan { fill: #94a3b8 !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed-room { border-top: 3px solid #38bdf8 !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed-pane > header { background: rgba(255, 255, 255, .03) !important; border-bottom: 1px solid rgba(56, 189, 248, .16) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep :is(.ed-hero, .ed-frame-img, .ed-fit) { background: var(--sw-well) !important; border-color: var(--sw-edge) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed-3d { background: radial-gradient(ellipse at 48% 35%, #13233c 0%, #08111f 80%) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep :is(.ed-hero figcaption, .ed-3d .d3-note, .d3-note, .ed-cam button, .ed-tag > span) { background: rgba(11, 18, 32, .9) !important; border: 1px solid var(--sw-edge) !important; color: var(--sw-ink) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep :is(h1, h2, h3, .ed-name, .prep-intro h2, .drop b) { color: #ffffff !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep :is(p, .muted, .small, small, .ed-meta, .ed-legend, .ed-cap-side h3, .ed-pane > footer, .prep-steps, .prep-steps li, .drop span, .ed-path, .ed-cap-side > p, .prep-intro p) { color: var(--sw-sub) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .prep-steps li.on { color: #ffffff !important; border-bottom-color: #38bdf8 !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .prep-steps li.on::after { background: #38bdf8 !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep :is(a, .linkish, .ed-kicker, .go) { color: var(--sw-link) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed-live-dot { background: #38bdf8 !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep :is(input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) { background: rgba(255, 255, 255, .06) !important; color: var(--sw-ink) !important; border: 1px solid var(--sw-edge) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep option { background: #0b1424; color: var(--sw-ink); }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep table.clist tr.on { background: rgba(56, 189, 248, .14) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep :is(table.clist td, .dlist tr) { border-color: rgba(56, 189, 248, .14) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed-legend .lg-acc { border-top-color: #e8f1ff !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed .seltag text { stroke: #070d18 !important; fill: #ffffff !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed .seltag tspan { fill: #94a3b8 !important; }
   /* review states inside the editor (not incident statuses): dark-glass variants of the same hues */
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep .ed-state.s-accepted { background: rgba(56, 189, 248, .18) !important; color: #e8f1ff !important; border: 1px solid var(--sw-edge) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep :is(.ed-state.s-review, .ed-state.s-proposed) { background: rgba(245, 158, 11, .14) !important; color: #fcd34d !important; border-color: #c27a12 !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep .ed-state.s-unidentified { background: rgba(249, 115, 22, .14) !important; color: #fdba74 !important; border-color: #e07b1a !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep .ed-state.s-rejected { color: var(--sw-sub) !important; border-color: var(--sw-edge) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep .prep-manual-hint { background: rgba(245, 158, 11, .12) !important; color: #fde68a !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep .drop:focus-within, html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep .ed-choose:focus-within { outline-color: #38bdf8 !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed-state.s-accepted { background: rgba(56, 189, 248, .18) !important; color: #e8f1ff !important; border: 1px solid var(--sw-edge) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep :is(.ed-state.s-review, .ed-state.s-proposed) { background: rgba(245, 158, 11, .14) !important; color: #fcd34d !important; border-color: #c27a12 !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed-state.s-unidentified { background: rgba(249, 115, 22, .14) !important; color: #fdba74 !important; border-color: #e07b1a !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed-state.s-rejected { color: var(--sw-sub) !important; border-color: var(--sw-edge) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .prep-manual-hint { background: rgba(245, 158, 11, .12) !important; color: #fde68a !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .drop:focus-within, html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed-choose:focus-within { outline-color: #38bdf8 !important; }
 
   /* ---- modal sheets ---- */
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .paper-sheet { background: var(--sw-card) !important; border: 1px solid var(--sw-edge) !important;
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .paper-sheet { background: var(--sw-card) !important; border: 1px solid var(--sw-edge) !important;
     --paper: #070d18; --paper2: rgba(12, 22, 38, .94); --ink: var(--sw-ink); --muted: var(--sw-sub); --line: var(--sw-edge); --soft: rgba(56, 189, 248, .12); }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .paper-sheet .qr-block { --ink: #1c232b; --muted: #3d4650; --line: #c9d1da; --paper2: #fff; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .paper-sheet :is(a:not(.action-red):not(.small-action):not(.action-paper)) { color: var(--sw-link) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .paper-sheet .qr-block { --ink: #1c232b; --muted: #3d4650; --line: #c9d1da; --paper2: #fff; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .paper-sheet :is(a:not(.action-red):not(.small-action):not(.action-paper)) { color: var(--sw-link) !important; }
 
   /* ---- 60-second demo ---- */
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #demo { background: var(--sw-bg) !important; --stone: #94a3b8; --line: var(--sw-edge); }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #demo :is(.dm-top, .dm-card, .dm-end, .dm-credit, .dm-counts, .dm-rev) { background: var(--sw-card) !important; border-color: var(--sw-edge) !important; color: var(--sw-ink); }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #demo .dm-top { background: rgba(7, 13, 24, .72) !important; border-bottom: 1px solid var(--sw-edge) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #demo .dm-cap { background: rgba(7, 13, 24, .94) !important; color: #e8f1ff !important; border-top: 1px solid var(--sw-edge); }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #demo :is(.cap-src, .cap-tr) { color: #94a3b8 !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #demo .dm-progress > i { background: #38bdf8 !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #demo .dm-chap:hover { color: #38bdf8 !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #demo .dm-entry { background: radial-gradient(circle at 50% 30%, #13233c, #070d18) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #demo .dm-prep p { color: #e8f1ff; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #demo .dm-ctl button:not([aria-pressed="true"]):not(.dm-enable), html :is(body[data-world="hologram"], body[data-world="twilight"]) #demo .end-acts button:not(.action-red) { background: rgba(255, 255, 255, .06) !important; color: #e8f1ff !important; border: 1px solid var(--sw-edge) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #demo { background: var(--sw-bg) !important; --stone: #94a3b8; --line: var(--sw-edge); }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #demo :is(.dm-top, .dm-card, .dm-end, .dm-credit, .dm-counts, .dm-rev) { background: var(--sw-card) !important; border-color: var(--sw-edge) !important; color: var(--sw-ink); }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #demo .dm-top { background: rgba(7, 13, 24, .72) !important; border-bottom: 1px solid var(--sw-edge) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #demo .dm-cap { background: rgba(7, 13, 24, .94) !important; color: #e8f1ff !important; border-top: 1px solid var(--sw-edge); }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #demo :is(.cap-src, .cap-tr) { color: #94a3b8 !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #demo .dm-progress > i { background: #38bdf8 !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #demo .dm-chap:hover { color: #38bdf8 !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #demo .dm-entry { background: radial-gradient(circle at 50% 30%, #13233c, #070d18) !important; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #demo .dm-prep p { color: #e8f1ff; }
+  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #demo .dm-ctl button:not([aria-pressed="true"]):not(.dm-enable), html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #demo .end-acts button:not(.action-red) { background: rgba(255, 255, 255, .06) !important; color: #e8f1ff !important; border: 1px solid var(--sw-edge) !important; }
 
   /* ---- primary accent: one sapphire-blue gradient (red / amber / green remain for incident statuses only) ---- */
   html body :is(.action-red, #stDemo, .ed-choose, .dm-ctl .dm-enable):not(:disabled),
@@ -425,4 +425,13 @@ html body .sp-dock button.info-tip.info-tip { width: 15px !important; height: 15
   html body .sp-world .world-switch button { padding: 5px 6px; }
   html body .sp-counts { padding: 6px 8px; }
   html body .sp-counts .metrics > * { padding: 0 4px; }
+}
+
+/* Apple 3D only relights the building: the sheets keep the sapphire interface (same rules as the dark worlds, literal colours). */
+@media screen {
+  html body[data-world="apple"] #sheet :is(h1, h2, h3, h4, p, span:not(.net-badge):not([class*="pri"]):not(.tag), strong, small, div, a, label, summary, li, dt, dd, td, th, em, i, button, select, input):not(.metrics *):not(.qr-block *):not(.action-red):not(.apply-report):not(.net-badge *):not([aria-pressed="true"]):not([aria-selected="true"]):not(.phase) { color: #e8f1ff !important; }
+  html body[data-world="apple"] #sheet :is(.muted, small, .small, .mono, .card-code, .k):not(.qr-block *) { color: #94a3b8 !important; }
+  html body[data-world="apple"] #sheet :is(select, input, .action-paper, .small-action, .route-language):not(.qr-block *) { background: rgba(255, 255, 255, .07) !important; color: #e8f1ff !important; border-color: rgba(56, 189, 248, .24) !important; }
+  html body[data-world="apple"] #sheet .paper-sheet { background: rgba(9, 16, 28, .97) !important; }
+  html body[data-world="apple"] #sheet .sheet-scrim { background: rgba(4, 7, 13, .55) !important; }
 }

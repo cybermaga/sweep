@@ -159,15 +159,15 @@ def test_gate5_session_record_chdb_rollup_and_offline_verification(svc, signer, 
     assert doc["rooms"][10]["inspection_status"] == "UNCONFIRMED" and doc["lifecycle"]["cloud_egress_performed"] is False
     f = qa_dir / "rec.json"; f.write_text(json.dumps(doc))
     run = lambda *a: subprocess.run([sys.executable, str(ROOT / "scripts/verify_record.py"), str(f), *a], capture_output=True, text=True)  # noqa: E731
-    assert run("--pubkey", signer.public_b64).returncode == 0
+    assert run("--pubkey=" + signer.public_b64).returncode == 0
     assert run().returncode == 1                                                               # pinned key required
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     from cryptography.hazmat.primitives import serialization
     other = Ed25519PrivateKey.generate().public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
-    assert run("--pubkey", other).returncode == 1                                              # wrong key
+    assert run("--pubkey=" + other).returncode == 1                                              # wrong key
     bad = json.loads(f.read_text()); bad["quote_chain"][0]["transcript"] += " (edited)"
     f.write_text(json.dumps(bad))
-    out = run("--pubkey", signer.public_b64)
+    out = run("--pubkey=" + signer.public_b64)
     assert out.returncode == 1 and "quote chain broken" in out.stdout                         # tampered transcript
 
 
