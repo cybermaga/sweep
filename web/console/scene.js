@@ -10,6 +10,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import * as ARCH from '/static/architecture.js';
 
+
 const quintic = (x) => x * x * x * (x * (6 * x - 15) + 10);   // smootherstep
 
 // Selective bloom: only objects on BLOOM_LAYER glow; everything else renders black in the bloom pass.
@@ -216,7 +217,7 @@ export class SweepScene {
     this.root.clear(); this.zones.clear(); this.anims = []; this.rings = []; this.callout = null; this.userMoved = false;
     this.shells = []; this.stairFeet = new Map(); this.topo = null; this.topoObjs = []; this.arch = { frames: 0, airframe: null };
     if (this.director) this.director.cancel();
-    this.overlay.innerHTML = ''; this.svg.innerHTML = '';
+    this.overlay.replaceChildren(); this.svg.replaceChildren();
     const floors = manifest.floors.slice().sort((a, b) => a.level - b.level);   // lowest first
     this.floorInfo = new Map();
     const bounds = new THREE.Box3();
@@ -454,7 +455,7 @@ export class SweepScene {
       else if (pv && (pv.caution || []).includes(sl)) { tag += ' · CAUTION'; if (!cls) cls = 'caution'; }
     }
     zo.lab.className = 'zlabel ' + cls + (this.selected === zo.z.slot ? ' sel' : '') + (zo.lab.dataset.tier ? ' ' + zo.lab.dataset.tier : '');
-    zo.lab.innerHTML = ''; zo.lab.append(document.createTextNode(zo.z.name));
+    zo.lab.replaceChildren(); zo.lab.append(document.createTextNode(zo.z.name));
     const sm = document.createElement('small'); sm.textContent = tag; zo.lab.append(sm);
     zo.lab.setAttribute('aria-label', `${zo.z.name}: ${tag}`);
     if (zo.door) {
@@ -638,7 +639,7 @@ export class SweepScene {
     }
   }
 
-  setCallout(slot, html) { this.callout = slot == null ? null : { slot, html }; if (slot == null) this.svg.innerHTML = ''; }
+  setCallout(slot, html) { this.callout = slot == null ? null : { slot, html }; if (slot == null) this.svg.replaceChildren(); }
   select(slot) { this.selected = slot; for (const zo of this.zones.values()) this._applyStyle(zo, zo.st); }
   rescueState(slot) { const zo = this.zones.get(slot); return zo ? { visible: zo.rescue.visible, rings: zo.rescue.userData.rings.children.length, tag: zo.lab.textContent } : null; }
   attention(slots, ms = 6000) { const set = new Set(slots || []); for (const [slot, zo] of this.zones) { if (zo.lab) zo.lab.dataset.attn = set.has(slot) ? '1' : ''; } clearTimeout(this._attnT); if (set.size) this._attnT = setTimeout(() => this.attention([]), ms); return set.size; }
@@ -833,7 +834,7 @@ export class SweepScene {
       const len = Math.min(110, el.clientWidth * 0.08);
       let box = this.overlay.querySelector('.callBox');
       if (!box) { box = document.createElement('div'); box.className = 'callBox'; this.overlay.appendChild(box); }
-      if (box.dataset.html !== this.callout.html) { box.innerHTML = this.callout.html; box.dataset.html = this.callout.html; this._calloutDir = null; }
+      if (box.dataset.html !== this.callout.html) { safeFill(box, this.callout.html); box.dataset.html = this.callout.html; this._calloutDir = null; }
       const bw = box.offsetWidth, bh = box.offsetHeight;
       // choose the 45° direction whose plate overlaps the fewest zone labels and stays on screen
       this._calloutTick = (this._calloutTick || 0) + 1;
@@ -863,7 +864,7 @@ export class SweepScene {
       const [dx, dy, km = 1] = this._calloutDir;
       const bb = { x: a.x + dx * len * km, y: a.y + dy * len * km };
       const tail = bb.x + dx * 16;
-      this.svg.innerHTML = `<circle cx="${a.x}" cy="${a.y}" r="4" fill="#e6edf3"/><line x1="${a.x}" y1="${a.y}" x2="${bb.x}" y2="${bb.y}" stroke="#e6edf3" stroke-opacity="0.8" stroke-width="1.2"/><line x1="${bb.x}" y1="${bb.y}" x2="${tail}" y2="${bb.y}" stroke="#e6edf3" stroke-opacity="0.8" stroke-width="1.2"/>`;
+      safeFill(this.svg, `<circle cx="${a.x}" cy="${a.y}" r="4" fill="#e6edf3"/><line x1="${a.x}" y1="${a.y}" x2="${bb.x}" y2="${bb.y}" stroke="#e6edf3" stroke-opacity="0.8" stroke-width="1.2"/><line x1="${bb.x}" y1="${bb.y}" x2="${tail}" y2="${bb.y}" stroke="#e6edf3" stroke-opacity="0.8" stroke-width="1.2"/>`);
       const left = Math.max(8, Math.min(dx > 0 ? tail : tail - bw, el.clientWidth - bw - 10));
       box.style.left = left + 'px'; box.style.top = (bb.y - bh / 2) + 'px';
     } else { const box = this.overlay.querySelector('.callBox'); if (box) box.remove(); }

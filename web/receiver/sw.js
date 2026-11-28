@@ -1,10 +1,10 @@
 // SWEEP receiver service worker: versioned, atomic precache; cache-first offline.
 // Paths are relative to the worker's scope so the same receiver runs at https://<lan>:8445/receive
 // and embedded in the console at http://127.0.0.1:8091/phone/receive.
-const VERSION = 'sweep-receiver-v28';   // Role guidance for setup, signed scans and field reporting.
+const VERSION = 'sweep-receiver-v29';   // Role guidance for setup, signed scans and field reporting.
 const PRECACHE = [
   'receive', 'receiver.webmanifest', 'r/app.js', 'r/v4.js', 'r/v4.css', 'r/v5.css', 'r/worklet.js', 'r/receiver.css', 'r/icon.svg',
-  'js/sweep-core.js', 'vendor/ggwave.js', 'vendor/jsQR.js', 'manifests/index.json', 'r/v10.js', 'r/floor.js', 'r/floor.css', 'r/rx-atlas.js', 'r/rx-atlas.css', 'r/fonts/barlow-condensed-bold.woff2', 'js/sweep-route.js', 'vendor/qrcode.js',
+  'js/sweep-core.js', 'js/safe-dom.js', 'vendor/ggwave.js', 'vendor/jsQR.js', 'manifests/index.json', 'r/v10.js', 'r/floor.js', 'r/floor.css', 'r/rx-atlas.js', 'r/rx-atlas.css', 'r/fonts/barlow-condensed-bold.woff2', 'js/sweep-route.js', 'vendor/qrcode.js',
   'profiles/policy.json', 'profiles/delta-campus-12.json', 'profiles/campus-12.json', 'profiles/a320-mro-12.json', 'profiles/power-block-26.json', 'profiles/training-8.json', 'profiles/hotel-12.json', 'profiles/kalle-code-1og-16.json', 'profiles/kalle-code-1og-full.json', 'profiles/kalle-code-1og-groups-16.json', 'profiles/kalle-code-1og-rehearsal-16.json',
   'manifests/delta-campus-12.json', 'manifests/campus-12.json', 'manifests/a320-mro-12.json', 'manifests/power-block-26.json', 'manifests/training-8.json', 'manifests/hotel-12.json', 'manifests/kalle-code-1og-16.json', 'manifests/kalle-code-1og-full.json', 'manifests/kalle-code-1og-groups-16.json', 'manifests/kalle-code-1og-rehearsal-16.json',
 ];

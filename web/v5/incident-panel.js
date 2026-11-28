@@ -1,5 +1,6 @@
 // SWEEP v10 · incident panels: overview (latest change · review queue · next priority · policy), team & roles, review & finish,
 // export, diagnostics, and the secondary "How SWEEP works" view. Everything reads the store's committed snapshot.
+
 const fmtT = (iso) => (iso ? String(iso).slice(11, 19) : '');
 
 export function renderOverview(ctx, el) {
@@ -27,13 +28,13 @@ export function renderOverview(ctx, el) {
   const pri = window.__v10 ? window.__v10.priority() : null;
   const pol = v.policy;
   const checklist = (v.checklist || []).map((c) => `<label class="chk"><input type="checkbox" data-item="${esc(c.id)}" ${c.done ? 'checked' : ''} ${replay ? 'disabled' : ''}> ${esc(c.text)}${c.mandatory ? ' <b class="tag amber">REQUIRED</b>' : ''}</label>`).join('');
-  el.innerHTML = `${latest}${pend}
+  safeFill(el, `${latest}${pend}
     <div class="card"><div class="eyebrow">${esc(t('nextPriority'))}</div><p class="big">${esc(pri ? pri.text : '')}</p>${pri && pri.slot != null ? `<button class="btn small" id="openPri">${esc(ctx.zname(pri.slot))} →</button>` : ''}</div>
     <div class="card"><div class="eyebrow">${esc(t('policyCard'))}</div><p><b>${esc(ctx.modeLabel(v.mode, v.phase))}</b> · goal <span class="mono">${esc(pol.goal)}</span></p>
       <p class="muted small">${esc(t('provenance'))}: ${esc(pol.provenance === 'DEMO_ASSUMPTION' ? t('simTopo') : pol.provenance)}${v.profile ? ` · profile ${esc(v.profile.version)}` : ''}</p>
       ${pol.targets && pol.targets.length ? `<p class="small">${esc(t('tags').target)}: ${esc(pol.targets.map(ctx.zname).join(', '))}</p>` : ''}
       ${pol.blocked_targets && pol.blocked_targets.length ? `<p class="small warn">${esc(t('tags').blockedTarget)}: ${esc(pol.blocked_targets.map(ctx.zname).join(', '))}</p>` : ''}
-      ${checklist ? `<div class="checklist">${checklist}</div>` : ''}</div>`;
+      ${checklist ? `<div class="checklist">${checklist}</div>` : ''}</div>`);
   const fn = el.querySelector('#focusNext');
   if (fn) { let k = 0; fn.addEventListener('click', () => { const it = lc.items[k % lc.items.length]; k++; ctx.focusRoom(it.slot); ctx.spot([it.slot]); }); }
   const op = el.querySelector('#openPri'); if (op) op.addEventListener('click', () => ctx.nav('room', { slot: pri.slot }));
@@ -61,31 +62,31 @@ export async function decideReturn(ctx, id, act, btn) {
 export function renderTeam(ctx, el) {
   const { t, esc, store } = ctx; const v = store.view();
   const asg = (v.assignments || []).map((a) => `<tr><td>${esc(a.assignee)}</td><td>${esc(t('tasks')[a.task] || a.task)}</td><td>${esc(ctx.zname(a.slot))}</td><td><span class="mono">${esc(t('asgStates')[a.state])}</span></td><td class="mono small">op ${a.op_rev}</td></tr>`).join('');
-  el.innerHTML = `<table class="roles"><thead><tr>${t('roleH').map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t('roles').map((r) => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td class="muted">${esc(r[2])}</td></tr>`).join('')}</tbody></table>
-    <h3>${esc(t('assignments'))}</h3>${asg ? `<table class="asg"><tbody>${asg}</tbody></table>` : `<p class="muted">${esc(t('noAssignments'))}</p>`}<p class="muted small">${esc(t('asgNote'))}</p>`;
+  safeFill(el, `<table class="roles"><thead><tr>${t('roleH').map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t('roles').map((r) => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td class="muted">${esc(r[2])}</td></tr>`).join('')}</tbody></table>
+    <h3>${esc(t('assignments'))}</h3>${asg ? `<table class="asg"><tbody>${asg}</tbody></table>` : `<p class="muted">${esc(t('noAssignments'))}</p>`}<p class="muted small">${esc(t('asgNote'))}</p>`);
 }
 
 export async function renderReview(ctx, el) {
   const { t, esc, store } = ctx; const u = store.session().session_uuid;
-  el.innerHTML = `<p class="muted">${esc(t('reviewIntro'))}</p><div id="revBody">…</div>`;
+  safeFill(el, `<p class="muted">${esc(t('reviewIntro'))}</p><div id="revBody">…</div>`);
   let doc;
   try { doc = await ctx.api(`/api/sessions/${u}/closure`); }
   catch (e) { el.querySelector('#revBody').textContent = e.message; return; }
   const code = doc.clean ? 200 : 409;
   const body = el.querySelector('#revBody'); if (!body) return;
   if (doc.clean) {
-    body.innerHTML = `<div class="card"><p>${esc(t('cleanOk'))}</p><p class="muted small">${esc(doc.scope_notice)}</p></div><button class="btn primary" id="revClean">${esc(t('signClean'))}</button>
-      <button class="btn" id="revExport">${esc(t('exportRecord'))}</button><p id="revNote" class="muted small"></p>`;
+    safeFill(body, `<div class="card"><p>${esc(t('cleanOk'))}</p><p class="muted small">${esc(doc.scope_notice)}</p></div><button class="btn primary" id="revClean">${esc(t('signClean'))}</button>
+      <button class="btn" id="revExport">${esc(t('exportRecord'))}</button><p id="revNote" class="muted small"></p>`);
     body.querySelector('#revClean').addEventListener('click', async () => {
       const r = await fetch(`/api/sessions/${u}/signoff`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); const d = await r.json();
       body.querySelector('#revNote').textContent = r.ok ? `${d.decision} · ${d.scope_notice || ''}` : (d.error || d.title || r.status); ctx.ui.lastSignoff = { status: r.status, decision: d.decision };
     });
   } else {
     const lists = Object.entries(t('exLabels')).map(([k, lbl]) => { const xs = doc[k] || []; if (!xs.length) return ''; return `<div class="lst" data-k="${k}"><b>${esc(lbl)} (${xs.length})</b>: ${esc(xs.map((x) => x.name).join(', '))}</div>`; }).join('');
-    body.innerHTML = `<div class="card"><div class="eyebrow">${esc(t('unresolved'))}</div>${lists}</div>
+    safeFill(body, `<div class="card"><div class="eyebrow">${esc(t('unresolved'))}</div>${lists}</div>
       <label class="fld">${esc(t('reason'))}<textarea id="revReason" rows="2" maxlength="280"></textarea></label>
       <div class="row"><button class="btn" id="revKeep">${esc(t('keepOpen'))}</button><button class="btn primary" id="revSign" disabled>${esc(t('signExceptions'))}</button></div>
-      <button class="btn" id="revExport">${esc(t('exportRecord'))}</button><p id="revNote" class="muted small"></p>`;
+      <button class="btn" id="revExport">${esc(t('exportRecord'))}</button><p id="revNote" class="muted small"></p>`);
     const rs = body.querySelector('#revReason');
     rs.addEventListener('input', () => { body.querySelector('#revSign').disabled = rs.value.trim().replace(/\s+/g, ' ').length < 6; });
     body.querySelector('#revKeep').addEventListener('click', () => ctx.back());
@@ -115,14 +116,14 @@ export async function showDiagnostics(ctx) {
   const [h, sec] = await Promise.all([ctx.api('/api/health').catch(() => ({})), ctx.api('/api/security-report').catch(() => ({ results: [] }))]);
   const v = ctx.store.view();
   const rows = Object.entries(h).filter(([, x]) => x && typeof x === 'object' && 'state' in x).map(([k, x]) => `<tr><td>${esc(k)}</td><td class="mono">${esc(x.state)}</td><td class="muted small">${esc(x.detail || '')}</td></tr>`).join('');
-  sheet.innerHTML = `<h2>${esc(t('diag').title)}</h2>
+  safeFill(sheet, `<h2>${esc(t('diag').title)}</h2>
     <h3>${esc(t('diag').health)}</h3><table class="asg"><tbody>${rows}</tbody></table>
     <p class="small">${esc(t('diag').egress)}: <span class="mono">${esc(h.egress_policy || '?')}</span> · incident cloud calls counted by the console: <span class="mono">${esc(h.incident_cloud_calls ?? '?')}</span></p>
     <h3>${esc(t('diag').profile)}</h3><p class="small mono">${v.profile ? `${esc(v.profile.provenance)} · ${esc(v.profile.review)} · ${esc(v.profile.version)} · sha256 ${esc(v.profile.sha256.slice(0, 16))}…<br>policy ${esc(v.policy.policy_version)} · ${esc(v.policy.policy_sha256.slice(0, 16))}…` : esc(t('noTopology'))}</p>
     <p class="muted small">${v.profile ? esc(v.profile.note) : ''}</p>
     <h3>${esc(t('diag').security)}</h3><p class="small mono">${esc((sec.results || []).filter((r) => r.ok).length)}/${esc((sec.results || []).length)} passed</p>
     <h3>${esc(t('diag').compare)}</h3><div id="cmpOut" class="small muted">—</div><button class="btn small" id="cmpRun">Run</button>
-    <div class="row"><button class="btn" id="sheetClose">${esc(t('diag').close)}</button></div>`;
+    <div class="row"><button class="btn" id="sheetClose">${esc(t('diag').close)}</button></div>`);
   back.hidden = false;
   sheet.querySelector('#sheetClose').addEventListener('click', () => { back.hidden = true; });
   sheet.querySelector('#cmpRun').addEventListener('click', async () => {
@@ -158,9 +159,9 @@ export function renderHow(ctx, el) {
     `op ${v.op_rev} · ${ctx.modeLabel(v.mode, v.phase)} · ${v.profile ? v.profile.provenance : 'NO_TOPOLOGY'} · ${Object.entries(v.counts).map(([k, n]) => `${t('counts')[k]} ${n}`).join(' · ')}`,
     ho.status ? `0x05 op ${ho.status.op_rev} · ${ho.status.chars} chars${ho.context && ho.context.payload ? ' + context' : ''} · ${(ho.states || []).join(' → ')} · pending returns ${v.pending.length}` : `${t('how').none} · pending returns ${v.pending.length}`,
   ];
-  el.innerHTML = `<span class="eyebrow">${esc(t('how').title)}</span><h1>${esc(t('how').lead)}</h1><div class="howGrid">${t('how').steps.map((s, i) => `<article data-step="${i}" tabindex="0"><span class="num mono">${esc(s[0])}</span><p>${esc(s[1])}</p><div class="evidence"><span class="eyebrow">${esc(t('how').latest)}</span><p class="small">${esc(ev[i])}</p></div></article>`).join('')}</div>`;
+  safeFill(el, `<span class="eyebrow">${esc(t('how').title)}</span><h1>${esc(t('how').lead)}</h1><div class="howGrid">${t('how').steps.map((s, i) => `<article data-step="${i}" tabindex="0"><span class="num mono">${esc(s[0])}</span><p>${esc(s[1])}</p><div class="evidence"><span class="eyebrow">${esc(t('how').latest)}</span><p class="small">${esc(ev[i])}</p></div></article>`).join('')}</div>`);
   ctx.$('howBack').textContent = '← ' + t('how').backToBuilding;
-  el.insertAdjacentHTML('beforeend', techHtml(ctx));
+  safeAppend(el, techHtml(ctx));
   el.querySelectorAll('[data-step]').forEach((a) => a.addEventListener('click', () => { ctx.showHow(false); const i = +a.dataset.step; ctx.nav(i < 2 ? 'report' : i === 3 ? 'share' : 'overview'); }));
 }
 

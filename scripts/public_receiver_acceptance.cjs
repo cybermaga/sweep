@@ -89,7 +89,7 @@ async function main() {
     const store={match:async name=>entries.get(name)?.clone(),put:async(name,response)=>entries.set(name,response.clone())};
     const caches={open:async name=>{if(!cacheNames.includes(name))cacheNames.push(name);return store;},keys:async()=>cacheNames,delete:async name=>{entries.clear();cacheNames=cacheNames.filter(k=>k!==name);}};
     vm.runInNewContext(data('sw.js').toString(),{self:{registration:{scope:absolute},addEventListener:(name,fn)=>listeners[name]=fn,skipWaiting:async()=>{},clients:{claim:async()=>{claimed=true;}}},caches,URL,Request,Response,Uint8Array,crypto:crypto.webcrypto,fetch:async req=>{
-      assert.equal(online,true);const name=req.url.substring(absolute.length);return new Response(corrupt && name==='plan.json'?'{}':data(name));
+      assert.equal(online,true);const name=(typeof req==='string'?req:req.url).substring(absolute.length);return new Response(corrupt && name==='plan.json'?'{}':data(name));
     }});
     const dispatch=(name,event={})=>new Promise((resolve,reject)=>listeners[name]({...event,waitUntil:value=>Promise.resolve(value).then(resolve,reject),respondWith:value=>Promise.resolve(value).then(resolve,reject)}));
     corrupt=true;await assert.rejects(dispatch('install'));corrupt=false;await dispatch('install');await dispatch('activate');assert.ok(claimed);

@@ -9,6 +9,7 @@ import { buildRadioQueue, radioFacts, renderRadioQueue } from '/atlas/radio-queu
 import { openPrepare } from '/atlas/importer.js';
 import { initInfoTips } from '/atlas/info-tips.js';
 
+
 const $ = (id) => document.getElementById(id);
 export async function api(path, opts = {}) {
   const r = await fetch(path, { ...opts, headers: { ...(opts.body && !(opts.body instanceof Blob) && !(opts.body instanceof ArrayBuffer) ? { 'Content-Type': 'application/json' } : {}), ...(opts.headers || {}) } });
@@ -32,11 +33,11 @@ function toast(msg, kind = '') { const el = $('toast'); el.textContent = msg; el
 // ------------------------------------------------------------------ static chrome (language-dependent)
 function chrome() {
   document.documentElement.lang = lang();
-  $('railText').innerHTML = t('railText');
+  safeFill($('railText'), t('railText'));
   $('railTeam').textContent = t('team'); $('railTech').textContent = t('tech');
   $('langEn').setAttribute('aria-pressed', String(lang() === 'en')); $('langRu').setAttribute('aria-pressed', String(lang() === 'ru'));
-  $('recordBtn').innerHTML = `<span aria-hidden="true">✎</span> ${esc(t('record'))}`; $('shareBtn').innerHTML = `<span aria-hidden="true">▦</span> ${esc(local('Share the map', 'Передать карту'))}`;
-  $('radioBtn').innerHTML = `<span aria-hidden="true">((·))</span> ${esc(local('Connect a field radio', 'Подключить рацию'))}`;
+  safeFill($('recordBtn'), `<span aria-hidden="true">✎</span> ${esc(t('record'))}`); safeFill($('shareBtn'), `<span aria-hidden="true">▦</span> ${esc(local('Share the map', 'Передать карту'))}`);
+  safeFill($('radioBtn'), `<span aria-hidden="true">((·))</span> ${esc(local('Connect a field radio', 'Подключить рацию'))}`);
   $('demoLaunch').textContent = local('▶ 60-second demo', '▶ Демо · 60 секунд');
   $('toolRadio').textContent = local('Radio', 'Рация');
   $('toolInstr').textContent = local('Instructions', 'Инструкции');
@@ -51,19 +52,20 @@ function chrome() {
   $('routeLanguage').textContent = lang() === 'ru' ? 'EN' : 'RU';
   $('routeLanguage').ariaLabel = local('Switch to Russian', 'Переключить на английский');
   $('toolFinish').textContent = lang() === 'ru' ? 'Проверить и завершить' : 'Review & finish';
+  $('toolCompliance').textContent = lang() === 'ru' ? 'Соответствие' : 'Compliance';
   $('toolPrepare').textContent = t('prepare'); $('toolDrill').textContent = t('drill');
   $('vBuilding').textContent = t('building'); $('vRooms').textContent = t('roomsView'); $('vSource').textContent = t('source'); $('vReplay').textContent = t('replay');
   $('tQueue').textContent = t('queue'); $('tRooms').textContent = t('roomIndex'); $('tAct').textContent = t('activity');
   $('ledgerTag').textContent = t('reportTimeline'); $('bldTag').textContent = t('building'); $('ruleL').textContent = t('drag');
   $('histLive').textContent = t('live'); $('histLbl').textContent = t('historical');
-  $('expandBtn').innerHTML = S.expanded ? `← ${esc(t('back'))}` : `⤢ ${esc(t('expand'))}`;
+  safeFill($('expandBtn'), S.expanded ? `← ${esc(t('back'))}` : `⤢ ${esc(t('expand'))}`);
   const tips = { out: 'zoomOut', in: 'zoomIn', fit: 'fit', rotL: 'rotL', rotR: 'rotR', tiltU: 'tiltU', tiltD: 'tiltD', focus: 'focus' };
   document.querySelectorAll('[data-cam]').forEach((b) => { b.title = t(tips[b.dataset.cam]); b.setAttribute('aria-label', t(tips[b.dataset.cam])); });
   $('fitBtn').textContent = t('fit');
   const ms = $('modeSel'); const cur = ms.value || 'none';
-  ms.innerHTML = Object.entries(t('modes')).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join(''); ms.value = S.live ? S.live.mode : cur;
+  safeFill(ms, Object.entries(t('modes')).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')); ms.value = S.live ? S.live.mode : cur;
   // a static print waveform (decoration of the masthead, not a signal display)
-  if (!$('wave').childElementCount) { let d = ''; for (let k = 0; k < 26; k++) { let p = `M0 ${59 + k * 0.6}`; for (let x = 0; x <= 421; x += 7) { const y = 59 + Math.sin(x / 31 + k * 0.23) * (8 + k * 0.9) * Math.sin(x / 421 * Math.PI) + Math.cos(x / 13 + k) * 1.4; p += ` L${x} ${y.toFixed(1)}`; } d += `<path d="${p}"/>`; } $('wave').innerHTML = d; }
+  if (!$('wave').childElementCount) { let d = ''; for (let k = 0; k < 26; k++) { let p = `M0 ${59 + k * 0.6}`; for (let x = 0; x <= 421; x += 7) { const y = 59 + Math.sin(x / 31 + k * 0.23) * (8 + k * 0.9) * Math.sin(x / 421 * Math.PI) + Math.cos(x / 13 + k) * 1.4; p += ` L${x} ${y.toFixed(1)}`; } d += `<path d="${p}"/>`; } safeFill($('wave'), d); }
 }
 
 // ------------------------------------------------------------------ session lifecycle
@@ -82,7 +84,7 @@ async function openIncident(u, { quiet = false, navigation = 'push' } = {}) {
     return false;
   }
   if (gen !== S.gen) return;
-  S.u = u; S.sess = { origin: st.origin, created_at: st.created_at, sha: st.manifest_sha256 }; S.manifest = st.manifest;
+  S.u = u; S.sess = { origin: st.origin, created_at: st.created_at, sha: st.manifest_sha256 }; { const c = $('toolCompliance'); if (c) c.href = `/atlas/evidence.html?session=${encodeURIComponent(u)}&lang=${lang()}#compliance`; } S.manifest = st.manifest;
   S.live = null; S.inbox = []; S.radio = buildRadioQueue([]); S.queueOpen.clear(); S.detailOpen.clear();
   S.ibSig = null; S.inboxUpdated = null; S.inboxStale = false; S.tl = [];
   S.replay = null; S.v = null; S.view = 'building'; S.selRoom = null; S.selReport = null; S.preview = null;
@@ -200,11 +202,11 @@ function spatialLayout(on) {
   if (root) for (const id of ['spTop', 'spSub', 'spDock', 'spRail']) { const e = document.getElementById(id); if (e) e.hidden = !on; }
   if (on) {
     const venue = document.getElementById('spVenue'); if (venue && S.manifest) venue.textContent = `${(S.manifest.name || '').split('—')[0].trim()} · ${S.manifest.zones.length} ${local('rooms', 'помещений')}`;
-    const fit = document.getElementById('spFit'); if (fit) fit.innerHTML = `🏢 ${esc(local('Whole floor', 'Весь этаж'))}`;
+    const fit = document.getElementById('spFit'); if (fit) safeFill(fit, `🏢 ${esc(local('Whole floor', 'Весь этаж'))}`);
     const nb = document.getElementById('navBack'); if (nb) { nb.title = nb.textContent.trim(); nb.setAttribute('aria-label', nb.title); }
-    const tr = document.getElementById('toolRadio'); if (tr) tr.innerHTML = `🎙 ${esc(local('iPhone radio', 'Рация iPhone'))}`;
-    const sb = document.getElementById('shareBtn'); if (sb) sb.innerHTML = `✈ ${esc(local('Share the map', 'Передать карту'))}`;
-    const ai = document.getElementById('toolAI'); if (ai) ai.innerHTML = `✦ ${esc(local('Offline AI', 'Офлайн-ИИ'))}`;
+    const tr = document.getElementById('toolRadio'); if (tr) safeFill(tr, `🎙 ${esc(local('iPhone radio', 'Рация iPhone'))}`);
+    const sb = document.getElementById('shareBtn'); if (sb) safeFill(sb, `✈ ${esc(local('Share the map', 'Передать карту'))}`);
+    const ai = document.getElementById('toolAI'); if (ai) safeFill(ai, `✦ ${esc(local('Offline AI', 'Офлайн-ИИ'))}`);
   }
 }
 function immersiveInsets() {
@@ -252,7 +254,7 @@ function paintScene() {
 // ------------------------------------------------------------------ HTML labels over the model + one leader line to the report card
 function placeOverlay() {
   drawCheckins(S);
-  const sc = S.scene, box = $('labels'); if (!sc || S.view !== 'building') { box.innerHTML = ''; drawLeader(); return; }
+  const sc = S.scene, box = $('labels'); if (!sc || S.view !== 'building') { box.replaceChildren(); drawLeader(); return; }
   const v = shown(); if (!v) return;
   const zs = v.zones; const placed = []; const out = [];
   const pri = (z) => z.slot === S.selRoom ? 0 : S.props?.[z.slot] ? 1 : z.inspection === 'PERSON_INSIDE' ? 2 : z.inspection !== 'NO_REPORT' || z.smoke || z.door === 'LOCKED' ? 3 : 4;
@@ -292,39 +294,39 @@ function placeOverlay() {
     placed.push(bx);
     out.push(`<div class="lbl arch k-${f.kind}" style="left:${q.x.toFixed(1)}px;top:${q.y.toFixed(1)}px">${esc(txt)}</div>`);
   }
-  box.innerHTML = out.join('');
+  safeFill(box, out.join(''));
   drawLeader();
 }
 function drawLeader() {
   const svg = $('leader'); const card = document.querySelector('#card .report-card, #card .room-card');
   const slot = S.leaderSlot;
-  if (!card || slot == null || S.view === 'source' || window.innerWidth < 900) { svg.innerHTML = ''; return; }
+  if (!card || slot == null || S.view === 'source' || window.innerWidth < 900) { svg.replaceChildren(); return; }
   const desk = $('desk').getBoundingClientRect(); const st = $('stage').getBoundingClientRect(); const cb = card.getBoundingClientRect();
   let a = null;
   const lab = S.view === 'building' ? document.querySelector(`#labels .lbl[data-slot="${slot}"]`) : null;
   if (lab) { const r = lab.getBoundingClientRect(); a = { x: r.right + 3, y: r.top + r.height / 2 }; }
   else if (S.view === 'building' && S.scene) { const q = S.scene.anchor(slot, 0.6); if (q) a = { x: st.left + q.x, y: st.top + q.y }; }
   else { const el = document.querySelector(`#plan2d [data-slot="${slot}"]`); if (el) { const r = el.getBoundingClientRect(); a = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; } }
-  if (!a || a.x < st.left || a.x > st.right || a.y < st.top || a.y > st.bottom) { svg.innerHTML = ''; return; }
+  if (!a || a.x < st.left || a.x > st.right || a.y < st.top || a.y > st.bottom) { svg.replaceChildren(); return; }
   const b = { x: cb.left - 2, y: cb.top + Math.min(64, cb.height / 2) };
   const x1 = a.x - desk.left, y1 = a.y - desk.top, x2 = b.x - desk.left, y2 = b.y - desk.top, mx = x1 + (x2 - x1) * 0.55;
   svg.setAttribute('viewBox', `0 0 ${desk.width} ${desk.height}`);
-  svg.innerHTML = `<path d="M${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" fill="none" stroke="#a57a45" stroke-width="1"/><circle cx="${x1}" cy="${y1}" r="3" fill="#fff8ee" stroke="#a57a45" stroke-width="1.2"/><circle cx="${x2}" cy="${y2}" r="2.5" fill="#a57a45"/>`;
+  safeFill(svg, `<path d="M${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" fill="none" stroke="#a57a45" stroke-width="1"/><circle cx="${x1}" cy="${y1}" r="3" fill="#fff8ee" stroke="#a57a45" stroke-width="1.2"/><circle cx="${x2}" cy="${y2}" r="2.5" fill="#a57a45"/>`);
 }
 
 // ------------------------------------------------------------------ header, counts, context
 function renderHeader() {
   const v = shown(); if (!v) return;
   const c = v.counts, n = v.n;
-  $('metrics').innerHTML = [['PERSON_INSIDE', 'person'], ['UNCONFIRMED', 'recheck'], ['REPORTED_CLEAR', 'clear'], ['NO_REPORT', 'noReport']]
-    .map(([k, l]) => `<div class="metric m-${k}" data-k="${k}"><b>${c[k]}</b><span>${esc(t(l))}</span></div>`).join('') + `<div class="metric-of">${esc(t('ofRooms', n))}</div>`;
+  safeFill($('metrics'), [['PERSON_INSIDE', 'person'], ['UNCONFIRMED', 'recheck'], ['REPORTED_CLEAR', 'clear'], ['NO_REPORT', 'noReport']]
+    .map(([k, l]) => `<div class="metric m-${k}" data-k="${k}"><b>${c[k]}</b><span>${esc(t(l))}</span></div>`).join('') + `<div class="metric-of">${esc(t('ofRooms', n))}</div>`);
   const drill = S.sess.origin === 'simulation';
   $('kindTag').textContent = drill ? (lang() === 'ru' ? 'УЧЕНИЯ /' : 'DRILL /') : (lang() === 'ru' ? 'ИНЦИДЕНТ /' : 'LIVE /');
   $('railKind').textContent = drill ? t('drillTag') : t('liveTag'); $('mobKind').textContent = drill ? (lang() === 'ru' ? 'Учения' : 'Drill') : (lang() === 'ru' ? 'Инцидент' : 'Live');
   $('modeSel').value = S.live.mode; $('phaseSel').hidden = S.live.mode !== 'earthquake'; if (S.live.phase) $('phaseSel').value = S.live.phase;
   $('title').textContent = t('modes')[S.live.mode] || 'SWEEP';
   const site = S.manifest.name.split('—')[0].trim();
-  $('railVenue').innerHTML = esc(site).replace(' · ', '<br>');
+  safeFill($('railVenue'), esc(site).replace(' · ', '<br>'));
   $('venueName').textContent = site.split(' · ')[0];
   const levels = (S.manifest.floors || []).map((floor) => floor.name.split(' · ')[0]);
   const floorMeta = [levels.join(' / '), local(`${n} rooms`, `${n} помещений`), `op ${v.op_rev}`].filter(Boolean);
@@ -339,7 +341,7 @@ function renderHeader() {
     shelter: (pol.targets || []).length ? (lang() === 'ru' ? 'Укрытие: цель из проверенного профиля.' : 'Shelter: target from the reviewed profile.') : (lang() === 'ru' ? 'Цель укрытия недоступна — в профиле нет проверенного укрытия. Комната не выбирается по названию.' : 'Shelter target unavailable — no reviewed shelter in this venue profile. A room is never chosen because its name sounds suitable.'),
     blackout: lang() === 'ru' ? 'Блэкаут: отключение само по себе не доказывает, что проход перекрыт или зона пуста.' : 'Blackout: an outage alone proves neither a blocked passage nor an empty area. Phones on the local Wi-Fi can still report.',
   }[S.live.mode];
-  $('ctxLine').innerHTML = `<span>${esc(t('modes')[S.live.mode])}</span>${esc(modeLine)} <em>${esc(lang() === 'ru' ? 'Источник политики' : 'Policy source')}: ${esc(pol.provenance || '—')} · ${esc(pol.review || '—')}</em>`;
+  safeFill($('ctxLine'), `<span>${esc(t('modes')[S.live.mode])}</span>${esc(modeLine)} <em>${esc(lang() === 'ru' ? 'Источник политики' : 'Policy source')}: ${esc(pol.provenance || '—')} · ${esc(pol.review || '—')}</em>`);
   document.body.classList.toggle('is-drill', drill);
 }
 
@@ -406,7 +408,7 @@ function renderCard() {
     const conflict = S.radio.conflicts.has(it.id);
     const resolutionNote = it.resolution_note || [...(it.audit || [])].reverse().find(entry => entry.stage === 'coordinator_dismiss')?.detail;
     const tag = it.priority === 'P1' ? 'P1 · URGENT' : it.priority || '';
-    el.innerHTML = `<article class="report-card ${ready ? 'is-pending' : 'is-review'} pri-${it.priority || 'P3'}" data-report="${esc(it.id)}">
+    safeFill(el, `<article class="report-card ${ready ? 'is-pending' : 'is-review'} pri-${it.priority || 'P3'}" data-report="${esc(it.id)}">
       <header><span class="card-code">${esc(lang() === 'ru' ? 'Доклад с поля' : 'Field report')} · ${esc(it.callsign || '?')} · ${esc(fmtTime(it.received_at))}</span><span class="phase">${esc(tag)} · ${esc(({ APPLIED: t('applied'), DISMISSED: local('Dismissed', 'Отклонено'), CLARIFICATION_REQUESTED: local('Clarification requested', 'Запрошено уточнение'), KEPT_UNVERIFIED: local('Unverified', 'Без подтверждения') })[it.status] || (ready ? t('awaiting') : local('Needs review', 'Нужна проверка')))}</span></header>
       <h2>${esc(typeof slot === 'number' ? zname(slot) : (lang() === 'ru' ? 'Место не названо' : 'Location not named'))}</h2>
       ${delayed ? '<p class="small">' + esc(local('Recorded on the phone', 'Отмечено на телефоне')) + ' · ' + esc(fmtTime(it.reported_on_phone_at)) + ' / ' + esc(local('Received by the Mac', 'Получено штабом')) + ' · ' + esc(fmtTime(it.received_at)) + '</p>' : ''}
@@ -421,7 +423,7 @@ function renderCard() {
       ${(why && rows) || unc ? `<details class="whyd"${S.detailOpen.has(it.id) ? ' open' : ''}><summary>${esc(t('why'))} · ${esc(t('uncertain'))}</summary>${why && rows ? `<p class="why">${esc(why)}</p>` : ''}${unc ? `<p class="unc"><b>${esc(t('uncertain'))}:</b> ${unc}</p>` : ''}</details>` : ''}
       ${it.optical ? '<p class="small"><b>' + esc(local('Unsigned portable report','Анонимное сообщение с QR')) + '</b> · ' + esc(it.optical.room_slot == null ? local('room unknown','комната не указана') : zname(it.optical.room_slot)) + (it.optical.note && it.optical.kind !== 'text' ? ' · ' + esc(it.optical.note) : '') + '</p>' : ''}
       <footer>${it.requires_help_resolution ? '<button class="ask-clarify" id="resolveHelpBtn" type="button">' + esc(local('Resolve help request', 'Закрыть запрос помощи')) + '</button>' : ''}<button class="ask-clarify" id="clarBtn" type="button" ${['APPLIED','DISMISSED'].includes(it.status) ? 'disabled' : ''}>${esc(t('clarify'))}</button><button class="ask-clarify" id="keepBtn" type="button" ${['APPLIED','DISMISSED'].includes(it.status) ? 'disabled' : ''}>${esc(t('keep'))}</button><button class="apply-report" id="applyBtn" type="button" ${ready && !it.apply_blocked ? '' : 'disabled'} ${it.apply_blocked ? `title="${esc(local('The speaker said this reading is not right', 'Говорящий ответил, что понято неверно'))}"` : ''}>${esc(t('apply'))} →</button></footer>
-    </article>`;
+    </article>`);
     const whyDetail = el.querySelector('.whyd');
     if (whyDetail) whyDetail.ontoggle = () => {
       if (!whyDetail.isConnected) return;
@@ -446,33 +448,33 @@ function renderCard() {
   const ret = S.replay == null && S.selRoom == null ? ((S.live.pending || [])[0] || null) : null;
   if (ret) {
     S.leaderSlot = ret.slot;
-    el.innerHTML = `<article class="report-card is-review" data-return="${esc(ret.id)}"><header><span class="card-code">${esc(lang() === 'ru' ? 'Возврат спасателя · без подписи' : 'Responder return · unsigned')} · ${esc(fmtTime(ret.since_iso))}</span><span class="phase">${esc(t('awaiting'))}</span></header>
+    safeFill(el, `<article class="report-card is-review" data-return="${esc(ret.id)}"><header><span class="card-code">${esc(lang() === 'ru' ? 'Возврат спасателя · без подписи' : 'Responder return · unsigned')} · ${esc(fmtTime(ret.since_iso))}</span><span class="phase">${esc(t('awaiting'))}</span></header>
       <h2>${esc(ret.name)}</h2><p class="report-quote">“${esc(ret.transcript)}”</p>
       <div class="proposal"><div class="pl-h">${esc(t('proposed'))}</div><div class="pc-row"><b>${esc(ret.name)}</b><span class="arrow">→</span><span class="now">${esc(t('states').UNCONFIRMED)}</span></div></div>
       <p class="why small">${esc(lang() === 'ru' ? 'Возврат никогда не делает комнату «чистой»: подтверждение требует перепроверки; дым и запертая дверь сохраняются.' : 'A return never clears a room: confirming requests a recheck; smoke and lock flags stay.')}</p>
-      <footer><button class="ask-clarify" id="retDis" type="button">${esc(lang() === 'ru' ? 'Отклонить' : 'Dismiss')}</button><button class="apply-report" id="retOk" type="button">${esc(lang() === 'ru' ? 'Подтвердить → перепроверка' : 'Confirm → recheck')}</button></footer></article>`;
+      <footer><button class="ask-clarify" id="retDis" type="button">${esc(lang() === 'ru' ? 'Отклонить' : 'Dismiss')}</button><button class="apply-report" id="retOk" type="button">${esc(lang() === 'ru' ? 'Подтвердить → перепроверка' : 'Confirm → recheck')}</button></footer></article>`);
     const go = async (act) => { try { await api(`/api/sessions/${S.u}/responder-report/${ret.id}/${act}`, { method: 'POST', body: JSON.stringify({ reviewed_op_rev: S.live.op_rev }) }); await refresh(true); } catch (e) { toast(e.message, 'err'); } };
     $('retOk').onclick = () => go('confirm'); $('retDis').onclick = () => go('dismiss');
     return;
   }
   // a room card (selection without a pending report, or replay)
   const slot = S.selRoom;
-  if (slot == null || !v) { S.leaderSlot = null; el.innerHTML = `<article class="room-card empty-card"><p>${esc(S.inboxStale ? local('Radio inbox unavailable', 'Очередь рации недоступна') : local('No field reports yet. Nothing on the map changes until you apply a report.', 'Докладов пока нет. Карта не меняется, пока вы не примените доклад.'))}</p><div class="empty-acts"><button class="action-red" id="emptyPhone" type="button">${esc(local('Connect a phone', 'Подключить телефон'))}</button><button class="action-paper" id="emptyDemo" type="button">▶ ${esc(local('Watch 60-second demo', 'Демо · 60 секунд'))}</button></div></article>`;
+  if (slot == null || !v) { S.leaderSlot = null; safeFill(el, `<article class="room-card empty-card"><p>${esc(S.inboxStale ? local('Radio inbox unavailable', 'Очередь рации недоступна') : local('No field reports yet. Nothing on the map changes until you apply a report.', 'Докладов пока нет. Карта не меняется, пока вы не примените доклад.'))}</p><div class="empty-acts"><button class="action-red" id="emptyPhone" type="button">${esc(local('Connect a phone', 'Подключить телефон'))}</button><button class="action-paper" id="emptyDemo" type="button">▶ ${esc(local('Watch 60-second demo', 'Демо · 60 секунд'))}</button></div></article>`);
   if ($('emptyPhone')) $('emptyPhone').onclick = () => SH.open(ctx, 'radio');
   if ($('emptyDemo')) $('emptyDemo').onclick = async () => { const m = await import('/atlas/demo.js'); m.openDemo(ctx); }; return; }
   S.leaderSlot = slot;
   const z = v.zones[slot]; const ev = (z.evidence || []).slice(0, 3);
-  el.innerHTML = `<article class="room-card s-${z.inspection}"><header><span class="card-code">${esc(lang() === 'ru' ? 'Комната' : 'Room')} · ${esc(S.manifest.zones[slot].id)}</span><span class="phase">${S.replay != null ? esc(t('historical')) + ' · op ' + S.replay : 'op ' + v.op_rev}</span></header>
+  safeFill(el, `<article class="room-card s-${z.inspection}"><header><span class="card-code">${esc(lang() === 'ru' ? 'Комната' : 'Room')} · ${esc(S.manifest.zones[slot].id)}</span><span class="phase">${S.replay != null ? esc(t('historical')) + ' · op ' + S.replay : 'op ' + v.op_rev}</span></header>
     <h2>${esc(zname(slot))}</h2><div class="state-line"><span class="dot"></span><b>${esc(stateTxt(z))}</b></div>
     ${ev.length ? ev.map((e) => e.role === 'superseded' ? `<p class="report-quote small superseded"><s>“${esc(e.quote)}”</s> <span class="muted mono">${esc(lang() === 'ru' ? 'отозвано говорящим → «' + (e.superseded_by || '') + '»' : 'retracted by the speaker → “' + (e.superseded_by || '') + '”')}</span></p>` : `<p class="report-quote small">“${esc(e.quote)}” <span class="muted mono">${esc(e.callsign || '')} · ${esc(fmtTime(e.at))}</span></p>`).join('') : `<p class="muted">${esc(lang() === 'ru' ? 'Принятых докладов нет. Состояние неизвестно, а не безопасно.' : 'No accepted report. Unknown — not safe.')}</p>`}
     ${(z.assigned || []).length ? `<p class="small">${esc(lang() === 'ru' ? 'Назначено' : 'Assigned')}: ${z.assigned.map((a) => esc(`${a.assignee} · ${a.task} · ${a.state}`)).join(', ')}</p>` : ''}
-    ${S.replay == null ? `<footer><button class="small-action" id="assignBtn" type="button">${esc(lang() === 'ru' ? 'Поручить проверку' : 'Assign a check')}</button><button class="small-action" id="recRoom" type="button">${esc(t('record'))}</button></footer>` : ''}</article>`;
+    ${S.replay == null ? `<footer><button class="small-action" id="assignBtn" type="button">${esc(lang() === 'ru' ? 'Поручить проверку' : 'Assign a check')}</button><button class="small-action" id="recRoom" type="button">${esc(t('record'))}</button></footer>` : ''}</article>`);
   if ($('assignBtn')) $('assignBtn').onclick = () => SH.open(ctx, 'team', { slot });
   if ($('recRoom')) $('recRoom').onclick = () => SH.open(ctx, 'record', { slot });
 }
 function renderHandoff() {
   const el = $('handoff'); const p = S.preview;
-  if (!p || S.replay != null) { el.innerHTML = ''; return; }
+  if (!p || S.replay != null) { el.replaceChildren(); return; }
   const slot = S.leaderSlot;
   let focus = '';
   if (p.kind === 'groups') {
@@ -480,19 +482,19 @@ function renderHandoff() {
     const codeTxt = { 0: lang() === 'ru' ? 'не всё проверено' : 'not all checked', 1: lang() === 'ru' ? 'чисто' : 'clear', 3: lang() === 'ru' ? 'перепроверка' : 'recheck', 6: lang() === 'ru' ? 'человек где-то в секторе' : 'person somewhere in this sector' };
     focus = g ? `<div class="ho-focus"><b>${esc(lang() === 'ru' ? 'Сектор' : 'Sector')} ${g.index + 1} · ${esc(g.name)}</b> — ${esc(codeTxt[g.code])} · ${g.checked}/${g.members} ${esc(lang() === 'ru' ? 'проверено' : 'checked')}</div>` : '';
     const gc = p.group_counts;
-    el.innerHTML = `<section class="handoff-mini"><div class="hm-h"><span class="section-tag"><i>/</i> ${esc(t('respWould'))}</span><span class="mono">op ${p.op_rev} · 16 ${esc(lang() === 'ru' ? 'секторов' : 'sectors')}</span></div>
+    safeFill(el, `<section class="handoff-mini"><div class="hm-h"><span class="section-tag"><i>/</i> ${esc(t('respWould'))}</span><span class="mono">op ${p.op_rev} · 16 ${esc(lang() === 'ru' ? 'секторов' : 'sectors')}</span></div>
       <div class="hm-grid">${p.groups.map((g) => `<span class="sq c${g.code}${g.index === (slot != null ? p.slot_group[String(slot)] : -1) ? ' on' : ''}" title="${esc(g.name)}">${g.index + 1}</span>`).join('')}</div>
       ${focus}<p class="small muted">${esc(lang() === 'ru' ? `Секторов: чисто ${gc.clear} · перепроверка ${gc.recheck} · человек ${gc.person} · не всё проверено ${gc.unknown} (из 16). Комнат на Mac: ${p.n}.` : `Sectors: clear ${gc.clear} · recheck ${gc.recheck} · person ${gc.person} · unresolved ${gc.unknown} (of 16). Rooms on this Mac: ${p.n}.`)} ${esc(t('respNote'))}.</p>
-      <button class="small-action" id="hoOpen" type="button">${esc(t('share'))} →</button></section>`;
+      <button class="small-action" id="hoOpen" type="button">${esc(t('share'))} →</button></section>`);
   } else {
-    el.innerHTML = `<section class="handoff-mini"><div class="hm-h"><span class="section-tag"><i>/</i> ${esc(t('respWould'))}</span><span class="mono">op ${p.op_rev}</span></div><p class="small">${esc(p.label)}</p><button class="small-action" id="hoOpen" type="button">${esc(t('share'))} →</button></section>`;
+    safeFill(el, `<section class="handoff-mini"><div class="hm-h"><span class="section-tag"><i>/</i> ${esc(t('respWould'))}</span><span class="mono">op ${p.op_rev}</span></div><p class="small">${esc(p.label)}</p><button class="small-action" id="hoOpen" type="button">${esc(t('share'))} →</button></section>`);
   }
   const previewBody = el.firstElementChild;
   const summary = el.querySelector('.hm-h');
   const disclosure = document.createElement('details');
   disclosure.className = 'preview-fold'; disclosure.open = !!S.previewExpanded;
   const label = document.createElement('summary');
-  label.innerHTML = summary.innerHTML; summary.remove();
+  label.replaceChildren(...summary.childNodes); summary.remove();
   disclosure.append(label, previewBody);
   el.append(disclosure);
   disclosure.ontoggle = () => { if (disclosure.isConnected) S.previewExpanded = disclosure.open; };
@@ -511,9 +513,9 @@ function renderRows() {
       updated: S.inboxUpdated, empty: t('noPending')
     });
   } else if (S.tab === 'rooms') {
-    el.innerHTML = v.zones.map((z) => `<button class="room-row${z.slot === S.selRoom ? ' on' : ''}" data-slot="${z.slot}" type="button"><span class="row-code">${esc((S.manifest.zones[z.slot].aliases.find((a) => /^[ab]\.?\d/.test(a)) || String(z.slot + 1)).toUpperCase())}</span><span class="row-body"><b>${esc(zname(z.slot))}</b><small class="s-${z.inspection}"><i></i>${esc(stateTxt(z))}</small></span></button>`).join('');
+    safeFill(el, v.zones.map((z) => `<button class="room-row${z.slot === S.selRoom ? ' on' : ''}" data-slot="${z.slot}" type="button"><span class="row-code">${esc((S.manifest.zones[z.slot].aliases.find((a) => /^[ab]\.?\d/.test(a)) || String(z.slot + 1)).toUpperCase())}</span><span class="row-body"><b>${esc(zname(z.slot))}</b><small class="s-${z.inspection}"><i></i>${esc(stateTxt(z))}</small></span></button>`).join(''));
   } else {
-    el.innerHTML = [...S.tl].reverse().map((e) => `<button class="event-row" data-op="${e.op_rev}" type="button"><span class="pri mono">op ${e.op_rev}</span><div><b>${esc(e.label)}</b><small>${esc(e.kind)} · ${esc(fmtTime(e.at))}</small></div></button>`).join('');
+    safeFill(el, [...S.tl].reverse().map((e) => `<button class="event-row" data-op="${e.op_rev}" type="button"><span class="pri mono">op ${e.op_rev}</span><div><b>${esc(e.label)}</b><small>${esc(e.kind)} · ${esc(fmtTime(e.at))}</small></div></button>`).join(''));
   }
   filterRoomIndex(el, S.manifest.zones, S.tab === 'rooms', lang() === 'ru', S.u);
   el.querySelectorAll('[data-rep]').forEach((b) => { b.onclick = () => { S.selReport = b.dataset.rep; const it = S.inbox.find((x) => x.id === S.selReport); const s0 = ((it.proposal || {}).items || [])[0]; S.selRoom = s0 ? s0.slot : radioFacts(it).slot; renderAll(); }; });
@@ -587,7 +589,7 @@ async function spatialChrome() {
   const wname = { hologram: local('4D Hologram', '4D Голограмма'), apple: local('Apple 3D', 'Apple 3D'), twilight: local('Evening', 'Вечер') };
   document.querySelectorAll('.world-switch [data-world]').forEach((b) => { b.textContent = ({ hologram: '✦ ', apple: '☀ ', twilight: '◐ ' })[b.dataset.world] + wname[b.dataset.world]; b.setAttribute('aria-pressed', String(b.dataset.world === world)); b.title = { apple: local('Daylight model', 'Дневной макет'), hologram: local('4D hologram', '4D голограмма'), twilight: local('Evening model', 'Вечерний макет') }[b.dataset.world]; b.onclick = () => { if (S.scene && S.scene.setWorld) S.scene.setWorld(b.dataset.world); else { try { localStorage.setItem('sweep.atlas.world', b.dataset.world); } catch { /* */ } } spatialChrome(); }; });
   const mode = S.live ? S.live.mode : 'none', names = t('modes');
-  $('regimes').innerHTML = Object.keys(REGIME).map((k) => `<button type="button" data-mode="${k}" aria-pressed="${k === mode}" ${S.replay != null || !S.live ? 'disabled' : ''}><span aria-hidden="true">${REGIME[k][0]}</span> ${esc(names[k] || k)}</button>`).join('');
+  safeFill($('regimes'), Object.keys(REGIME).map((k) => `<button type="button" data-mode="${k}" aria-pressed="${k === mode}" ${S.replay != null || !S.live ? 'disabled' : ''}><span aria-hidden="true">${REGIME[k][0]}</span> ${esc(names[k] || k)}</button>`).join(''));
   $('regimes').querySelectorAll('[data-mode]').forEach((b) => { b.onclick = () => { if (b.dataset.mode === mode) return; const ms = $('modeSel'); ms.value = b.dataset.mode; ms.dispatchEvent(new Event('change')); }; });
   $('regimeLine').textContent = (REGIME[mode] || REGIME.none)[lang() === 'ru' ? 2 : 1];
   if (!healthCache || Date.now() - healthCache.t > 30000) {
@@ -597,11 +599,11 @@ async function spatialChrome() {
   const local0 = h.egress_policy === 'LOCAL_ONLY';
   const bridge = h.public_bridge === true;          // phones reach this Mac through a public HTTPS tunnel: processing stays local, transport does not
   $('netBadge').className = 'net-badge ' + (local0 && !bridge ? 'ok' : 'warn');
-  $('netBadge').innerHTML = bridge ? `● ${esc(local('Local processing · phones via public HTTPS bridge', 'Обработка на Mac · телефоны через публичный HTTPS-мост'))} <small>${esc(local('cloud AI calls', 'облачные ИИ-вызовы'))} ${esc(String(h.incident_cloud_calls ?? 0))}</small>` : local0 ? `● ${esc(local('Offline · 0 cloud', 'Офлайн · 0 облака'))} <small>LOCAL_ONLY · ${esc(local('cloud calls', 'облако'))} ${esc(String(h.incident_cloud_calls ?? 0))}</small>` : `● ${esc(local('Network policy unknown', 'Политика сети неизвестна'))}`;
+  safeFill($('netBadge'), bridge ? `● ${esc(local('Local processing · phones via public HTTPS bridge', 'Обработка на Mac · телефоны через публичный HTTPS-мост'))} <small>${esc(local('cloud AI calls', 'облачные ИИ-вызовы'))} ${esc(String(h.incident_cloud_calls ?? 0))}</small>` : local0 ? `● ${esc(local('Offline · 0 cloud', 'Офлайн · 0 облака'))} <small>LOCAL_ONLY · ${esc(local('cloud calls', 'облако'))} ${esc(String(h.incident_cloud_calls ?? 0))}</small>` : `● ${esc(local('Network policy unknown', 'Политика сети неизвестна'))}`);
   const stOf = (x) => (x && x.state) || 'off';
   const pill = (icon, name, status, lvl) => `<span class="tp tp-${lvl}" title="${esc(status)}"><b>${icon} ${esc(name)}</b><small>${esc(status)}</small></span>`;
   const qw = ((h.Qwen || {}).detail || '').replace(/^model /, '').replace(/-Q4_K_M\.gguf$|\.gguf$/, '') || 'Qwen';
-  $('techStrip').innerHTML = [
+  safeFill($('techStrip'), [
     pill('🎙', 'MLX Whisper', stOf(h.Whisper) === 'ready' ? local('local, on this Mac', 'локально, на этом Mac') : local('off', 'выкл.'), stOf(h.Whisper) === 'ready' ? 'on' : 'off'),
     pill('🧠', qw, stOf(h.Qwen) === 'ready' ? local('local model', 'локальная модель') : local('off', 'выкл.'), stOf(h.Qwen) === 'ready' ? 'on' : 'off'),
     pill('🧪', 'Distil Labs', local('training planned', 'обучение запланировано'), 'plan'),
@@ -612,17 +614,17 @@ async function spatialChrome() {
     pill('◇', 'F13 SVG', (h.F13 && h.F13.state === 'used') ? local('used / verified', 'используется / проверено') : local('local SVG ready · API optional', 'локальный SVG готов · API опционально'), (h.F13 && h.F13.state === 'used') ? 'on' : 'plan'),
     pill('🛡', 'Aikido', (h.Aikido && h.Aikido.state === 'verified') ? `${local('scan', 'скан')}: ${h.Aikido.open_issues} ${local('open', 'открыто')} · ${local('internal gates', 'внутр. проверки')} 29/29` : (h.Aikido && h.Aikido.state === 'report') ? local('Aikido report on file · internal gates 29/29', 'отчёт Aikido получен · внутр. проверки 29/29') : (h.Aikido && h.Aikido.state === 'remediated') ? `${h.Aikido.before.groups} ${local('groups fixed · re-scan pending', 'групп исправлено · ждёт пересканирования')}` : local('no report yet · own checks 29/29', 'отчёта пока нет · свои проверки 29/29'), (h.Aikido && ['verified', 'report'].includes(h.Aikido.state)) ? 'on' : 'plan'),
     pill('✦', 'Gemini Day-0', (healthCache.st && healthCache.st.gemini && healthCache.st.gemini.state === 'ready') ? local('optional import ready', 'импорт доступен') : local('optional · not used', 'опционально · не использовался'), 'plan'),
-  ].join('') + `<span class="tp-note">${esc(local('Doors, trees and furniture in 3D are an illustration, not surveyed exits.', 'Двери, деревья и мебель в 3D — иллюстрация, а не проверенные выходы.'))}</span>`;
+  ].join('') + `<span class="tp-note">${esc(local('Doors, trees and furniture in 3D are an illustration, not surveyed exits.', 'Двери, деревья и мебель в 3D — иллюстрация, а не проверенные выходы.'))}</span>`);
 }
 function renderSource() {
   const el = $('sourceView'); if (el.dataset.for === S.sess.sha) return; el.dataset.for = S.sess.sha;
   const g = S.geo || {};
   if (g.template === 'kalle-code-1og-full') {
-    el.innerHTML = `<div class="src-pick"><button type="button" data-src="code" aria-pressed="true">${lang() === 'ru' ? 'Названия комнат (CODE)' : 'Room names (CODE plan)'}</button><button type="button" data-src="escape" aria-pressed="false">${lang() === 'ru' ? 'План эвакуации' : 'Posted escape plan'}</button></div><img id="srcImg" src="/atlas/source/code-room-plan.jpg" alt="Photograph of the CODE floor plan with room names"><p class="small muted">${esc(lang() === 'ru' ? 'Фотографии-источники. Геометрия модели обведена по ним вручную; без обмеров.' : 'Source photographs. The model geometry was traced from them; not surveyed.')}</p>`;
+    safeFill(el, `<div class="src-pick"><button type="button" data-src="code" aria-pressed="true">${lang() === 'ru' ? 'Названия комнат (CODE)' : 'Room names (CODE plan)'}</button><button type="button" data-src="escape" aria-pressed="false">${lang() === 'ru' ? 'План эвакуации' : 'Posted escape plan'}</button></div><img id="srcImg" src="/atlas/source/code-room-plan.jpg" alt="Photograph of the CODE floor plan with room names"><p class="small muted">${esc(lang() === 'ru' ? 'Фотографии-источники. Геометрия модели обведена по ним вручную; без обмеров.' : 'Source photographs. The model geometry was traced from them; not surveyed.')}</p>`);
     el.querySelectorAll('[data-src]').forEach((b) => { b.onclick = () => { el.querySelectorAll('[data-src]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); $('srcImg').src = b.dataset.src === 'code' ? '/atlas/source/code-room-plan.jpg' : '/atlas/source/kalle-escape-plan.jpg'; $('srcImg').classList.toggle('rot-ccw', b.dataset.src === 'escape'); }; });
   } else if (g.source && g.source.draft) {
-    el.innerHTML = `<img src="/api/plan/drafts/${esc(g.source.draft)}/image/rectified" alt="Rectified photograph of the imported plan"><p class="small muted">${esc(lang() === 'ru' ? 'Выпрямленное фото, из которого утверждена модель.' : 'Rectified photograph the approved model was traced from.')}</p>`;
-  } else el.innerHTML = `<p class="pad">${esc(lang() === 'ru' ? 'Для этого здания нет исходного фото.' : 'No source photograph is stored for this building.')}</p>`;
+    safeFill(el, `<img src="/api/plan/drafts/${esc(g.source.draft)}/image/rectified" alt="Rectified photograph of the imported plan"><p class="small muted">${esc(lang() === 'ru' ? 'Выпрямленное фото, из которого утверждена модель.' : 'Rectified photograph the approved model was traced from.')}</p>`);
+  } else safeFill(el, `<p class="pad">${esc(lang() === 'ru' ? 'Для этого здания нет исходного фото.' : 'No source photograph is stored for this building.')}</p>`);
 }
 async function setReplay(op) {
   if (op == null || op >= S.live.op_rev) { S.replay = null; S.v = null; renderAll(); return; }
@@ -653,7 +655,7 @@ async function showStart(navigation = 'push', issue = null) {
   S.u = null; const el = $('start'); el.hidden = false;
   saveRoute(navigation);
 
-  el.innerHTML = `<div class="start-in" role="status">${esc(local('Opening SWEEP…', 'Открываем SWEEP…'))}</div>`;
+  safeFill(el, `<div class="start-in" role="status">${esc(local('Opening SWEEP…', 'Открываем SWEEP…'))}</div>`);
   const options = {signal: AbortSignal.timeout(10000)};
   const [inc, ven] = await Promise.all([
     api('/api/incidents', options).catch(() => ({incidents: [], unavailable: true})),
@@ -670,13 +672,13 @@ async function showStart(navigation = 'push', issue = null) {
   };
   const retryLabel = issue?.kind === 'creation' ? local('Refresh incidents', 'Обновить список') : local('Try again', 'Повторить');
   const notice = issue ? `<div class="entry-status" role="alert"><span>${esc(notices[issue.kind])}</span>${issue.kind === 'missing' ? '' : `<button class="route-back" id="stRetry" type="button">${esc(retryLabel)}</button>`}</div>` : '';
-  el.innerHTML = `<div class="start-in"><div class="start-nav">${resumeSession ? `<button class="route-back" id="stResume" type="button">${esc(local('← Back to current floor', '← Назад к текущему этажу'))}</button>` : ''}<button id="stLang" type="button" class="route-language">${lang() === 'en' ? 'RU' : 'EN'}</button></div><div class="start-brand">SWEEP<span>.</span></div><h1>${esc(t('startH'))}</h1><div class="start-hero"><button class="action-red start-demo" id="stDemo" type="button">▶ ${esc(local('Watch the 60-second demo', 'Смотреть демо · 60 секунд'))}</button><span class="small muted">${esc(local('A phone becomes a field radio · recorded drill, nothing in your incidents changes', 'Телефон становится рацией · записанное учение, ваши инциденты не меняются'))}</span><span class="start-links"><a href="/atlas/evidence.html" id="stEvidence">${esc(local('Drill evidence', 'Документы учения'))}</a> · <a href="/atlas/evidence.html#technology" id="stTech">${esc(local('Technology & partners', 'Технологии и партнёры'))}</a></span></div>${notice}
+  safeFill(el, `<div class="start-in"><div class="start-nav">${resumeSession ? `<button class="route-back" id="stResume" type="button">${esc(local('← Back to current floor', '← Назад к текущему этажу'))}</button>` : ''}<button id="stLang" type="button" class="route-language">${lang() === 'en' ? 'RU' : 'EN'}</button></div><div class="start-brand">SWEEP<span>.</span></div><h1>${esc(t('startH'))}</h1><div class="start-hero"><button class="action-red start-demo" id="stDemo" type="button">▶ ${esc(local('Watch the 60-second demo', 'Смотреть демо · 60 секунд'))}</button><span class="small muted">${esc(local('A phone becomes a field radio · recorded drill, nothing in your incidents changes', 'Телефон становится рацией · записанное учение, ваши инциденты не меняются'))}</span><span class="start-links"><a href="/atlas/evidence.html" id="stEvidence">${esc(local('Drill evidence', 'Документы учения'))}</a> · <a href="/atlas/evidence.html#technology" id="stTech">${esc(local('Technology & partners', 'Технологии и партнёры'))}</a> · <a href="/atlas/evidence.html?${resumeSession ? `session=${encodeURIComponent(resumeSession)}&` : ''}lang=${lang()}#compliance" id="stCompliance">${esc(local('Compliance', 'Соответствие'))}</a></span></div>${notice}
     <div class="start-cards">
       <button class="start-card" id="stPrep" type="button"><span class="n">01</span><b>${esc(t('prepare'))}</b><p>${esc(t('prepareP'))}</p><span class="go">${lang() === 'ru' ? 'Камера или файл →' : 'Camera or file →'}</span></button>
       <button class="start-card red" id="stDrill" type="button"><span class="n">02</span><b>${esc(t('drill'))}</b><p>${esc(t('drillP'))}</p><span class="go">KALLE · 1. OG →</span></button>
     </div>
     <div class="start-live"><b>${esc(t('newLive'))}</b><p class="small muted">${esc(t('liveP'))}</p><div class="live-row"><select id="stVenue">${ven.venues.filter((x) => x.kind === 'preset').sort((a, b) => (b.id === 'kalle-code-1og-full') - (a.id === 'kalle-code-1og-full')).map((x) => `<option value="preset:${esc(x.id)}">${esc(x.name)} · ${x.zones}</option>`).join('')}${(ven.plans || []).map((p) => `<option value="plan:${esc(p.key)}">${esc(p.name)} · v${p.version} · ${p.zones} (${lang() === 'ru' ? 'утверждено' : 'approved'} ${esc(p.reviewer)})</option>`).join('')}</select><button class="action-paper" id="stLive" type="button">${esc(t('newLive'))}</button></div></div>
-    <div class="start-recent"><b>${esc(t('recent'))}</b>${inc.incidents.slice(0, 8).map((x) => `<button class="event-row" data-u="${esc(x.session_uuid)}" type="button"><span class="pri">${x.origin === 'simulation' ? (lang() === 'ru' ? 'УЧ' : 'DRILL') : 'LIVE'}</span><div><b>${esc(x.name.split('—')[0])}</b><small>${esc(fmtTime(x.created_at))} · op ${x.op_rev} · ${esc(x.mode)}</small></div><span class="st">${esc(t('resume'))} →</span></button>`).join('') || '<p class="muted small">—</p>'}</div></div>`;
+    <div class="start-recent"><b>${esc(t('recent'))}</b>${inc.incidents.slice(0, 8).map((x) => `<button class="event-row" data-u="${esc(x.session_uuid)}" type="button"><span class="pri">${x.origin === 'simulation' ? (lang() === 'ru' ? 'УЧ' : 'DRILL') : 'LIVE'}</span><div><b>${esc(x.name.split('—')[0])}</b><small>${esc(fmtTime(x.created_at))} · op ${x.op_rev} · ${esc(x.mode)}</small></div><span class="st">${esc(t('resume'))} →</span></button>`).join('') || '<p class="muted small">—</p>'}</div></div>`);
   if ($('stRetry')) $('stRetry').onclick = () => issue.session ? openIncident(issue.session) : showStart('replace');
   if ($('stResume')) $('stResume').onclick = () => openIncident(resumeSession);
   $('stLang').onclick = () => { setLang(lang() === 'en' ? 'ru' : 'en'); chrome(); showStart('replace', issue); };
@@ -836,7 +838,7 @@ function cam(k) {
   const u = q.get('session') || resumeSession;
   if (u) {
     $('start').hidden = false;
-    $('start').innerHTML = `<div class="start-in" role="status">${esc(local('Opening the floor…', 'Открываем этаж…'))}</div>`;
+    safeFill($('start'), `<div class="start-in" role="status">${esc(local('Opening the floor…', 'Открываем этаж…'))}</div>`);
     await openIncident(u, {quiet: true, navigation: 'replace'});
   }
   else await showStart('replace');

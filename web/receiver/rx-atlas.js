@@ -1,6 +1,7 @@
 // Responder guidance is derived from the cache, pinned key and receiver verifier.
 (function () {
   'use strict';
+
   const $ = id => document.getElementById(id);
   const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c]);
   function readPref(key) { try { return localStorage.getItem(key); } catch { return null; } }
@@ -100,7 +101,7 @@
     const now = Math.floor(Date.now()/1000);
     const tip = document.createElement('details'); tip.className='rx-map-guide'; tip.lang=ru?'ru':'en';
     tip.open = old ? old.open : false;
-    tip.innerHTML = `<summary>${L('Responder instructions','Инструкция спасателя')}</summary><p>${guidance(last.kind,now >= last.expires)}</p><button type="button" data-rx-map-done>${L('View map','К карте')}</button>`;
+    safeFill(tip, `<summary>${L('Responder instructions','Инструкция спасателя')}</summary><p>${guidance(last.kind,now >= last.expires)}</p><button type="button" data-rx-map-done>${L('View map','К карте')}</button>`);
     tip.querySelector('button').onclick = () => { tip.open=false; savePref('sweep-rx-map-tip','seen'); tip.querySelector('summary').focus(); };
     if (old) old.replaceWith(tip); else banner.after(tip);
   }
@@ -142,7 +143,7 @@
       const msg = {loading:L('Keep this phone on the Mac’s Wi-Fi while the floor plan and scanner are saved.', 'Оставайтесь в Wi-Fi сети Mac, пока сохраняются план и сканер.'),reload:L('While connected, reload this page once to finish offline setup.', 'Пока Wi-Fi включён, обновите эту страницу один раз для завершения настройки.'),key:L('The offline files are ready. Stay on the local Wi-Fi while the coordinator’s verification key loads.', 'Офлайн-файлы готовы. Оставайтесь в локальной сети, пока загружается ключ координатора для проверки подписи.'),error:L('Offline setup is incomplete. Reconnect to the Mac’s Wi-Fi and reopen setup code 2.', 'Офлайн-подготовка не завершена. Подключитесь к Wi-Fi сети Mac и снова откройте код № 2.')};
       action=`<p class="rx-note" role="status">${msg[state]}</p>${state==='loading' ? '' : `<button class="rx-ghost" type="button" id="rxReload">${L('Reload receiver','Обновить приёмник')}</button>`}`;
     }
-    box.innerHTML = `<div class="rx-top"><b>${L('Responder','Спасатель')}</b>${labels()}</div><div class="rx-step"><b>0${step+1} /</b> ${[L('Prepare','Подготовка'),L('Receive','Приём'),L('Situation','Обстановка')][step]}</div><h1 class="rx-h">${safe(title)}</h1>${step === 0 ? `<p class="rx-mission">${L('Receive the coordinator’s approved floor map, even after you disconnect.', 'На этом телефоне можно принять проверенный план этажа даже после отключения сети.')}</p>` : ''}${action}${guide()}`;
+    safeFill(box, `<div class="rx-top"><b>${L('Responder','Спасатель')}</b>${labels()}</div><div class="rx-step"><b>0${step+1} /</b> ${[L('Prepare','Подготовка'),L('Receive','Приём'),L('Situation','Обстановка')][step]}</div><h1 class="rx-h">${safe(title)}</h1>${step === 0 ? `<p class="rx-mission">${L('Receive the coordinator’s approved floor map, even after you disconnect.', 'На этом телефоне можно принять проверенный план этажа даже после отключения сети.')}</p>` : ''}${action}${guide()}`);
     if ($('rxReload')) $('rxReload').onclick=()=>location.reload();
     for (const id of ['rxScan','rxScan2']) if ($(id)) $(id).onclick=()=>{ $('scan').click(); const cam=$('cam'); if(cam && !cam.hidden) cam.scrollIntoView({block:'center'}); };
     if ($('rxListen')) $('rxListen').onclick=()=>$('listen').click();

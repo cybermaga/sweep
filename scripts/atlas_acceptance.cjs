@@ -1,7 +1,7 @@
 // SWEEP atlas console acceptance (headless Chrome against an isolated QA console). Usage:
 //   CONSOLE_URL=http://127.0.0.1:18094 OUT=qa/atlas node scripts/atlas_acceptance.cjs
 // Records a short screencast (needs ffmpeg) of orbit + tap + Apply. Headless Chrome is NOT a physical iPhone.
-const puppeteer = require(process.env.PUPPETEER || 'puppeteer-core');
+const puppeteer = require('puppeteer-core');
 const fs = require('fs');
 const B = process.env.CONSOLE_URL || 'http://127.0.0.1:18094'; const OUT = process.env.OUT || 'qa/atlas';
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';

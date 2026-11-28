@@ -4,6 +4,7 @@ import { ConsoleAudio } from '/static/audio.js';
 import qrcode from '/vendor/qrcode.mjs';
 import { VoxGate } from '/static/vox.js';
 
+
 const $ = (id) => document.getElementById(id);
 const PRESET_DEMOS = {
   'campus-12': [
@@ -94,7 +95,7 @@ function renderHeader() {
   const ready = Object.values(S.states).every((x) => x.inspection_status === 'REPORTED_CLEAR' && x.door_access !== 'LOCKED');
   $('signoffBtn').dataset.ready = String(ready);
   document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.preset === S.manifest.site_id)));
-  $('venueName').innerHTML = `${esc(S.manifest.name)} · ${S.manifest.zones.length} zones<span class="hash"> · ${esc(S.session.site_hash)}</span>`;
+  safeFill($('venueName'), `${esc(S.manifest.name)} · ${S.manifest.zones.length} zones<span class="hash"> · ${esc(S.session.site_hash)}</span>`);
   renderGuideText();
   $('question').textContent = QUESTIONS[S.manifest.site_id] || GENERIC_QUESTION;
   $('revLine').textContent = `session ${S.session.session_id} · revision r${S.session.revision} · seq ${S.session.revision_seq}`;
@@ -160,7 +161,7 @@ const shortLabel = (label, i) => (SHORT[S.manifest.site_id] || [])[i] || label.r
 function renderDemos() {
   if (window.__v4 && window.__v4.renderDemos && window.__v4.renderDemos(S.manifest)) return;   // Round 11: Delta Campus 5-act dock
   const demos = PRESET_DEMOS[S.manifest.site_id] || genericDemos(S.manifest);
-  const box = $('demoButtons'); box.innerHTML = '';
+  const box = $('demoButtons'); box.replaceChildren();
   demos.forEach(([label, text], i) => {
     const b = document.createElement('button'); b.className = 'demo' + (i === 0 ? ' primary' : ''); b.title = `${i + 1} · ${label} — “${text}”`;
     b.setAttribute('aria-label', `${i + 1}. ${label}`);
@@ -304,7 +305,7 @@ scene.onView = ({ zoom, slot }) => {
 
 async function briefing(res) {
   for (let i = 0; i < 60; i++) {
-    const r = await fetch(res.tts_url);
+    const r = await fetch(SweepDOM.apiPath(res.tts_url), { redirect: 'error', credentials: 'same-origin' });   // this Mac's own /api/ only
     if (r.status === 202) { await sleep(Number(r.headers.get('Retry-After') || 1) * 500); continue; }
     if (r.status !== 200) { const b = await r.json().catch(() => ({})); status(`Briefing unavailable: ${b.error || r.status} (journal unaffected).`, 'warn'); return; }
     const buf = await r.arrayBuffer();
@@ -330,7 +331,7 @@ async function openZone(slot) {
   let h; try { h = await api(`/api/zones/${slot}/history?session_uuid=${encodeURIComponent(S.session.session_uuid)}`); }
   catch (e) { $('zoneBody').textContent = `History unavailable: ${e.message}`; return; }
   const last = h.entries[h.entries.length - 1];
-  const body = $('zoneBody'); body.innerHTML = '';
+  const body = $('zoneBody'); body.replaceChildren();
   const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
   body.append(el('div', 'zpName', h.name), el('div', 'zpFloor', `${h.floor} · slot ${h.slot} · revision r${h.revision}`));
   const ax = el('div', 'axes');
@@ -374,13 +375,13 @@ async function sendSnapshot() {
   S.frozen = snap;  // frozen at the moment of Send
   window.__sweep.lastPayload = snap.payload;
   const qr = qrcode(0, 'M'); qr.addData(snap.payload, 'Byte'); qr.make();
-  $('qrBox').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 24, scalable: true, alt: 'SWEEP snapshot ' + snap.payload });
+  safeFill($('qrBox'), qr.createSvgTag({ cellSize: 6, margin: 24, scalable: true, alt: 'SWEEP snapshot ' + snap.payload }));
   $('payloadText').textContent = snap.payload;
   $('pkCode').textContent = snap.payload; const pkl = document.querySelector('#packetStrip .pk-label'); if (pkl) pkl.textContent = 'PACKET · 33 BYTES · 44 CHARS';
   for (const id of ['beamBtn', 'deliverBtn', 'qrToggle']) $(id).disabled = false;
   $('sendMeta').textContent = `r${snap.revision} · session ${snap.session_id} · seq ${snap.revision_seq} · ${snap.no_report} NO REPORT`;
   const url = S.health.receiver_url;
-  $('receiverLink').innerHTML = url ? `Physical iPhone: <span>${esc(url)}</span> · trust run/tls/sweep-ca.cer first (AirDrop → Settings → Profile Downloaded → Install → General → About → Certificate Trust Settings).` : 'iPhone pairing needs Wi-Fi (no en0 IPv4).';
+  safeFill($('receiverLink'), url ? `Physical iPhone: <span>${esc(url)}</span> · trust run/tls/sweep-ca.cer first (AirDrop → Settings → Profile Downloaded → Install → General → About → Certificate Trust Settings).` : 'iPhone pairing needs Wi-Fi (no en0 IPv4).');
   togglePhone(true);
   status(`Snapshot r${snap.revision} frozen · 33 bytes · 44 chars — press 🔊 Beam Sound Snapshot.`, 'ok');
 }
@@ -463,7 +464,7 @@ async function micStop() {
   } catch (e) { status(`Transcription failed: ${e.message}`, 'err'); }
 }
 function fillMics(usable, current) {
-  const sel = $('micSelect'); sel.innerHTML = '';
+  const sel = $('micSelect'); sel.replaceChildren();
   for (const d of usable) { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || 'microphone'; if (current && d.deviceId === current.deviceId) o.selected = true; sel.append(o); }
 }
 
@@ -471,7 +472,7 @@ function fillMics(usable, current) {
 async function pollHealth() {
   try {
     const h = await api('/api/health'); S.health = h;
-    const box = $('health'); box.innerHTML = '';
+    const box = $('health'); box.replaceChildren();
     for (const k of ['app', 'chDB', 'Qwen', 'Whisper', 'Phonon']) { const s = document.createElement('span'); s.className = h[k].state; s.textContent = k; s.title = h[k].detail; box.append(s); }
     if (S.engine === 'qwen' && h.Qwen.state !== 'ready' && !S.autoSwitched) {
       S.autoSwitched = true; setEngine('rules');
@@ -504,10 +505,10 @@ async function openStack(open = true) {
   const [a, st] = await Promise.all([api(`/api/analytics?session_uuid=${encodeURIComponent(S.session.session_uuid)}`), api('/api/stack')]);
   S.analytics = a; S.stack = st;
   const vals = [[`${a.coverage_pct}%`, ''], [`${a.verified_clear_pct}%`, 'g'], [a.accepted_reports, ''], [a.false_clears_prevented, 'a'], [a.unsafe_reports_blocked, 'r'], [a.qwen_reports, '']];
-  $('anTiles').innerHTML = vals.map(([v, c], i) => `<div class="tile ${c}"><b>${esc(v)}</b><span>${esc(t.tiles[i])}</span></div>`).join('');
-  $('anTimeline').innerHTML = a.timeline.length ? a.timeline.map((r) => `<div>r${esc(r.seq)} · ${esc(r.created_at.slice(11, 19))} · ${esc(r.engine)} · “${esc(r.transcript)}”</div>`).join('') : `<div>${esc(t.noTl)}</div>`;
+  safeFill($('anTiles'), vals.map(([v, c], i) => `<div class="tile ${c}"><b>${esc(v)}</b><span>${esc(t.tiles[i])}</span></div>`).join(''));
+  safeFill($('anTimeline'), a.timeline.length ? a.timeline.map((r) => `<div>r${esc(r.seq)} · ${esc(r.created_at.slice(11, 19))} · ${esc(r.engine)} · “${esc(r.transcript)}”</div>`).join('') : `<div>${esc(t.noTl)}</div>`);
   $('chMode').textContent = st.clickhouse_cloud.mode;
-  $('partnerCard').innerHTML = `<table class="ptable"><tr>${t.cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>${st.partners.map((p) => `<tr><td><b>${esc(p.partner)}</b></td><td>${esc(p.node)}</td><td>${esc(p.tech)}</td><td><span class="st ${esc(p.state)}">${esc(p.state.toUpperCase())}</span> · ${esc(p.detail)}</td></tr>`).join('')}</table>`;
+  safeFill($('partnerCard'), `<table class="ptable"><tr>${t.cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>${st.partners.map((p) => `<tr><td><b>${esc(p.partner)}</b></td><td>${esc(p.node)}</td><td>${esc(p.tech)}</td><td><span class="st ${esc(p.state)}">${esc(p.state.toUpperCase())}</span> · ${esc(p.detail)}</td></tr>`).join('')}</table>`);
   const rows = [];
   for (const [set, b] of Object.entries(st.benchmarks)) {
     if (!b) continue;
@@ -516,7 +517,7 @@ async function openStack(open = true) {
       rows.push(`<tr><td>${esc(v.label)}</td><td>${esc(set)} · ${esc(b.messages)} msg</td><td class="num">${pct(v.danger)} (${v.dangerous}/${v.shown_clear})</td><td class="num">${pct(v.f1)}</td><td class="num">${pct(v.outcome_acc)}</td><td class="num">${v.latency_s} s</td></tr>`);
     }
   }
-  $('benchTable').innerHTML = `<table class="ptable"><tr>${t.bcols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>${rows.join('')}</table><p class="muted small">${esc((st.benchmarks['blind_v3 (final)'] || st.benchmarks['blind_v2 (dev-blind, inspected)'] || {}).label_status || '')}</p>`;
+  safeFill($('benchTable'), `<table class="ptable"><tr>${t.bcols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>${rows.join('')}</table><p class="muted small">${esc((st.benchmarks['blind_v3 (final)'] || st.benchmarks['blind_v2 (dev-blind, inspected)'] || {}).label_status || '')}</p>`);
 }
 async function exportAudit() {
   const r = await fetch(`/api/audit?session_uuid=${encodeURIComponent(S.session.session_uuid)}`); const doc = await r.json();
@@ -543,10 +544,10 @@ async function declareAllClear(reason = null) {
     + (d2.next_optimal ? `<p class="exc">➜ <b>${esc(t.next)}:</b> ${esc(d2.next_optimal.name)}</p>` : '');
   if (r.status === 409) {
     $('soTitle').textContent = t.blocked;
-    $('soBody').innerHTML = `<div class="soCard warn" id="soWarn"><h3>${esc(t.blocked)}</h3><p class="soHint">${esc(t.warnIntro)}</p>${exc(d)}`
+    safeFill($('soBody'), `<div class="soCard warn" id="soWarn"><h3>${esc(t.blocked)}</h3><p class="soHint">${esc(t.warnIntro)}</p>${exc(d)}`
       + `<div class="soActions"><div class="soBtns"><button id="soKeep" class="keep" type="button">${esc(t.keep)}</button></div>`
       + `<label for="soReason">${esc(t.reasonL)}</label><textarea id="soReason" maxlength="280" placeholder="${esc(t.reasonPh)}"></textarea>`
-      + `<div class="soBtns"><button id="soOverride" class="over" type="button" disabled>${esc(t.overBtn)}</button></div><p class="soHint">${esc(t.overNote)}</p></div></div>`;
+      + `<div class="soBtns"><button id="soOverride" class="over" type="button" disabled>${esc(t.overBtn)}</button></div><p class="soHint">${esc(t.overNote)}</p></div></div>`);
     scene.attention([...d.unchecked, ...d.locked, ...d.unconfirmed, ...d.person_inside].map((x) => x.slot));
     subtitle(`⚠ Incomplete sweep: ${d.no_report} unchecked${d.person_inside.length ? ` · 🚨 person inside ${d.person_inside[0].name}` : ''}${d.locked.length ? ` · ${d.locked[0].name} locked` : ''} — sign-off needs a written reason`, d.person_inside.length ? 'rescue' : 'warn');
     const ta = $('soReason'), ob = $('soOverride');
@@ -561,14 +562,14 @@ async function declareAllClear(reason = null) {
   if (d.decision === 'OVERRIDE_WITH_EXCEPTIONS') {
     const rec = d.record;
     $('soTitle').textContent = t.override;
-    $('soBody').innerHTML = `<div class="soCard override"><h3>✍ ${esc(t.override)}</h3><p>Reason: “${esc(d.override_reason)}”</p>${exc(d)}`
-      + `<p>Quote chain SHA-256 <code>${esc(rec.chain_sha256)}</code></p><p>Ed25519 <code>${esc(rec.signature.value.slice(0, 64))}…</code></p><p class="soHint">${esc(t.overNote)}</p></div>`;
+    safeFill($('soBody'), `<div class="soCard override"><h3>✍ ${esc(t.override)}</h3><p>Reason: “${esc(d.override_reason)}”</p>${exc(d)}`
+      + `<p>Quote chain SHA-256 <code>${esc(rec.chain_sha256)}</code></p><p>Ed25519 <code>${esc(rec.signature.value.slice(0, 64))}…</code></p><p class="soHint">${esc(t.overNote)}</p></div>`);
     subtitle(`✍ Signed off with exceptions by the commander — reason recorded in ClickHouse (OVERRIDE_WITH_EXCEPTIONS)`, 'warn');
   } else {
     const c = d.certificate;
     $('soTitle').textContent = t.certified;
-    $('soBody').innerHTML = `<div class="soCard ok"><h3>✅ ${esc(t.certified)}</h3><p>${esc(c.site)} · ${c.zones.length} zones REPORTED_CLEAR · revision r${c.revision}</p>`
-      + `<p>Quote chain SHA-256 <code>${esc(c.chain_sha256)}</code></p><p>Ed25519 <code>${esc(c.signature.value.slice(0, 64))}…</code></p><p>33-byte snapshot <code>${esc(c.snapshot.payload)}</code> · CRC-16 ${esc(c.snapshot.crc16_ibm3740)}</p></div>`;
+    safeFill($('soBody'), `<div class="soCard ok"><h3>✅ ${esc(t.certified)}</h3><p>${esc(c.site)} · ${c.zones.length} zones REPORTED_CLEAR · revision r${c.revision}</p>`
+      + `<p>Quote chain SHA-256 <code>${esc(c.chain_sha256)}</code></p><p>Ed25519 <code>${esc(c.signature.value.slice(0, 64))}…</code></p><p>33-byte snapshot <code>${esc(c.snapshot.payload)}</code> · CRC-16 ${esc(c.snapshot.crc16_ibm3740)}</p></div>`);
     subtitle(`✅ Clearance certified · signed certificate (${c.quote_chain.length} chDB records)`, 'ok');
   }
   $('signoffModal').hidden = false;
@@ -684,7 +685,7 @@ function renderGuideText() {
   $('gD1').textContent = campus ? t.d1c : t.d1(d[1][1]);
   $('gD2').textContent = campus ? t.d2c : t.d2(d[2][1]);
   $('manTitle').textContent = t.title; $('manTour').textContent = t.tour;
-  $('manPurpose').innerHTML = t.purposeSec; $('manRoles').innerHTML = t.rolesSec; $('manColors').innerHTML = t.colorsSec; $('manControls').innerHTML = t.controlsSec; $('manPartners').innerHTML = t.partnersSec;
+  safeFill($('manPurpose'), t.purposeSec); safeFill($('manRoles'), t.rolesSec); safeFill($('manColors'), t.colorsSec); safeFill($('manControls'), t.controlsSec); safeFill($('manPartners'), t.partnersSec);
   if (!$('stackModal').hidden) openStack(true).catch(() => {});
   document.querySelectorAll('.langSeg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === S.lang)));
   document.documentElement.lang = S.lang;

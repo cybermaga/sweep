@@ -3,6 +3,7 @@ import { portableIntake } from '/atlas/optical-intake.js';
 import qrcode from '/vendor/qrcode.mjs';
 import { t, esc, lang, localTime } from '/atlas/i18n.js';
 
+
 const ru = () => lang() === 'ru';
 const L = (en, rus) => (ru() ? rus : en);
 let audioMod = null;
@@ -25,8 +26,8 @@ function frame(ctx, title, body, cls = '') {
   const el = document.getElementById('sheet');
   const opener = document.activeElement;
   el.hidden = false;
-  el.innerHTML = `<div class="sheet-scrim" data-close></div><section class="paper-sheet ${cls}" role="dialog" aria-modal="true" aria-labelledby="shH"><header><span class="section-tag"><i>/</i> SWEEP · ${esc(ctx.S.manifest ? ctx.S.manifest.name.split('—')[0].trim() : '')}</span><button class="x" data-close type="button" aria-label="${esc(L('Back to floor', 'Назад к этажу'))}">← ${esc(L('Back to floor', 'Назад к этажу'))}</button></header><h2 id="shH">${title}</h2><div class="sh-body">${body}</div></section>`;
-  const close = () => { el.hidden = true; el.innerHTML = ''; document.removeEventListener('keydown', esc_); ctx.S.sheet = null; if (opener?.isConnected) opener.focus({ preventScroll: true }); };
+  safeFill(el, `<div class="sheet-scrim" data-close></div><section class="paper-sheet ${cls}" role="dialog" aria-modal="true" aria-labelledby="shH"><header><span class="section-tag"><i>/</i> SWEEP · ${esc(ctx.S.manifest ? ctx.S.manifest.name.split('—')[0].trim() : '')}</span><button class="x" data-close type="button" aria-label="${esc(L('Back to floor', 'Назад к этажу'))}">← ${esc(L('Back to floor', 'Назад к этажу'))}</button></header><h2 id="shH">${title}</h2><div class="sh-body">${body}</div></section>`);
+  const close = () => { el.hidden = true; el.replaceChildren(); document.removeEventListener('keydown', esc_); ctx.S.sheet = null; if (opener?.isConnected) opener.focus({ preventScroll: true }); };
   const esc_ = (e) => { if (e.key === 'Escape') close(); };
   el.querySelectorAll('[data-close]').forEach((b) => { b.onclick = close; });
   document.addEventListener('keydown', esc_);
@@ -88,7 +89,7 @@ function visitorEntrance(ctx, host) {
       '<p class="small">' + esc(L('Issued until ', 'Выдан до ')) + esc(localTime(poster.expires * 1000)) + ' · ' +
       esc(L('Device limit ', 'Лимит устройств ')) + esc(poster.capacity) + '</p>' : '<p class="small">' + esc(hint) + '</p>';
     const refresh = poster ? '<button type="button" class="small-action" id="rVisitorRefresh">' + esc(L('Get current entrance code', 'Получить актуальный код')) + '</button>' : '';
-    host.innerHTML = '<h3>' + esc(title) + '</h3>' + content + '<button type="button" class="action-ink" id="rVisitorAction">' + esc(action) + '</button> ' + refresh + '<p role="status" class="small" id="rVisitorStatus"></p>';
+    safeFill(host, '<h3>' + esc(title) + '</h3>' + content + '<button type="button" class="action-ink" id="rVisitorAction">' + esc(action) + '</button> ' + refresh + '<p role="status" class="small" id="rVisitorStatus"></p>');
     const button = host.querySelector('#rVisitorAction'), renew = host.querySelector('#rVisitorRefresh');
     const run = async task => {
       if (button.disabled) return;
@@ -137,9 +138,9 @@ function radio(ctx) {
   visitorEntrance(ctx, sh.q('#rVisitors'));
   ctx.api('/api/setup', {cache: 'no-store'}).then((setup) => {           // preflight: say exactly what to fix before any QR is trusted
     const box = sh.q('#rPreflight'); if (!box || !box.isConnected) return;
-    box.innerHTML = setup.problem
+    safeFill(box, setup.problem
       ? `<p class="warn preflight-bad"><b>${esc(L('Phones cannot connect yet.', 'Телефоны пока не подключатся.'))}</b> ${esc(setup.action || '')}</p>`
-      : `<p class="small preflight-ok">✓ ${esc(L('Phone link checked from this Mac', 'Ссылка для телефона проверена с этого Mac'))}: ${esc((setup.receiver_url || '').replace(/\/receive$/, ''))} · ${esc(L('the phone must trust the SWEEP CA once', 'телефон должен один раз доверять SWEEP CA'))}</p>`;
+      : `<p class="small preflight-ok">✓ ${esc(L('Phone link checked from this Mac', 'Ссылка для телефона проверена с этого Mac'))}: ${esc((setup.receiver_url || '').replace(/\/receive$/, ''))} · ${esc(L('the phone must trust the SWEEP CA once', 'телефон должен один раз доверять SWEEP CA'))}</p>`);
   }).catch(() => {});
   const doorLink = sh.q('#rDoorPrint'), doorStatus = sh.q('#rDoorStatus');
   const active = ctx.S.u, floor = ctx.S.sess?.sha;
@@ -157,12 +158,12 @@ function radio(ctx) {
       L('The door entrance is linked to another drill.','Дверной вход связан с другими учениями.') :
       L('Door labels are unavailable for this floor until its entrance is connected.','Наклейки станут доступны после подключения дверного входа к этому этажу.');
   }).catch(() => { doorStatus.textContent = L('Could not check the door entrance.', 'Не удалось проверить дверной вход.'); });
-  const list = () => { sh.q('#rList').innerHTML = LINKS.filter((l) => l.session === ctx.S.u).map((l) => `<div class="link-row"><b>${esc(l.callsign)}</b> · ${esc(l.role)} · ${esc(L('expires', 'до'))} ${localTime(l.expires_at * 1000)}</div>`).join('') || `<p class="muted small">${esc(L('None yet.', 'Пока нет.'))}</p>`; };
+  const list = () => { safeFill(sh.q('#rList'), LINKS.filter((l) => l.session === ctx.S.u).map((l) => `<div class="link-row"><b>${esc(l.callsign)}</b> · ${esc(l.role)} · ${esc(L('expires', 'до'))} ${localTime(l.expires_at * 1000)}</div>`).join('') || `<p class="muted small">${esc(L('None yet.', 'Пока нет.'))}</p>`); };
   list();
   sh.q('#rMake').onclick = async () => {
     try {
       const l = await issueLink(ctx, sh.q('#rRole').value, sh.q('#rCs').value.trim() || null);
-      sh.q('#rOut').innerHTML = l.url ? qrBlock('field', L('FIELD RADIO JOIN QR', 'QR ДЛЯ РАЦИИ'), qrSvg(l.url, 'q-field'), l.url, L('Open with the phone camera while on the same Wi-Fi. It opens the radio for this incident and role only.', 'Откройте камерой телефона в той же Wi-Fi. Откроется рация только для этого инцидента и роли.'), l.reachable === false ? L('This Mac could not reach its own receiver address — check the receiver is running.', 'Mac не достучался до своего приёмника — проверьте, что он запущен.') : '') : `<p class="warn">${esc(L('No LAN address found for the receiver.', 'Не найден адрес приёмника в локальной сети.'))}</p>`;
+      safeFill(sh.q('#rOut'), l.url ? qrBlock('field', L('FIELD RADIO JOIN QR', 'QR ДЛЯ РАЦИИ'), qrSvg(l.url, 'q-field'), l.url, L('Open with the phone camera while on the same Wi-Fi. It opens the radio for this incident and role only.', 'Откройте камерой телефона в той же Wi-Fi. Откроется рация только для этого инцидента и роли.'), l.reachable === false ? L('This Mac could not reach its own receiver address — check the receiver is running.', 'Mac не достучался до своего приёмника — проверьте, что он запущен.') : '') : `<p class="warn">${esc(L('No LAN address found for the receiver.', 'Не найден адрес приёмника в локальной сети.'))}</p>`);
       list();
     } catch (e) { ctx.toast(e.message, 'err'); }
   };
@@ -201,20 +202,20 @@ function ai(ctx) {
     <div id="aiOut" aria-live="polite"></div>`, 'sheet-ai');
   ctx.api('/api/assistant/status').then((st) => {
     if (!sh.q('#aiState')) return;
-    sh.q('#aiState').innerHTML = `${esc(L('Local model available', 'Локальная модель'))}: <b>${esc(st.qwen.engine)}</b> — ${esc(st.qwen.state)} · Distil: <b>${esc(st.distil.state)}</b>${st.distil.artifact ? ' · ' + esc(st.distil.artifact) : ''} · ${esc(L('rules/templates always available', 'правила/шаблоны доступны всегда'))}`;
+    safeFill(sh.q('#aiState'), `${esc(L('Local model available', 'Локальная модель'))}: <b>${esc(st.qwen.engine)}</b> — ${esc(st.qwen.state)} · Distil: <b>${esc(st.distil.state)}</b>${st.distil.artifact ? ' · ' + esc(st.distil.artifact) : ''} · ${esc(L('rules/templates always available', 'правила/шаблоны доступны всегда'))}`);
   }).catch(() => { if (sh.q('#aiState')) sh.q('#aiState').textContent = L('assistant status unavailable', 'статус ассистента недоступен'); });
   const ask = async (q) => {
-    sh.q('#aiOut').innerHTML = `<p class="muted">${esc(L('Thinking locally…', 'Думаю локально…'))}</p>`;
+    safeFill(sh.q('#aiOut'), `<p class="muted">${esc(L('Thinking locally…', 'Думаю локально…'))}</p>`);
     try {
       const r = await ctx.api('/api/assistant', { method: 'POST', body: JSON.stringify({ session_uuid: S.u, question: q, lang: lang(), ...(S.replay != null ? { at: S.replay } : {}) }) });
-      sh.q('#aiOut').innerHTML = `<blockquote>${esc(r.answer)}</blockquote>
+      safeFill(sh.q('#aiOut'), `<blockquote>${esc(r.answer)}</blockquote>
         <div class="ai-rooms">${(r.linked_rooms || []).map((z) => `<button type="button" class="chip s-${z.state}" data-slot="${z.slot}">${esc(z.name)} · ${esc(t('states')[z.state])}${z.door === 'LOCKED' ? ' · ' + esc(t('locked')) : ''}${z.smoke ? ' · ' + esc(t('smoke')) : ''}</button>`).join('')}</div>
         ${(r.linked_rooms || []).flatMap((z) => z.quotes.map((qq) => `<p class="small">“${esc(qq.quote)}” <span class="muted mono">${esc(qq.callsign || '')} · ${esc(localTime(qq.at))}</span></p>`)).join('')}
         <p class="small muted mono">${esc(r.source)} · ${esc(r.model)} · op ${r.op_rev}${r.replay ? ' (' + esc(t('historical')) + ')' : ''}${r.stale ? ' · ' + esc(L('stale: the incident changed meanwhile', 'устарело: инцидент изменился')) : ''} · ${r.ms} ms · ${esc(L('read-only', 'только чтение'))}</p>
-        ${r.cta && typeof r.cta.slot === 'number' ? `<button class="small-action" id="aiCta" type="button">${esc(L('Open', 'Открыть'))}: ${esc(S.manifest.zones[r.cta.slot].name)} →</button><span class="small muted"> ${esc(r.cta.text)}</span>` : `<p class="small">${esc((r.cta || {}).text || '')}</p>`}`;
+        ${r.cta && typeof r.cta.slot === 'number' ? `<button class="small-action" id="aiCta" type="button">${esc(L('Open', 'Открыть'))}: ${esc(S.manifest.zones[r.cta.slot].name)} →</button><span class="small muted"> ${esc(r.cta.text)}</span>` : `<p class="small">${esc((r.cta || {}).text || '')}</p>`}`);
       sh.q('#aiOut').querySelectorAll('[data-slot]').forEach((b) => { b.onclick = () => { sh.close(); ctx.selectRoom(+b.dataset.slot, true); }; });
       if (sh.q('#aiCta')) sh.q('#aiCta').onclick = () => { sh.close(); ctx.selectRoom(r.cta.slot, true); };
-    } catch (e) { sh.q('#aiOut').innerHTML = `<p class="warn">${esc(e.message)}</p>`; }
+    } catch (e) { safeFill(sh.q('#aiOut'), `<p class="warn">${esc(e.message)}</p>`); }
   };
   sh.el.querySelectorAll('[data-q]').forEach((b) => { b.onclick = () => { sh.q('#aiQ').value = b.dataset.q; ask(b.dataset.q); }; });
   sh.q('#aiAsk').onclick = () => { const q = sh.q('#aiQ').value.trim(); if (q) ask(q); };
@@ -232,29 +233,29 @@ async function share(ctx) {
   // 1 · field radio join
   const lastLink = LINKS.find((l) => l.session === S.u);
   const fieldBlock = (l) => qrBlock('field', L('1 · Join field radio', '1 · Подключить рацию'), qrSvg(l.url, 'q-field'), `${l.callsign} · ${l.role} · ${l.url.replace(/#t=.*/, '#t=…')}`, L('Input channel. Opens hold-to-talk for this incident on a phone on the same Wi-Fi.', 'Канал ввода. Открывает рацию для этого инцидента на телефоне в той же Wi-Fi.'));
-  sh.q('#qField').innerHTML = lastLink && lastLink.url ? fieldBlock(lastLink) : `<figure class="qr-block k-field"><figcaption><span class="qr-badge">${esc(L('1 · Join field radio', '1 · Подключить рацию'))}</span></figcaption><button class="action-paper" id="mkField" type="button">${esc(L('Create a warden link', 'Создать ссылку дежурного'))}</button><p class="small">${esc(L('Input channel: one phone privately sends real reports to this Mac.', 'Канал ввода: телефон отправляет доклады только на этот Mac.'))}</p></figure>`;
-  if (sh.q('#mkField')) sh.q('#mkField').onclick = async () => { const l = await issueLink(ctx, 'warden', 'Alpha'); sh.q('#qField').innerHTML = l.url ? fieldBlock(l) : '—'; };
+  safeFill(sh.q('#qField'), lastLink && lastLink.url ? fieldBlock(lastLink) : `<figure class="qr-block k-field"><figcaption><span class="qr-badge">${esc(L('1 · Join field radio', '1 · Подключить рацию'))}</span></figcaption><button class="action-paper" id="mkField" type="button">${esc(L('Create a warden link', 'Создать ссылку дежурного'))}</button><p class="small">${esc(L('Input channel: one phone privately sends real reports to this Mac.', 'Канал ввода: телефон отправляет доклады только на этот Mac.'))}</p></figure>`);
+  if (sh.q('#mkField')) sh.q('#mkField').onclick = async () => { const l = await issueLink(ctx, 'warden', 'Alpha'); safeFill(sh.q('#qField'), l.url ? fieldBlock(l) : '—'); };
   // 2 · responder setup
   const setup = await ctx.api('/api/setup').catch(() => ({}));
-  sh.q('#qSetup').innerHTML = setup.receiver_url ? qrBlock('setup', L('2 · Prepare responder', '2 · Подготовить приёмник'), qrSvg(setup.receiver_url, 'q-setup'), setup.receiver_url,
+  safeFill(sh.q('#qSetup'), setup.receiver_url ? qrBlock('setup', L('2 · Prepare responder', '2 · Подготовить приёмник'), qrSvg(setup.receiver_url, 'q-setup'), setup.receiver_url,
     L('Open with the phone’s Camera app on the same Wi-Fi. Wait for OFFLINE READY before switching off Wi-Fi and cellular data.', 'Откройте обычной камерой телефона в общей Wi-Fi сети. Дождитесь OFFLINE READY, затем можно отключить Wi-Fi и сотовые данные.'),
-    setup.reachable_from_this_mac ? '' : L('This Mac could not open its own receiver address just now.', 'Mac сейчас не открыл адрес своего приёмника.')) : `<p class="warn">${esc(L('No LAN address for the receiver.', 'Нет адреса приёмника в сети.'))}</p>`;
+    setup.reachable_from_this_mac ? '' : L('This Mac could not open its own receiver address just now.', 'Mac сейчас не открыл адрес своего приёмника.')) : `<p class="warn">${esc(L('No LAN address for the receiver.', 'Нет адреса приёмника в сети.'))}</p>`);
   // 3 · signed data
   const D = { r: null, view: 'groups', sound: null };
   const draw = () => {
     const r = D.r; const box = sh.q('#qData');
-    if (!r) { box.innerHTML = `<figure class="qr-block k-data"><figcaption><span class="qr-badge">${esc(L('3 · Update floor', '3 · Получить обстановку'))}</span></figcaption><button class="action-red" id="mkData" type="button">${esc(L('Prepare signed snapshot', 'Подготовить подписанный снимок'))} · op ${S.live.op_rev}</button><p class="small">${esc(L('Signs the current committed revision now (Ed25519, 15 minutes).', 'Подписывает текущую ревизию (Ed25519, 15 минут).'))}</p></figure>`; box.querySelector('#mkData').onclick = prep; return; }
+    if (!r) { safeFill(box, `<figure class="qr-block k-data"><figcaption><span class="qr-badge">${esc(L('3 · Update floor', '3 · Получить обстановку'))}</span></figcaption><button class="action-red" id="mkData" type="button">${esc(L('Prepare signed snapshot', 'Подготовить подписанный снимок'))} · op ${S.live.op_rev}</button><p class="small">${esc(L('Signs the current committed revision now (Ed25519, 15 minutes).', 'Подписывает текущую ревизию (Ed25519, 15 минут).'))}</p></figure>`); box.querySelector('#mkData').onclick = prep; return; }
     const cur = D.view === 'floor' && r.floor && r.floor.payload ? r.floor : (r.groups && r.groups.payload ? r.groups : (r.status || r.floor));
-    if (!cur || !cur.payload) { box.innerHTML = `<p class="warn">${esc(r.limit || L('No supported transfer for this venue.', 'Для этого здания нет поддерживаемой передачи.'))}</p>`; return; }
+    if (!cur || !cur.payload) { safeFill(box, `<p class="warn">${esc(r.limit || L('No supported transfer for this venue.', 'Для этого здания нет поддерживаемой передачи.'))}</p>`); return; }
     S.atlasSigned ??= new Map(); S.atlasSigned.set(S.u, r.op_rev ?? cur.op_rev ?? null);
     const left = cur.expires_at ? Math.max(0, cur.expires_at - Math.floor(Date.now() / 1000)) : null;
     const kind = cur === r.groups ? L('16 logical sectors · compact 0x05', '16 логических секторов · компактный 0x05') : cur === r.floor ? L('full floor · signed v1', 'весь этаж · подписанный v1') : L('compact 0x05 status', 'компактный статус 0x05');
-    box.innerHTML = `<figure class="qr-block k-data"><figcaption><span class="qr-badge">${esc(L('3 · Update floor', '3 · Получить обстановку'))}</span>${r.groups && r.floor ? `<span class="seg"><button type="button" data-v="groups" aria-pressed="${D.view === 'groups'}">16</button><button type="button" data-v="floor" aria-pressed="${D.view === 'floor'}">${esc(L('full', 'весь'))}</button></span>` : ''}</figcaption>${qrSvg(cur.payload, 'q-data')}
+    safeFill(box, `<figure class="qr-block k-data"><figcaption><span class="qr-badge">${esc(L('3 · Update floor', '3 · Получить обстановку'))}</span>${r.groups && r.floor ? `<span class="seg"><button type="button" data-v="groups" aria-pressed="${D.view === 'groups'}">16</button><button type="button" data-v="floor" aria-pressed="${D.view === 'floor'}">${esc(L('full', 'весь'))}</button></span>` : ''}</figcaption>${qrSvg(cur.payload, 'q-data')}
       <code class="qr-line">${esc(kind)} · op ${r.op_rev} · ${cur.chars || cur.payload.length} chars${left != null ? ` · ${L('valid', 'действует')} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : ''}</code>
       <p class="small">${esc(L('Scan inside the prepared receiver with “Scan Data-QR” (works in airplane mode). Showing this code is not proof of receipt; only the phone can verify the signature.', 'Сканируйте внутри приёмника кнопкой «Scan Data-QR» (работает в авиарежиме). Показ кода не доказывает получение; подпись проверяет только телефон.'))}</p>
       ${cur === r.groups ? `<p class="small warn">${esc(L('16 sectors are a conservative abstraction of the 39 rooms: a person in one room means “person somewhere in this sector”; mixed sectors stay unresolved; exact rooms, all flags and the incident mode are not transmitted.', '16 секторов — осторожное обобщение 39 комнат: человек в одной комнате = «человек где-то в секторе»; смешанные секторы остаются нерешёнными; точные комнаты, все флаги и режим не передаются.'))}</p>` : ''}
       <div class="row"><span class="sender-state mono">${esc(D.sound === 'playing' ? L('sender: sound playing', 'отправитель: звук идёт') : D.sound === 'emitted' ? L('sender: sound played once — receipt unknown', 'отправитель: звук проигран — приём неизвестен') : D.sound === 'failed' ? L('sound failed', 'звук не удался') : L('SWEEP · Ed25519 signed · awaiting receiver verification', 'Подпись SWEEP · Ed25519 · проверка на телефоне'))}</span>
-      <button class="small-action" id="sound" type="button" ${cur === r.floor ? 'disabled' : ''}>♪ ${esc(L('Play sound (status only)', 'Звук (только статус)'))}</button><button class="small-action" id="reprep" type="button">${esc(L('Prepare again', 'Подготовить заново'))}</button></div></figure>`;
+      <button class="small-action" id="sound" type="button" ${cur === r.floor ? 'disabled' : ''}>♪ ${esc(L('Play sound (status only)', 'Звук (только статус)'))}</button><button class="small-action" id="reprep" type="button">${esc(L('Prepare again', 'Подготовить заново'))}</button></div></figure>`);
     box.querySelectorAll('[data-v]').forEach((b) => { b.onclick = () => { D.view = b.dataset.v; draw(); }; });
     box.querySelector('#reprep').onclick = prep;
     box.querySelector('#sound').onclick = async () => {
@@ -286,12 +287,12 @@ function record(ctx, arg = {}) {
     try {
       const p = await ctx.api('/api/reports/analyze', { method: 'POST', body: JSON.stringify({ session_uuid: S.u, request_id: 'an-' + Math.random().toString(36).slice(2, 14), source: 'typed', engine: 'rules', transcript: text, expected_op_rev: S.live.op_rev, callsign: 'Coordinator' }) });
       const rows = (p.items || []).map((x) => `<div class="pc-row"><b>${esc(S.manifest.zones[x.slot].name)}</b><span class="was">${esc(t('before'))}: ${esc(t('states')[x.before.inspection])}${x.before.door === 'LOCKED' ? ' + ' + esc(t('locked')) : ''}${x.before.smoke ? ' + ' + esc(t('smoke')) : ''}</span><span class="arrow">→</span><span class="now">${esc(t('states')[x.after.inspection])}${x.after.door === 'LOCKED' ? ' + ' + esc(t('locked')) : ''}${x.after.smoke ? ' + ' + esc(t('smoke')) : ''}</span></div>`).join('');
-      sh.q('#recOut').innerHTML = `<div class="proposal">${rows || `<p>${esc(p.issue || p.reason || L('No room change proposed.', 'Изменений не предложено.'))}</p>`}</div>${p.status === 'READY_TO_APPLY' ? `<button class="apply-report" id="recApply" type="button">${esc(t('apply'))} →</button>` : `<p class="small muted">${esc(p.status)}</p>`}`;
+      safeFill(sh.q('#recOut'), `<div class="proposal">${rows || `<p>${esc(p.issue || p.reason || L('No room change proposed.', 'Изменений не предложено.'))}</p>`}</div>${p.status === 'READY_TO_APPLY' ? `<button class="apply-report" id="recApply" type="button">${esc(t('apply'))} →</button>` : `<p class="small muted">${esc(p.status)}</p>`}`);
       if (sh.q('#recApply')) sh.q('#recApply').onclick = async () => {
         try { await ctx.api('/api/reports/commit', { method: 'POST', body: JSON.stringify({ session_uuid: S.u, proposal_id: p.proposal_id, expected_op_rev: S.live.op_rev, request_id: 'cm-' + Math.random().toString(36).slice(2, 14) }) }); S.reportDrafts.delete(draftKey); sh.close(); await ctx.refresh(); ctx.toast(t('applied'), 'ok'); }
         catch (e) { ctx.toast(e.message, 'err'); }
       };
-    } catch (e) { sh.q('#recOut').innerHTML = `<p class="warn">${esc(e.message)}</p>`; }
+    } catch (e) { safeFill(sh.q('#recOut'), `<p class="warn">${esc(e.message)}</p>`); }
   };
 }
 
@@ -347,7 +348,7 @@ async function tech(ctx) {
   const student = model.distil?.state === 'training planned' ? L('training planned; no checkpoint loaded','обучение запланировано, модель ещё не загружена') : model.distil?.state || L('status unavailable','статус недоступен');
   const counts = S.live?.counts;
   const allowVoice = id && counts && h.Phonon?.state === 'ready' && h.egress_policy === 'LOCAL_ONLY';
-  panel.innerHTML = `<div class="tech-stages">${[
+  safeFill(panel, `<div class="tech-stages">${[
     block(before,L('Turn a plan into rooms','Подготовить план'), L('The local importer reads names and traces candidate outlines. A coordinator reviews the draft. Google Gemini is a separate optional connected import.','Локальный импорт читает названия и предлагает контуры. Координатор проверяет черновик. Google Gemini доступен отдельно при подготовке с интернетом.'),planOrigin),
     block(during,L('Hear the field report','Принять доклад'),L('The field phone sends its recording to the Mac over local Wi-Fi. Whisper transcribes English speech on the Mac.','Телефон отправляет запись по общей Wi-Fi сети. Whisper распознаёт английскую речь на Mac.'),L('Whisper · ','Whisper · ')+state('Whisper')+' · '+L(`completed transcripts in this inbox: ${asr.length}`,`готовых расшифровок Whisper в этой очереди: ${asr.length}`)),
     block(during,L('Check the correction','Разобрать поправку'),L('Qwen or the rules propose the room and status. The verifier checks the quotation. The coordinator chooses Apply.','Qwen или правила предлагают комнату и статус. Проверяющий модуль сверяет цитату. Координатор нажимает «Применить».'),L(`Qwen proposals in this inbox: ${qwen.length}. Distil Labs · ${student}.`,`Предложений Qwen в этой очереди: ${qwen.length}. Distil Labs · ${student}.`)),
@@ -357,7 +358,7 @@ async function tech(ctx) {
     block(after,L('Export the drill journal','Экспортировать журнал'),L('ClickHouse Cloud offers an optional connected export after the incident. The local workflow uses chDB.','После инцидента журнал можно отдельно выгрузить в ClickHouse Cloud. Во время работы используется локальный chDB.'),`ClickHouse Cloud · ${state('ClickHouseCloud')}`),
   ].join('')}</div>
     ${allowVoice ? `<button class="small-action" id="techVoice" type="button">${esc(L('Prepare English audio briefing · Phonon', 'Подготовить аудиосводку EN · Phonon'))}</button><div id="techVoiceStatus" role="status"></div>` : ''}
-    <details><summary>${esc(L('Partner evidence and scope','Что подтверждено по партнёрам'))}</summary><p>${esc(L('Aikido and Cortea have no connected vendor report in this build. F13 has no recorded integration. SWEEP implements its own signature checks. Distil Labs needs a trained checkpoint and a measured local run.','В этой сборке нет подключённого отчёта Aikido или Cortea и зафиксированной интеграции F13. Подпись проверяет SWEEP. Для подтверждения участия Distil Labs нужны обученная модель и измеренный локальный прогон.'))}</p></details>`;
+    <details><summary>${esc(L('Partner evidence and scope','Что подтверждено по партнёрам'))}</summary><p>${esc(L('Aikido and Cortea have no connected vendor report in this build. F13 has no recorded integration. SWEEP implements its own signature checks. Distil Labs needs a trained checkpoint and a measured local run.','В этой сборке нет подключённого отчёта Aikido или Cortea и зафиксированной интеграции F13. Подпись проверяет SWEEP. Для подтверждения участия Distil Labs нужны обученная модель и измеренный локальный прогон.'))}</p></details>`);
   if (!allowVoice) return;
   const button = sh.q('#techVoice'), status = sh.q('#techVoiceStatus');
   button.onclick = async () => {
@@ -400,8 +401,8 @@ async function finish(ctx) {
   sh.q('#fKeep').onclick = sh.close;
   sh.q('#fSign').onclick = async () => {
     const reason = sh.q('#fReason') ? sh.q('#fReason').value.trim() : null;
-    if (!c.clean && (!reason || reason.length < 6)) { sh.q('#fOut').innerHTML = `<p class="warn">${esc(L('A written reason is required.', 'Нужна письменная причина.'))}</p>`; return; }
-    try { const r = await ctx.api(`/api/sessions/${S.u}/signoff`, { method: 'POST', body: JSON.stringify(reason ? { reason } : {}) }); sh.q('#fOut').innerHTML = `<p><b>${esc(r.title || r.decision)}</b> · ${esc(r.decision)}</p>`; }
-    catch (e) { sh.q('#fOut').innerHTML = `<p class="warn">${esc((e.body && (e.body.title || e.body.decision)) || e.message)}</p>`; }
+    if (!c.clean && (!reason || reason.length < 6)) { safeFill(sh.q('#fOut'), `<p class="warn">${esc(L('A written reason is required.', 'Нужна письменная причина.'))}</p>`); return; }
+    try { const r = await ctx.api(`/api/sessions/${S.u}/signoff`, { method: 'POST', body: JSON.stringify(reason ? { reason } : {}) }); safeFill(sh.q('#fOut'), `<p><b>${esc(r.title || r.decision)}</b> · ${esc(r.decision)}</p>`); }
+    catch (e) { safeFill(sh.q('#fOut'), `<p class="warn">${esc((e.body && (e.body.title || e.body.decision)) || e.message)}</p>`); }
   };
 }

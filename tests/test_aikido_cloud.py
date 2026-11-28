@@ -123,3 +123,18 @@ def test_scan_receipt_before_after_drives_the_status(tmp_path, monkeypatch):
     rec["scans"][1]["grouped_issues_count"] = 3                         # count must match the listed groups
     f.write_text(json.dumps(rec))
     assert A.AikidoCloud({}, evidence_dir=tmp_path, downloads=tmp_path).status()["state"] == "pending"
+
+
+def test_file_boundaries_reject_traversal_symlink_escape_wrong_type_and_garbage(tmp_path):
+    ev, dl, outside = tmp_path / "ev", tmp_path / "dl", tmp_path / "outside"
+    for d in (ev, dl, outside):
+        d.mkdir()
+    (outside / "secret-aikido.pdf").write_bytes(b"%PDF-1.7 Aikido secret")
+    (dl / "link-aikido.pdf").symlink_to(outside / "secret-aikido.pdf")          # symlink escape
+    (dl / "notes-aikido.txt").write_text("Aikido")                                # wrong extension
+    assert A.find_report(ev, dl) is None
+    assert A._trusted_file(dl / ".." / "outside" / "secret-aikido.pdf", [dl], ".pdf", 10**6) is None   # traversal
+    (dl / "big-aikido.pdf").write_bytes(b"%PDF-" + b"0" * 100)
+    assert A._trusted_file(dl / "big-aikido.pdf", [dl], ".pdf", 10) is None                             # size cap
+    (ev / "aikido-scan.json").write_text("{not json")
+    assert A.AikidoCloud({}, evidence_dir=ev, downloads=dl).receipt() is None                           # malformed fails cleanly

@@ -1,5 +1,6 @@
 // A camera or image provides text only; the coordinator explicitly records a report after preview.
 import { lang, esc, localTime } from '/atlas/i18n.js';
+
 const tr = (en, ru) => lang() === 'ru' ? ru : en;
 let decoder;
 function loadDecoder() {
@@ -16,7 +17,7 @@ function loadDecoder() {
 
 export function portableIntake(ctx, host, openManual) {
   const incident = ctx.S.u;
-  host.innerHTML = '<details><summary>' + esc(tr('Receive a portable report QR', 'Принять QR с полевым сообщением')) + '</summary>' +
+  safeFill(host, '<details><summary>' + esc(tr('Receive a portable report QR', 'Принять QR с полевым сообщением')) + '</summary>' +
     '<p>' + esc(tr('A visitor can carry a short message to this Mac on a screen. Review the anonymous message and its room before adding it to the inbox.', 'Посетитель может принести короткое сообщение на экране телефона. Проверьте анонимное сообщение и комнату перед записью во входящие.')) + '</p>' +
     '<div class="form-row"><button data-camera type="button">' + esc(tr('Scan with camera', 'Сканировать камерой')) + '</button>' +
     '<label>' + esc(tr('Read QR from image', 'Прочитать QR с фото')) + '<input type="file" accept="image/*" data-file></label></div>' +
@@ -24,7 +25,7 @@ export function portableIntake(ctx, host, openManual) {
     '<label>' + esc(tr('Portable report code', 'Код полевого сообщения')) + ' <textarea data-code rows="2" maxlength="720" placeholder="SWFR1.…"></textarea></label>' +
     '<div class="form-row"><button data-preview type="button">' + esc(tr('Preview report', 'Посмотреть сообщение')) + '</button>' +
     '<button data-manual type="button">' + esc(tr('Type a separate report', 'Записать доклад вручную')) + '</button></div>' +
-    '<p data-feedback role="status"></p><div data-review></div></details>';
+    '<p data-feedback role="status"></p><div data-review></div></details>');
   const q = selector => host.querySelector(selector);
   const video = q('video'), feedback = q('[data-feedback]'), review = q('[data-review]'), code = q('[data-code]');
   const scanButton = q('[data-camera]'), previewButton = q('[data-preview]');
@@ -62,11 +63,11 @@ export function portableIntake(ctx, host, openManual) {
       const names = {help:tr('I need help','Нужна помощь'), person:tr('Person reported','Сообщили о человеке'), locked:tr('Door locked','Дверь заперта'), smoke:tr('Smoke reported','Сообщили о дыме'), outside:tr('I am outside','Я снаружи'), text:tr('Written observation','Текстовое сообщение')};
       const urgent = ['person','help'].includes(p.signal) ? 'P1 · ' : '';
       feedback.textContent = tr('Preview · still on this screen only', 'Предпросмотр · ещё не записано');
-      review.innerHTML = '<p><b>' + esc(urgent + names[p.signal]) + '</b> · ' + esc(p.room || tr('room unknown','комната не указана')) +
+      safeFill(review, '<p><b>' + esc(urgent + names[p.signal]) + '</b> · ' + esc(p.room || tr('room unknown','комната не указана')) +
         '</p><p>' + esc(p.venue) + ' · ' + esc(incident.slice(0,8)) + ' · ' + esc(localTime(p.issued_ms)) + '</p>' +
         (p.note ? '<blockquote>' + esc(p.note) + '</blockquote>' : '') +
         '<p class="small">' + esc(tr('Unsigned visitor statement. Room and time are self-reported.', 'Анонимное сообщение без подписи. Комната и время указаны отправителем.')) + '</p>' +
-        '<button data-record type="button" class="action-red">' + esc(tr('Record in this incident’s inbox','Записать во входящие этого инцидента')) + '</button>';
+        '<button data-record type="button" class="action-red">' + esc(tr('Record in this incident’s inbox','Записать во входящие этого инцидента')) + '</button>');
       accepted = envelope;
       q('[data-record]').onclick = () => submit(true);
     } catch (error) {

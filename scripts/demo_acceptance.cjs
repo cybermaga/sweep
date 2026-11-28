@@ -4,7 +4,7 @@
 // pause/resume keeps position and silences; mute; sound blocked → Enable sound; reduced motion; Escape while preparing; cancel → relaunch;
 // one spoken source at a time with ≥250 ms gaps; the original clip uncut; exit restores the caller (incident, selection, camera) and
 // creates no operations there.   CONSOLE_URL=http://127.0.0.1:18294 OUT=qa/demo node scripts/demo_acceptance.cjs
-const puppeteer = require(process.env.PUPPETEER || 'puppeteer-core'); const fs = require('fs'); const path = require('path'); const { execFileSync, spawnSync } = require('child_process');
+const puppeteer = require('puppeteer-core'); const fs = require('fs'); const path = require('path'); const { execFileSync, spawnSync } = require('child_process');
 const B = process.env.CONSOLE_URL || 'http://127.0.0.1:18294', OUT = path.resolve(process.env.OUT || 'qa/demo');
 const FF = '/opt/homebrew/bin/ffmpeg', FP = '/opt/homebrew/bin/ffprobe';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

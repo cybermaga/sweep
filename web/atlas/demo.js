@@ -9,6 +9,7 @@ import { createCutaway, webglAvailable } from '/atlas/cutaway3d.js';
 import { esc, lang } from '/atlas/i18n.js';
 import { qrSvg } from '/atlas/sheets.js';
 
+
 const DUR = 60000, GAP = 250;
 const L = (en, ru) => (lang() === 'ru' ? ru : en);
 const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -35,12 +36,12 @@ export async function openDemo(ctx) {
   const prevFocus = document.activeElement;
   const el = document.createElement('section');
   el.id = 'demo'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', L('60-second demo', 'Демо · 60 секунд'));
-  el.innerHTML = `<div class="dm-top"><div class="dm-title"><b>${esc(L('A phone becomes a field radio.', 'Телефон становится рацией'))}</b><span>${esc(L('Reports stay on site. A coordinator updates the map.', 'Доклады остаются в здании. Карту обновляет координатор.'))}</span></div>
+  safeFill(el, `<div class="dm-top"><div class="dm-title"><b>${esc(L('A phone becomes a field radio.', 'Телефон становится рацией'))}</b><span>${esc(L('Reports stay on site. A coordinator updates the map.', 'Доклады остаются в здании. Карту обновляет координатор.'))}</span></div>
       <span class="dm-label" id="dmLabel">${esc(L('Recorded drill', 'Записанное учение'))}</span>
       <div class="dm-ctl"><button type="button" id="dmPause">${esc(L('Pause', 'Пауза'))}</button><button type="button" id="dmMute" aria-pressed="false">${esc(L('Sound on', 'Звук вкл.'))}</button><button type="button" id="dmCc" aria-pressed="true">${esc(L('Captions', 'Субтитры'))}</button><button type="button" id="dmReplay">${esc(L('Restart', 'Сначала'))}</button><button type="button" id="dmExit">${esc(L('Exit · Esc', 'Выход · Esc'))}</button></div></div>
     <div class="dm-progress" id="dmProg"><i id="dmBar"></i></div>
     <div class="dm-body" id="dmBody"><div class="dm-prep" id="dmPrep" role="status"><p>${esc(L('Preparing a recorded drill on this Mac: entrance code → door label → voice → transcript → proposal → read-back → decision → signed floor…', 'Mac готовит записанное учение: код входа → наклейка двери → голос → расшифровка → предложение → переспрос → решение → подписанная карта…'))}</p><button type="button" id="dmCancel" class="action-paper">${esc(L('Cancel', 'Отмена'))}</button></div></div>
-    <p class="dm-cap" id="dmCap" aria-live="polite"></p>`;
+    <p class="dm-cap" id="dmCap" aria-live="polite"></p>`);
   document.body.append(el); document.body.classList.add('demo-open');
   const $ = (s) => el.querySelector(s);
   const state = { t: 0, playing: false, last: 0, raf: 0, muted: false, cc: true, ch: null, painted: '', scene: null, audio: {}, startedAt: 0, endedAt: 0, destroyed: false, log: [], active: null, soundBlocked: false, gen: 0 };
@@ -53,7 +54,7 @@ export async function openDemo(ctx) {
     [ev, health] = await Promise.all([ctx.api('/api/demo/prepare', { method: 'POST' }), ctx.api('/api/health').catch(() => ({}))]);
   } catch (e) {
     if (state.destroyed) return;
-    $('#dmPrep').innerHTML = `<p><b>${esc(L('The drill could not be prepared.', 'Не удалось подготовить учение.'))}</b> ${esc(e.message)}</p><p>${esc(L('Nothing was changed.', 'Ничего не изменено.'))}</p><div class="end-acts"><button type="button" id="dmRetry" class="action-red">${esc(L('Try again', 'Повторить'))}</button><button type="button" id="dmCancel2" class="action-paper">${esc(L('Back to my incident', 'Назад к моему инциденту'))}</button></div>`;
+    safeFill($('#dmPrep'), `<p><b>${esc(L('The drill could not be prepared.', 'Не удалось подготовить учение.'))}</b> ${esc(e.message)}</p><p>${esc(L('Nothing was changed.', 'Ничего не изменено.'))}</p><div class="end-acts"><button type="button" id="dmRetry" class="action-red">${esc(L('Try again', 'Повторить'))}</button><button type="button" id="dmCancel2" class="action-paper">${esc(L('Back to my incident', 'Назад к моему инциденту'))}</button></div>`);
     $('#dmRetry').onclick = () => { exit(); openDemo(ctx); }; $('#dmCancel2').onclick = exit;
     return;
   }
@@ -82,8 +83,8 @@ export async function openDemo(ctx) {
   if (state.destroyed) return;
   const host = ((setup.receiver_url || '').match(/^https:\/\/([^/]+)/) || [])[1] || 'mac.local:8445';
   $('#dmLabel').textContent = `${L('Recorded drill', 'Записанное учение')} · ${ev.prepared_at.slice(11, 16)} · ${L('simulation incident', 'учебный инцидент')}`;
-  $('#dmProg').innerHTML = `<i id="dmBar"></i>${CH.map(([k, at]) => `<button type="button" class="dm-chap" data-at="${at}" style="left:${(at / DUR) * 100}%" title="${esc(CH_NAME[k][lang() === 'ru' ? 1 : 0])}"><span>${esc(CH_NAME[k][lang() === 'ru' ? 1 : 0])}</span></button>`).join('')}`;
-  $('#dmBody').innerHTML = `<div class="dm-mac" id="dmMac">
+  safeFill($('#dmProg'), `<i id="dmBar"></i>${CH.map(([k, at]) => `<button type="button" class="dm-chap" data-at="${at}" style="left:${(at / DUR) * 100}%" title="${esc(CH_NAME[k][lang() === 'ru' ? 1 : 0])}"><span>${esc(CH_NAME[k][lang() === 'ru' ? 1 : 0])}</span></button>`).join('')}`);
+  safeFill($('#dmBody'), `<div class="dm-mac" id="dmMac">
       <div class="dm-entry" id="dmEntry"><div class="poster"><p class="poster-k">KALLE · CODE University · ${esc(L('main entrance', 'главный вход'))}</p><h3>${esc(L('Join the field radio', 'Подключиться к рации'))}</h3>
         <div class="poster-qr">${qrSvg(`https://${host}/ptt#join=…`, 'dm-poster-qr')}</div><p class="poster-s">${esc(L('Building Wi-Fi · no app · no internet needed', 'Wi-Fi здания · без приложения · интернет не нужен'))}</p>
         <p class="poster-n">${esc(L('Illustration of the entrance code — the live code is printed by the coordinator; its token is not shown here.', 'Иллюстрация кода входа — настоящий код печатает координатор; токен здесь не показан.'))}</p></div>
@@ -97,7 +98,7 @@ export async function openDemo(ctx) {
       <div class="dm-phone" id="dmRadio" hidden></div>
       <article class="dm-card" id="dmCard" hidden></article>
       <div class="dm-phone" id="dmRx" hidden></div>
-      <div class="dm-end" id="dmEnd" hidden></div></aside>`;
+      <div class="dm-end" id="dmEnd" hidden></div></aside>`);
   if (webglAvailable()) {
     state.scene = createCutaway($('#dmStage'), st.manifest, geo, {});
     if (state.scene && window.innerWidth > 900) {               // full-screen show: keep the building clear of the floating sheet, counters and credit
@@ -105,7 +106,7 @@ export async function openDemo(ctx) {
       state.scene.insets = { t: 120, r: Math.round(sheetW + 40), b: 110, l: 24 }; state.scene.fit(false);
     }
     state.scene && state.scene.paint(before.zones, {});
-  } else $('#dmStage').innerHTML = `<p class="dm-nogl">${esc(L('3D view unavailable in this browser — the evidence is unchanged.', '3D недоступно в этом браузере — данные те же.'))}</p>`;
+  } else safeFill($('#dmStage'), `<p class="dm-nogl">${esc(L('3D view unavailable in this browser — the evidence is unchanged.', '3D недоступно в этом браузере — данные те же.'))}</p>`);
   state.before = before; state.after = after;
   $('#dmPause').onclick = () => (state.playing ? pause() : play());
   $('#dmReplay').onclick = () => seek(0, true);
@@ -161,8 +162,8 @@ export async function openDemo(ctx) {
     if (ch === 'voice') {
       const words = (ev.voice.transcript || '').split(/\s+/);
       const k = v ? Math.max(0, Math.min(words.length, Math.ceil(((t - v.at) / (v.dur * 1000)) * words.length))) : words.length;
-      $('#dmCap').innerHTML = `<span class="cap-src">${esc(CAP.voice[ru])}${esc(L('English original', 'английский оригинал'))}</span> “${esc(words.slice(0, k).join(' '))}”`
-        + (ru && k === words.length ? `<span class="cap-tr">${esc('Перевод: «Babylon чисто. Поправка. Babylon заперт. Я не смог войти.»')}</span>` : '');
+      safeFill($('#dmCap'), `<span class="cap-src">${esc(CAP.voice[ru])}${esc(L('English original', 'английский оригинал'))}</span> “${esc(words.slice(0, k).join(' '))}”`
+        + (ru && k === words.length ? `<span class="cap-tr">${esc('Перевод: «Babylon чисто. Поправка. Babylon заперт. Я не смог войти.»')}</span>` : ''));
     } else $('#dmCap').textContent = CAP[ch][ru].replace('{asr}', ASR).replace('{model}', MODEL);
     const fade = Math.max(0, Math.min(1, (t - 3800) / 1200));
     $('#dmEntry').style.opacity = String(1 - fade); $('#dmEntry').style.pointerEvents = fade > 0.5 ? 'none' : '';
@@ -172,7 +173,7 @@ export async function openDemo(ctx) {
     if (ch === 'decision') pointer(t);
     lead(); labels();
   }
-  function credit(html, wide = false) { const c = $('#dmCredit'); c.hidden = !html; c.classList.toggle('wide', wide); c.innerHTML = html || ''; c.onclick = html ? () => explore() : null; }
+  function credit(html, wide = false) { const c = $('#dmCredit'); c.hidden = !html; c.classList.toggle('wide', wide); safeFill(c, html || ''); c.onclick = html ? () => explore() : null; }
   function enter(ch) {
     const sc = state.scene, slot = ev.room.slot;
     const show = (id, on) => { $(id).hidden = !on; };
@@ -182,14 +183,14 @@ export async function openDemo(ctx) {
     el.classList.toggle('split', ch === 'handoff' || ch === 'same'); el.classList.toggle('same', ch === 'same');
     const applied = ['handoff', 'same'].includes(ch) || (ch === 'decision' && state.t >= CLICK_AT);
     counts(applied ? ev.map.counts_after : ev.map.counts_before, applied);
-    $('#dmRev').innerHTML = applied ? `${esc(L('Revision', 'Ревизия'))} <s>${ev.approval.op_before}</s> → <b>${ev.approval.op_after}</b>` : `${esc(L('Revision', 'Ревизия'))} <b>${ev.approval.op_before}</b>`;
+    safeFill($('#dmRev'), applied ? `${esc(L('Revision', 'Ревизия'))} <s>${ev.approval.op_before}</s> → <b>${ev.approval.op_after}</b>` : `${esc(L('Revision', 'Ревизия'))} <b>${ev.approval.op_before}</b>`);
     paintFor(ch, applied);
     if (sc && ch === 'radio') sc.focus(slot);
     if (sc && ch === 'entrance') sc.fit(false);
     if (['radio', 'voice', 'readback'].includes(ch)) radioPhone(ch);
     if (['correction', 'readback', 'decision', 'same'].includes(ch)) card(ch, applied);
     if (ch === 'handoff' || ch === 'same') responder();
-    if (ch === 'handoff') $('#dmQr').innerHTML = ev.signed.payload ? `<p class="qr-k">${esc(L('Mac · signed full floor', 'Mac · подписанная полная карта'))}</p>${qrSvg(ev.signed.payload, 'dm-qr-svg')}<p>${esc(L('Carries all 39 rooms, revision', 'Все 39 комнат, ревизия'))} ${ev.signed.op_rev} · ${ev.signed.chars} ${esc(L('chars', 'знаков'))}</p>` : '';
+    if (ch === 'handoff') safeFill($('#dmQr'), ev.signed.payload ? `<p class="qr-k">${esc(L('Mac · signed full floor', 'Mac · подписанная полная карта'))}</p>${qrSvg(ev.signed.payload, 'dm-qr-svg')}<p>${esc(L('Carries all 39 rooms, revision', 'Все 39 комнат, ревизия'))} ${ev.signed.op_rev} · ${ev.signed.chars} ${esc(L('chars', 'знаков'))}</p>` : '');
     if (ch === 'same') closing();
     credit({
       voice: `<b>${esc(L('Saved on the phone → received by the Mac', 'Сохранено на телефоне → получено Mac'))}</b><span>${esc(L('local Wi-Fi · no internet', 'местная Wi-Fi · без интернета'))}</span>`,
@@ -209,7 +210,7 @@ export async function openDemo(ctx) {
   }
   function counts(c, applied) {
     const row = [['PERSON_INSIDE', L('Person', 'Человек')], ['UNCONFIRMED', L('Recheck', 'Перепроверить')], ['REPORTED_CLEAR', L('Clear', 'Чисто')], ['NO_REPORT', L('No report', 'Нет доклада')]];
-    $('#dmCounts').innerHTML = row.map(([k, n]) => `<span class="c-${k}${applied && ev.map.counts_before[k] !== c[k] ? ' changed' : ''}"><b>${c[k]}</b>${esc(n)}</span>`).join('');
+    safeFill($('#dmCounts'), row.map(([k, n]) => `<span class="c-${k}${applied && ev.map.counts_before[k] !== c[k] ? ' changed' : ''}"><b>${c[k]}</b>${esc(n)}</span>`).join(''));
   }
   function radioPhone(ch) {
     const rec = ch === 'voice' && state.audio.voice && state.t >= state.audio.voice.at && state.t < state.audio.voice.at + state.audio.voice.dur * 1000;
@@ -220,11 +221,11 @@ export async function openDemo(ctx) {
           <p class="ph-st">${rb.answer === 'yes' ? '✓ ' + esc(L('Answered “Yes” · recorded drill', 'Ответ «Да» · записанное учение')) : esc(L('No answer recorded', 'Ответ не записан'))}</p></div>`
       : `<div class="ph-hold${rec ? ' on' : ''}" id="dmHold">${rec ? esc(L('Release to send', 'Отпустите, чтобы отправить')) : esc(L('Hold to talk', 'Удерживайте и говорите'))}</div><canvas id="dmLvl" width="300" height="40"></canvas>
          <p class="ph-st" id="dmPhSt">${ch === 'radio' ? esc(L('Ready', 'Готово')) : ''}</p>`;
-    $('#dmRadio').innerHTML = `<p class="dm-tag">${esc(L('iPhone preview · field radio', 'Предпросмотр iPhone · рация'))}</p>
+    safeFill($('#dmRadio'), `<p class="dm-tag">${esc(L('iPhone preview · field radio', 'Предпросмотр iPhone · рация'))}</p>
       <div class="ph-head"><b>${esc(L('Radio → coordinator', 'Рация → координатору'))}</b><span>${esc(ev.entrance.identity)} · ${esc(L('own identity from the entrance code', 'своя личность от кода входа'))}</span></div>
       <ul class="ph-net"><li class="ok">${esc(L('Building Wi-Fi connected', 'Wi-Fi здания подключена'))}</li><li>${esc(L('Internet not required · local link active', 'Интернет не нужен · локальная связь'))}</li></ul>
       <p class="ph-room">${esc(L('Room', 'Комната'))}: <b>${esc(ev.room.name)}</b> <small>${esc(L('from the door label (scanned once)', 'с наклейки на двери (один скан)'))}</small></p>${body}
-      <p class="dm-src">${esc(L('Recorded drill · synthesized sample voice, not a field recording', 'Записанное учение · синтезированный голос, не запись с поля'))}</p>`;
+      <p class="dm-src">${esc(L('Recorded drill · synthesized sample voice, not a field recording', 'Записанное учение · синтезированный голос, не запись с поля'))}</p>`);
   }
   function level(t) {
     const c = el.querySelector('#dmLvl'); if (!c || !state.peaks) return; const g = c.getContext('2d'), cue = state.audio.voice;
@@ -249,13 +250,13 @@ export async function openDemo(ctx) {
     }
     const conf = ch !== 'correction' && ev.readback && ev.readback.answer === 'yes';
     $('#dmCard').className = 'dm-card' + (applied ? ' dm-approved' : '');
-    $('#dmCard').innerHTML = `<p class="k">${esc(L('Field report', 'Доклад с поля'))} · ${esc(ev.voice.callsign)} · ${esc(new Date(ev.voice.received_at).toLocaleTimeString(lang() === 'ru' ? 'ru-RU' : 'en-GB'))} · ${esc(L('room from door label', 'комната с наклейки'))}</p>
+    safeFill($('#dmCard'), `<p class="k">${esc(L('Field report', 'Доклад с поля'))} · ${esc(ev.voice.callsign)} · ${esc(new Date(ev.voice.received_at).toLocaleTimeString(lang() === 'ru' ? 'ru-RU' : 'en-GB'))} · ${esc(L('room from door label', 'комната с наклейки'))}</p>
       <h2>Babylon <small>A.1</small></h2><p class="q" lang="en">“${html}”</p>
       ${marked ? `<p class="pr">${esc(L('Proposal', 'Предложение'))}: ${esc(L('No report', 'Нет доклада'))} → <b>${esc(L('Recheck required · door locked', 'Перепроверить · дверь заперта'))}</b></p>` : ''}
       ${conf ? `<p class="sp">✓ ${esc(L('Confirmed by speaker · awaiting coordinator', 'Подтверждено говорящим · ждёт координатора'))}</p>` : ''}
       ${ch === 'decision' ? `<div class="apply-row"><button type="button" class="apply-report fake" id="dmApply" tabindex="-1">${esc(L('Apply to map', 'Применить к карте'))} →</button><span class="actor">${esc(L('Recorded coordinator action', 'Записанное действие координатора'))}</span><i class="dm-pointer" id="dmPtr" aria-hidden="true"></i></div>` : ''}
       ${applied ? `<p class="ok">✓ ${esc(L('Applied by the coordinator', 'Применено координатором'))} · ${esc(ev.approval.at)} · op ${ev.approval.op_before} → ${ev.approval.op_after}</p>` : (ch !== 'decision' ? `<p class="wait">${esc(L('Awaiting review — the map has not changed', 'Ждёт проверки — карта не изменилась'))}</p>` : '')}
-      <p class="bravo">${esc(L('Another report', 'Другой доклад'))} · Bravo: “${esc(ev.blanket.text || '')}” → ${esc(L('no room named, 0 room changes', 'комната не названа, 0 изменений'))}</p>`;
+      <p class="bravo">${esc(L('Another report', 'Другой доклад'))} · Bravo: “${esc(ev.blanket.text || '')}” → ${esc(L('no room named, 0 room changes', 'комната не названа, 0 изменений'))}</p>`);
   }
   function pointer(t) {
     const p = el.querySelector('#dmPtr'), btn = el.querySelector('#dmApply'); if (!p || !btn) return;
@@ -268,18 +269,18 @@ export async function openDemo(ctx) {
   function responder() {
     const v = ev.signed.verify || {}; const bab = (v.zones || []).find((z) => z.name === ev.room.name);
     const age = v.issued && ev.prepared_t ? Math.max(0, Math.round(ev.prepared_t - v.issued)) : null;
-    $('#dmRx').innerHTML = `<p class="dm-tag">${esc(L("Responder's iPhone preview · Wi-Fi and cellular off", 'Предпросмотр iPhone спасателя · Wi-Fi и сотовая выкл.'))}</p>
+    safeFill($('#dmRx'), `<p class="dm-tag">${esc(L("Responder's iPhone preview · Wi-Fi and cellular off", 'Предпросмотр iPhone спасателя · Wi-Fi и сотовая выкл.'))}</p>
       <p class="rx-step">${esc(L('Prepared earlier while connected → disconnected → scanned the Mac code', 'Подготовлен заранее при связи → отключён → отсканировал код с Mac'))}</p>
       ${v.ok ? `<div class="rx-ok">✓ ${esc(L('Signed map verified', 'Подпись карты проверена'))}</div>` : `<div class="rx-bad">${esc(L('Signature check unavailable', 'Проверка подписи недоступна'))}: ${esc(v.detail || '')}</div>`}
       ${miniMap()}
       ${bab ? `<div class="rx-room"><b>Babylon <small>A.1</small></b><span>${esc(L('Recheck required', 'Перепроверить'))}${bab.locked ? ' · ' + esc(L('door locked', 'дверь заперта')) : ''}</span></div>` : ''}
       <p class="rx-meta">${esc(L('Revision', 'Ревизия'))} ${esc(String(v.op_rev ?? ev.signed.op_rev))} · ${esc(L('39 rooms', '39 комнат'))} · ${esc(L('age', 'возраст'))} ${age != null ? Math.floor(age / 60) + ':' + String(age % 60).padStart(2, '0') : '—'} · ${esc(L('issuer: this Mac', 'издатель: этот Mac'))}</p>
-      <p class="dm-src">${esc(L('Phone preview · verified on Mac with the phone’s verifier code (floor.js) at', 'Предпросмотр телефона · проверено на Mac кодом телефона (floor.js) в'))} ${esc(v.checked_at || '—')} · ${esc(L('not a physical iPhone scan', 'это не скан настоящим iPhone'))}</p>`;
+      <p class="dm-src">${esc(L('Phone preview · verified on Mac with the phone’s verifier code (floor.js) at', 'Предпросмотр телефона · проверено на Mac кодом телефона (floor.js) в'))} ${esc(v.checked_at || '—')} · ${esc(L('not a physical iPhone scan', 'это не скан настоящим iPhone'))}</p>`);
   }
   function closing() {
-    $('#dmEnd').innerHTML = `<p class="end-line">${esc(CAP.same[lang() === 'ru' ? 1 : 0])}</p>
+    safeFill($('#dmEnd'), `<p class="end-line">${esc(CAP.same[lang() === 'ru' ? 1 : 0])}</p>
       <div class="end-acts"><button type="button" id="dmTry" class="action-red">${esc(L('Try the radio', 'Попробовать рацию'))}</button><button type="button" id="dmExplore" class="action-paper">${esc(L('Explore the evidence', 'Посмотреть доказательства'))}</button><button type="button" id="dmBack" class="action-paper">${esc(L('Back to my incident', 'Назад к моему инциденту'))}</button></div>
-      <p class="end-modes">${esc(L('Same floor, other incident types: earthquake, air alert, blackout, routine drill — switch the mode in the console.', 'Тот же этаж, другие типы ЧС: землетрясение, воздушная тревога, отключение света, плановое учение — режим выбирается в пульте.'))}</p><div id="dmTryOut"></div>`;
+      <p class="end-modes">${esc(L('Same floor, other incident types: earthquake, air alert, blackout, routine drill — switch the mode in the console.', 'Тот же этаж, другие типы ЧС: землетрясение, воздушная тревога, отключение света, плановое учение — режим выбирается в пульте.'))}</p><div id="dmTryOut"></div>`);
     $('#dmBack').onclick = exit; $('#dmExplore').onclick = explore;
     $('#dmTry').onclick = async () => {
       pause();
@@ -288,8 +289,8 @@ export async function openDemo(ctx) {
         const su = await ctx.api('/api/setup').catch(() => ({}));
         const base = (su.receiver_url || '').replace(/\/receive$/, '');
         const url = base ? `${base}/ptt#t=${tok.token}` : null;
-        $('#dmTryOut').innerHTML = su.problem ? `<p class="warn">${esc(L('Phones cannot connect yet.', 'Телефоны пока не подключатся.'))} ${esc(su.action || '')}</p>` : '';
-        $('#dmTryOut').innerHTML += url ? `${qrSvg(url, 'dm-try-qr')}<p>${esc(L('Scan with the iPhone Camera on this Wi-Fi. This link belongs to the drill incident only and expires in 30 minutes.', 'Сканируйте камерой iPhone в этой Wi-Fi. Ссылка только для учебного инцидента и действует 30 минут.'))}</p>` : `<p>${esc(L('No phone address on this network.', 'Нет адреса для телефона в этой сети.'))}</p>`;
+        safeFill($('#dmTryOut'), su.problem ? `<p class="warn">${esc(L('Phones cannot connect yet.', 'Телефоны пока не подключатся.'))} ${esc(su.action || '')}</p>` : '');
+        safeAppend($('#dmTryOut'), url ? `${qrSvg(url, 'dm-try-qr')}<p>${esc(L('Scan with the iPhone Camera on this Wi-Fi. This link belongs to the drill incident only and expires in 30 minutes.', 'Сканируйте камерой iPhone в этой Wi-Fi. Ссылка только для учебного инцидента и действует 30 минут.'))}</p>` : `<p>${esc(L('No phone address on this network.', 'Нет адреса для телефона в этой сети.'))}</p>`);
       } catch (e) { $('#dmTryOut').textContent = e.message; }
     };
   }
@@ -299,9 +300,9 @@ export async function openDemo(ctx) {
     const want = ['Babylon', 'Makers Space', 'Houston', 'Garden Main'];
     const zs = state.manifest.zones.filter((z) => want.some((w) => z.name.startsWith(w)));
     const after = state.painted === 'after' ? state.after : state.before;
-    box.innerHTML = zs.map((z) => { const a = sc.anchor(z.slot); if (!a || !a.vis) return ''; const zz = after.zones[z.slot] || {};
+    safeFill(box, zs.map((z) => { const a = sc.anchor(z.slot); if (!a || !a.vis) return ''; const zz = after.zones[z.slot] || {};
       const cls = zz.inspection === 'PERSON_INSIDE' ? 'p' : zz.inspection === 'UNCONFIRMED' ? 'r' : zz.inspection === 'REPORTED_CLEAR' ? 'c' : '';
-      const [nm, code] = z.name.split(/ (?=[A-Z]\.\d)/); return `<span class="dl ${cls}" style="left:${a.x.toFixed(0)}px;top:${a.y.toFixed(0)}px"><b>${esc(nm)}</b>${code ? `<small>${esc(code)}</small>` : ''}</span>`; }).join('');
+      const [nm, code] = z.name.split(/ (?=[A-Z]\.\d)/); return `<span class="dl ${cls}" style="left:${a.x.toFixed(0)}px;top:${a.y.toFixed(0)}px"><b>${esc(nm)}</b>${code ? `<small>${esc(code)}</small>` : ''}</span>`; }).join(''));
   }
   function miniMap() {                                          // the responder's floor drawn from the verified snapshot (rooms with a state)
     const g = state.geo || {}, zones = state.manifest.zones; const v = ev.signed.verify || {}; const flagged = new Map((v.zones || []).map((z) => [z.name, z]));
@@ -324,11 +325,11 @@ export async function openDemo(ctx) {
   }
   function lead() {
     const sc = state.scene, svg = $('#dmLead'), cardEl = $('#dmCard');
-    if (!sc || cardEl.hidden || el.classList.contains('split')) { svg.innerHTML = ''; return; }
+    if (!sc || cardEl.hidden || el.classList.contains('split')) { svg.replaceChildren(); return; }
     const a = sc.anchor(ev.room.slot); const sr = $('#dmStage').getBoundingClientRect(), cr = cardEl.getBoundingClientRect(), mr = svg.getBoundingClientRect();
-    if (!a || !a.vis || cr.left - mr.left > mr.width + 40) { svg.innerHTML = ''; return; }
+    if (!a || !a.vis || cr.left - mr.left > mr.width + 40) { svg.replaceChildren(); return; }
     const x1 = sr.left - mr.left + a.x, y1 = sr.top - mr.top + a.y, x2 = Math.min(mr.width - 2, cr.left - mr.left), y2 = cr.top - mr.top + 60;
-    svg.innerHTML = `<path d="M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}" fill="none" stroke="#c81231" stroke-width="1.2"/><circle cx="${x1}" cy="${y1}" r="4" fill="#c81231"/>`;
+    safeFill(svg, `<path d="M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}" fill="none" stroke="#c81231" stroke-width="1.2"/><circle cx="${x1}" cy="${y1}" r="4" fill="#c81231"/>`);
   }
   function click() {
     if (state.muted) return;
@@ -336,7 +337,7 @@ export async function openDemo(ctx) {
   }
   async function loadMedia(evr) {
     try {                                                                 // the original drill clip and its real level trace
-      const res = await fetch(evr.voice.audio_url); const buf = await res.arrayBuffer();
+      const res = await fetch(SweepDOM.apiPath(evr.voice.audio_url), { redirect: 'error', credentials: 'same-origin' }); const buf = await res.arrayBuffer();   // this Mac's own /api/ only
       const elA = new Audio(URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }))); elA.preload = 'auto';
       const dv = new DataView(buf); const n = (buf.byteLength - 44) >> 1; const step = Math.max(1, Math.floor(n / 300)); const peaks = [];
       for (let i = 0; i < 300; i++) { let m = 0; for (let j = i * step; j < Math.min(n, (i + 1) * step); j++) m = Math.max(m, Math.abs(dv.getInt16(44 + j * 2, true))); peaks.push(Math.min(1, (m / 32768) * 1.6)); }
@@ -346,7 +347,8 @@ export async function openDemo(ctx) {
     const lines = (evr.narration && evr.narration.available && evr.narration.lines) || {};
     await Promise.all(Object.entries(lines).map(async ([k, v]) => {
       for (let i = 0; i < 40 && !state.destroyed; i++) {
-        const r = await fetch(v.url, { cache: 'no-store' }).catch(() => null);
+        let path; try { path = SweepDOM.apiPath(v.url); } catch { break; }      // narration clips only from this Mac's /api/
+        const r = await fetch(path, { cache: 'no-store', redirect: 'error', credentials: 'same-origin' }).catch(() => null);
         if (r && r.status === 200) { const b = await r.blob(); const a = new Audio(URL.createObjectURL(b)); await new Promise((res) => { a.onloadedmetadata = res; a.onerror = res; setTimeout(res, 1500); }); state.audio['n-' + k] = { key: 'n-' + k, el: a, at: CUE[k], dur: a.duration && isFinite(a.duration) ? a.duration : 99 }; return; }
         await new Promise((res) => setTimeout(res, 500));
       }

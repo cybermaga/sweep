@@ -2,7 +2,7 @@
 // Captures the exact waveform the button hands to Web Audio and decodes it offline with the same ggwave WASM the receiver uses.
 // This is a digital loopback in headless Chrome: a physical speaker → iPhone microphone receipt is NOT established here.
 //   CONSOLE_URL=http://127.0.0.1:18094 OUT=qa/sound node scripts/atlas_sound_check.cjs
-const puppeteer = require(process.env.PUPPETEER || 'puppeteer-core');
+const puppeteer = require('puppeteer-core');
 const fs = require('fs'); const path = require('path');
 const B = process.env.CONSOLE_URL || 'http://127.0.0.1:18094', OUT = process.env.OUT || 'qa/sound';
 const factory = require(path.resolve(__dirname, '../web/vendor/ggwave.js'));

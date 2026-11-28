@@ -5,6 +5,7 @@ import * as Report from '/v5/report-panel.js';
 import * as Room from '/v5/room-panel.js';
 import * as Handoff from '/v5/handoff-panel.js';
 
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export function createScenario(ctx) {
@@ -113,11 +114,11 @@ export function createScenario(ctx) {
     bar.hidden = !S.armed && !S.busy && !S.error;
     if (bar.hidden) return;
     const T = ctx.t('scen'); const b = S.beats[S.i];
-    bar.innerHTML = `<span class="tag sim">${ctx.esc(T.simIncident(ctx.store.manifest() ? ctx.store.manifest().name : '', ctx.modeLabel(S.mode || 'none', S.phase)))}</span>
+    safeFill(bar, `<span class="tag sim">${ctx.esc(T.simIncident(ctx.store.manifest() ? ctx.store.manifest().name : '', ctx.modeLabel(S.mode || 'none', S.phase)))}</span>
       <span class="mono">${ctx.esc(T.step(Math.min(S.i + (S.done ? 0 : 1), S.beats.length || 6), S.beats.length || 6))}</span>
       <span class="cap">${ctx.esc(S.error || (S.done ? T.done : b ? b.cap : ''))} <i class="muted">· ${ctx.esc(T.scripted)} · rules engine</i></span>
       ${S.error ? `<button class="btn small" id="scRetry">${ctx.esc(T.retry)}</button>` : `<button class="btn small primary" id="scNext" ${S.busy || S.done ? 'disabled' : ''}>${ctx.esc(T.nextSpace)}</button>`}
-      <button class="btn small" id="scExit">${ctx.esc(T.exit)}</button>`;
+      <button class="btn small" id="scExit">${ctx.esc(T.exit)}</button>`);
     bar.dataset.state = S.error ? 'error' : S.busy ? 'busy' : S.done ? 'done' : 'ready';
     const n = bar.querySelector('#scNext'); if (n) n.addEventListener('click', next);
     const r = bar.querySelector('#scRetry'); if (r) r.addEventListener('click', () => (S.armed ? next() : arm()));

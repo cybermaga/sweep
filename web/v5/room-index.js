@@ -1,5 +1,6 @@
 // SWEEP · persistent, searchable, numbered index of EVERY room in the manifest. It lives in its own rail under the contextual
 // panel, so it stays visible while the panel switches between overview / room / report / share / team. Numbers match the plan.
+
 const flagsOf = (z, t) => [z.door === 'LOCKED' ? t('tags').door : null, z.smoke ? t('tags').smoke : null, (z.assigned || []).length ? t('tags').assigned : null].filter(Boolean);
 let query = '';
 
@@ -26,9 +27,9 @@ export function renderRoomIndex(ctx) {
   const rows = v.zones.filter((z) => !f || String(z.slot + 1) === f || ctx.zname(z.slot).toLowerCase().includes(f));
   const sig = JSON.stringify([f, ctx.ui.selected, rows.map((z) => [z.slot, z.inspection, z.door, z.smoke, (z.assigned || []).length])]);
   if (list.dataset.sig === sig) return; list.dataset.sig = sig;
-  list.innerHTML = rows.length ? rows.map((z) => { const fl = flagsOf(z, t); return `<li><button type="button" class="riRow ins-${z.inspection}${ctx.ui.selected === z.slot ? ' on' : ''}" data-slot="${z.slot}" aria-current="${ctx.ui.selected === z.slot}">
+  safeFill(list, rows.length ? rows.map((z) => { const fl = flagsOf(z, t); return `<li><button type="button" class="riRow ins-${z.inspection}${ctx.ui.selected === z.slot ? ' on' : ''}" data-slot="${z.slot}" aria-current="${ctx.ui.selected === z.slot}">
       <span class="riN mono">${z.slot + 1}</span><span class="riName">${esc(ctx.zname(z.slot))}</span><span class="riS st ins-${z.inspection}">${esc(t('insp')[z.inspection])}</span>${fl.length ? `<span class="riF">${esc(fl.join(' · '))}</span>` : ''}</button></li>`; }).join('')
-    : `<li class="muted small">${esc(t('noRooms'))}</li>`;
+    : `<li class="muted small">${esc(t('noRooms'))}</li>`);
   const on = list.querySelector('.riRow.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
   const live = document.getElementById('riLive'); if (live) live.textContent = ctx.ui.selected != null ? `${ctx.ui.selected + 1} ${ctx.zname(ctx.ui.selected)}` : '';
 }

@@ -16,6 +16,7 @@ import { createProcess } from '/v5/process-strip.js';
 import { mountTransfer } from '/v5/transfer-view.js';
 import { createScenario } from '/v5/scenarios.js';
 
+
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const params = new URLSearchParams(location.search);
@@ -60,7 +61,7 @@ function renderPanel() {
   $('panelTitle').textContent = t('panels')[UI.panel] || '';
   $('panelBack').hidden = UI.panel === 'overview';
   $('panel').dataset.task = UI.panel;
-  const pb = $('panelBody'); if (pb.dataset.task !== UI.panel + JSON.stringify(UI.panelArgs)) { pb.scrollTop = 0; pb.innerHTML = ''; pb.dataset.task = UI.panel + JSON.stringify(UI.panelArgs); }
+  const pb = $('panelBody'); if (pb.dataset.task !== UI.panel + JSON.stringify(UI.panelArgs)) { pb.scrollTop = 0; pb.replaceChildren(); pb.dataset.task = UI.panel + JSON.stringify(UI.panelArgs); }
   PANELS[UI.panel](ctx, pb, UI.panelArgs);
   $('askLauncher').hidden = UI.panel === 'assistant';
   { const rail = $('roomRail'); if (rail) { if (UI.panel === 'inbox' || UI.panel === 'share') { if (rail.dataset.railPrev === undefined) rail.dataset.railPrev = rail.dataset.open; rail.dataset.open = '0'; } else if (rail.dataset.railPrev !== undefined) { rail.dataset.open = rail.dataset.railPrev; delete rail.dataset.railPrev; } } }       // the queue needs the room: the index rail folds while Incoming reports is open
@@ -70,14 +71,14 @@ function renderPanel() {
 function renderHeader() {
   const s = store.session(), v = store.view(), m = store.manifest();
   if (!s || !v) return;
-  $('venueSel').innerHTML = UI.venues.map((x) => `<option value="${esc(x.id)}"${x.id === m.site_id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')
-    + (UI.venues.some((x) => x.id === m.site_id) ? '' : `<option value="${esc(m.site_id)}" selected>${esc(m.name)}</option>`);
+  safeFill($('venueSel'), UI.venues.map((x) => `<option value="${esc(x.id)}"${x.id === m.site_id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')
+    + (UI.venues.some((x) => x.id === m.site_id) ? '' : `<option value="${esc(m.site_id)}" selected>${esc(m.name)}</option>`));
   $('incidentChip').textContent = s.origin === 'simulation' ? t('simulation') : t('rehearsal');
   $('incidentChip').classList.toggle('sim', s.origin === 'simulation');
-  $('modeSel').innerHTML = Object.entries(t('modes')).map(([k, lbl]) => `<option value="${k}"${k === v.mode ? ' selected' : ''}>${esc(lbl)}</option>`).join('');
+  safeFill($('modeSel'), Object.entries(t('modes')).map(([k, lbl]) => `<option value="${k}"${k === v.mode ? ' selected' : ''}>${esc(lbl)}</option>`).join(''));
   $('modeSel').disabled = store.isReplay();
   $('phaseWrap').hidden = v.mode !== 'earthquake';
-  $('phaseSel').innerHTML = Object.entries(t('phases')).map(([k, lbl]) => `<option value="${k}"${k === v.phase ? ' selected' : ''}>${esc(lbl)}</option>`).join('');
+  safeFill($('phaseSel'), Object.entries(t('phases')).map(([k, lbl]) => `<option value="${k}"${k === v.phase ? ' selected' : ''}>${esc(lbl)}</option>`).join(''));
   $('phaseSel').disabled = store.isReplay();
   $('modeLbl').textContent = t('incidentMode'); $('phaseLbl').textContent = t('phase'); $('venueLbl').textContent = t('venue');
   $('consoleRole').textContent = t('console'); $('teamBtn').textContent = t('teamRoles');
@@ -152,7 +153,7 @@ function renderRouteNote(v) {
   el.hidden = false;
   const info = UI.map && UI.map.info ? UI.map.info() : {};
   const off = info.route && info.route.offFloor ? ' · continues on another floor' : '';
-  el.innerHTML = `<b>${esc(zname(src))}</b> · <span class="mono">${esc(res.status || '')}</span> · ${esc(res.reason || '')}${res.waypoints ? ` · ${esc(v.policy.provenance)}` : ''}${esc(off)}`;
+  safeFill(el, `<b>${esc(zname(src))}</b> · <span class="mono">${esc(res.status || '')}</span> · ${esc(res.reason || '')}${res.waypoints ? ` · ${esc(v.policy.provenance)}` : ''}${esc(off)}`);
 }
 async function buildMap() {
   if (UI.map) { UI.map.destroy(); UI.map = null; }
@@ -176,7 +177,7 @@ async function buildMap() {
 function renderTools() {
   const m = store.manifest(); if (!m) return;
   $('v3d').setAttribute('aria-pressed', String(UI.view === '3d')); $('v2d').setAttribute('aria-pressed', String(UI.view === '2d'));
-  $('floorSel').innerHTML = `<option value="all">${esc(t('floorsAll'))}</option>` + [...m.floors].sort((a, b) => b.level - a.level).map((f) => `<option value="${esc(f.id)}"${UI.floor === f.id ? ' selected' : ''}>${esc(f.name)}</option>`).join('');
+  safeFill($('floorSel'), `<option value="all">${esc(t('floorsAll'))}</option>` + [...m.floors].sort((a, b) => b.level - a.level).map((f) => `<option value="${esc(f.id)}"${UI.floor === f.id ? ' selected' : ''}>${esc(f.name)}</option>`).join(''));
   $('floorSel').hidden = m.floors.length < 2;
   $('btnOverview').textContent = t('overview'); $('btnCutaway').textContent = UI.map && UI.map.cutawayOn ? t('shell') : t('cutaway');
   $('btnCutaway').hidden = UI.view !== '3d';
@@ -198,7 +199,7 @@ function spot(slots) { for (const s of slots) if (UI.map) UI.map.spotlight(s); }
 function renderHistory() {
   const ev = store.S.timeline || []; const v = store.view();
   $('histLbl').textContent = t('history');
-  $('history').innerHTML = ev.slice(-14).map((e) => `<button class="ev${v && e.op_rev === v.op_rev ? ' cur' : ''}" data-op="${e.op_rev}" title="${esc(e.label)}"><span class="mono">op ${e.op_rev}</span> ${esc(e.label.length > 34 ? e.label.slice(0, 33) + '…' : e.label)}</button>`).join('');
+  safeFill($('history'), ev.slice(-14).map((e) => `<button class="ev${v && e.op_rev === v.op_rev ? ' cur' : ''}" data-op="${e.op_rev}" title="${esc(e.label)}"><span class="mono">op ${e.op_rev}</span> ${esc(e.label.length > 34 ? e.label.slice(0, 33) + '…' : e.label)}</button>`).join(''));
   const h = $('history'); h.scrollLeft = h.scrollWidth;
 }
 async function replayTo(op) {
@@ -250,7 +251,7 @@ function renderMenu() {
   const s = store.session();
   const items = [['review', t('menu').review], ['export', t('menu').export], ['newSim', t('menu').newSim], ['team', t('menu').team], ['how', t('menu').how], ['diag', t('menu').diag], ['importPlan', t('menu').importPlan]];
   if (s && s.origin === 'simulation') items.splice(3, 0, ['returnRehearsal', t('returnRehearsal')]);
-  $('moreMenu').innerHTML = items.map(([k, l]) => `<button role="menuitem" data-k="${k}">${esc(l)}</button>`).join('');
+  safeFill($('moreMenu'), items.map(([k, l]) => `<button role="menuitem" data-k="${k}">${esc(l)}</button>`).join(''));
 }
 async function menuAction(k) {
   $('moreMenu').hidden = true; $('moreBtn').setAttribute('aria-expanded', 'false');

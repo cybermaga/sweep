@@ -1,6 +1,7 @@
 // SWEEP receiver v10 · offline readiness checklist · signed SWEEP_OPERATION_CONTEXT verification (bound to the exact accepted
 // 0x05 frame, venue manifest, preloaded profile and policy bytes) · context-dependent guidance only after full verification ·
 // automatic withdrawal at expiry · bounded, unsigned SWEEP_RESPONDER_RETURN QR. Never reconstructs facts missing from 0x05.
+
 (function () {
   const R = window.__receiver, V = window.__rv4, C = window.SweepCore, RT = window.SweepRoute;
   if (!R || !C) return;
@@ -20,9 +21,9 @@
 
   // ------------------------------------------------------------ UI block (below the existing receiver)
   const box = document.createElement('section'); box.id = 'v10'; box.className = 'v10';
-  box.innerHTML = `<div id="v10ctx" class="v10ctx" role="status"></div><div id="v10guide" class="v10guide"></div>
+  safeFill(box, `<div id="v10ctx" class="v10ctx" role="status"></div><div id="v10guide" class="v10guide"></div>
     <details id="v10ready"><summary>Offline readiness (measured on this phone)</summary><ul id="v10checks"></ul></details>
-    <div id="v10ret" hidden><canvas id="v10retQr" width="260" height="260"></canvas><p class="small" id="v10retNote"></p></div>`;
+    <div id="v10ret" hidden><canvas id="v10retQr" width="260" height="260"></canvas><p class="small" id="v10retNote"></p></div>`);
   const host = $('v4'); if (host) host.append(box); else { const anchor = $('map') || document.body.lastElementChild; anchor.parentNode.insertBefore(box, anchor); }
 
   const hex = (u8) => Array.from(u8, (b) => b.toString(16).padStart(2, '0')).join('');
@@ -93,7 +94,7 @@
   function render() {
     const rec = R.current; const snap = rec && R.last[rec.sha];
     const ctxEl = $('v10ctx'), g = $('v10guide');
-    if (!snap) { ctxEl.innerHTML = ''; g.innerHTML = ''; return; }
+    if (!snap) { ctxEl.replaceChildren(); g.replaceChildren(); return; }
     const c = X.ctx && X.rec && rec && X.rec.sha === rec.sha && snap.payload ? X.ctx : null;
     const now = Math.floor(Date.now() / 1000);
     const fresh = c && now <= c.expires && X.frameOk(snap);
@@ -102,7 +103,7 @@
       ctxEl.textContent = X.reason ? `Context rejected: ${X.reason} · Signed status received; route context unavailable`
         : c && now > c.expires ? 'Context expired — guidance withdrawn. Last-known facts below are stale; recheck before acting.'
           : 'Signed status received; route context unavailable';
-      g.innerHTML = c && now > c.expires ? staleFacts(c, rec) : '';
+      safeFill(g, c && now > c.expires ? staleFacts(c, rec) : '');
       $('v10ret').hidden = true;
       return;
     }
@@ -119,8 +120,8 @@
       X.lastRoute = r;
     }
     const facts = c.flags.map((f, i) => [i, f]).filter(([, f]) => f & (1 | 2 | 64)).map(([i, f]) => `<li><b>${esc(m.zones[i].name)}</b> · ${[f & 64 ? 'person reported' : '', f & 1 ? 'smoke reported' : '', f & 2 ? 'door reported locked' : ''].filter(Boolean).join(' · ')} · observed ${fmtAge(c.ages[i])}</li>`).join('');
-    g.innerHTML = `${path}${facts ? `<ul class="v10facts">${facts}</ul>` : ''}<label class="small">Room: <select id="v10sel">${m.zones.map((z, i) => `<option value="${i}"${i === src ? ' selected' : ''}>${esc(z.name)}</option>`).join('')}</select></label>
-      ${src != null && persons.includes(src) ? `<button class="btn" id="v10evac">Report person evacuated (${esc(m.zones[src].name)})</button>` : ''}`;
+    safeFill(g, `${path}${facts ? `<ul class="v10facts">${facts}</ul>` : ''}<label class="small">Room: <select id="v10sel">${m.zones.map((z, i) => `<option value="${i}"${i === src ? ' selected' : ''}>${esc(z.name)}</option>`).join('')}</select></label>
+      ${src != null && persons.includes(src) ? `<button class="btn" id="v10evac">Report person evacuated (${esc(m.zones[src].name)})</button>` : ''}`);
     $('v10sel').addEventListener('change', (e) => { X.sel = +e.target.value; render(); });
     const ev = $('v10evac'); if (ev) ev.addEventListener('click', () => showReturn(src));
   }
@@ -166,8 +167,8 @@
       out.push([label, st === 'granted', st]);
     }
     X.checks = out;
-    $('v10checks').innerHTML = out.map(([l, ok, d]) => `<li class="${ok ? 'ok' : 'warn'}">${ok ? '✓' : '✗'} ${esc(l)}${d ? ` — ${esc(d)}` : ''}</li>`).join('')
-      + '<li class="small">Disable Wi-Fi and cellular yourself and reload: a web page cannot certify Airplane Mode.</li>';
+    safeFill($('v10checks'), out.map(([l, ok, d]) => `<li class="${ok ? 'ok' : 'warn'}">${ok ? '✓' : '✗'} ${esc(l)}${d ? ` — ${esc(d)}` : ''}</li>`).join('')
+      + '<li class="small">Disable Wi-Fi and cellular yourself and reload: a web page cannot certify Airplane Mode.</li>');
     return out;
   }
   X.checks = null; X.runChecks = checks;

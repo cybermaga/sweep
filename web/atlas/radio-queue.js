@@ -1,4 +1,5 @@
 // Build a presentation index over immutable inbox records. No aggregate has an Apply action.
+
 const WINDOW_MS = 5 * 60 * 1000;
 const closed = new Set(['APPLIED', 'DISMISSED', 'KEPT_UNVERIFIED']);
 const axes = ['inspection', 'door', 'smoke'];
@@ -150,7 +151,7 @@ export function renderRadioQueue(host, index, { text, esc, roomName, time, statu
   const contents = groups.map(section).join('');
   const focused=host.contains(document.activeElement)?document.activeElement.closest('[data-rep],summary'):null;
   const previousReport=focused?.dataset.rep, previousKey=focused?.parentElement?.dataset.queueKey;
-  host.innerHTML=warning+(contents || (!stale?'<p class="small muted pad">'+esc(empty)+'</p>':''));
+  safeFill(host, warning+(contents || (!stale?'<p class="small muted pad">'+esc(empty)+'</p>':'')));
   host.querySelectorAll('[data-queue-key]').forEach(node=>{
     node.ontoggle=()=>{ if(!node.isConnected)return; if(node.open)opened.add(node.dataset.queueKey);else opened.delete(node.dataset.queueKey); };
   });

@@ -24,6 +24,8 @@ if [ "$CUR_IP" != "$LAN_IP" ] || [ "$EXPIRES_SOON" = 1 ] || [ ! -f "$D/server.ke
   "$OPENSSL" genrsa -out "$D/server.key" 2048 2>/dev/null
   cat > "$D/leaf.ext" <<EOF
 basicConstraints=CA:FALSE
+subjectKeyIdentifier=hash
+authorityKeyIdentifier=keyid,issuer
 keyUsage=critical,digitalSignature,keyEncipherment
 extendedKeyUsage=serverAuth
 subjectAltName=IP:${LAN_IP},IP:127.0.0.1,DNS:localhost

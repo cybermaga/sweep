@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/atlas/navigation.css">
 <link rel="stylesheet" href="/atlas/desk-edition.css">
 <link rel="stylesheet" href="/atlas/radio-queue.css">
+<script src="/js/safe-dom.js"></script>
 <script type="importmap">
 { "imports": { "three": "/vendor/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }
 </script>
@@ -89,7 +90,7 @@
     <footer class="desk-footer">
       <div class="context-line" id="ctxLine"></div>
       <nav class="session-tools" aria-label="Incident tools">
-        <button id="toolPrepare" type="button"></button><button id="toolFinish" type="button"></button>
+        <button id="toolPrepare" type="button"></button><button id="toolFinish" type="button"></button><a id="toolCompliance" class="small-action" href="/atlas/evidence.html#compliance">Compliance</a>
         <details id="incidentMenu" class="incident-menu"><summary id="incMenuLabel"></summary><div><button id="toolDrill" type="button"></button><button id="toolHome" type="button"></button></div></details>
       </nav>
     </footer>

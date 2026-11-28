@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as ARCH from '/static/architecture.js';
 
+
 const SAGE = 0x6F8A7C, EMERALD = 0x2E9E6B, TEAL = 0x1B8F86, AMBER = 0xB9770E, RED = 0xD43135, SLATE = 0x8A948F, WHITE = 0xFFFFFF, INK = 0x161A19;
 const FLOOR_COL = { NO_REPORT: 0xF1F2F0, UNCONFIRMED: 0xF7E3B5, REPORTED_CLEAR: 0xCBE9DA, PERSON_INSIDE: 0xF2C3C4 };   // solid room floors: state = colour + text, never geometry
 const PRISM = 2.85, LOW = 0.08, WALL = 1.0, SLAB = 0.6, PAD = 1.8, FLOOR_DY = 5.2, FLOOR_STEP = 1.5, ROUTE_Y = 0.45;
@@ -27,7 +28,7 @@ export async function createScene4d(host, manifest, opts = {}) {
   renderer.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1));
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  host.innerHTML = ''; host.append(renderer.domElement);
+  host.replaceChildren(); host.append(renderer.domElement);
   renderer.domElement.style.touchAction = 'none';
   const scene = new THREE.Scene();
   const cam = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.1, 900);
@@ -351,7 +352,7 @@ export async function createScene4d(host, manifest, opts = {}) {
     renderer.setAnimationLoop(null); controls.dispose();
     el.removeEventListener('pointerdown', onDown); el.removeEventListener('pointerup', onUp);
     scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); } });
-    renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss(); host.innerHTML = '';
+    renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss(); host.replaceChildren();
   };
   return api;
 }

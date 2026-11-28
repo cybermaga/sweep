@@ -6,7 +6,7 @@
 //   CONSOLE_URL=http://127.0.0.1:18094 RECEIVER_URL=https://127.0.0.1:18445 OUT=qa/journey WAV=qa/inputs/correction-padded.wav node scripts/journey_e2e.cjs
 // The QA receiver's certificate is not trusted by this Mac's keychain, so the headless harness passes --ignore-certificate-errors
 // for the loopback QA receiver only. A physical phone must trust the SWEEP CA instead (no bypass).
-const puppeteer = require(process.env.PUPPETEER || 'puppeteer-core');
+const puppeteer = require('puppeteer-core');
 const fs = require('fs'); const path = require('path'); const { execFileSync } = require('child_process');
 const B = process.env.CONSOLE_URL || 'http://127.0.0.1:18094', RX = process.env.RECEIVER_URL || 'https://127.0.0.1:18445', OUT = process.env.OUT || 'qa/journey';
 const WAV = path.resolve(process.env.WAV || 'qa/inputs/correction-padded.wav');

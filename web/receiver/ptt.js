@@ -3,6 +3,7 @@
 // persisted it, and keeps an unsent queue (NOT SENT + retry). No SpeechRecognition, no network dictation, no third-party requests.
 (function () {
   'use strict';
+
   const $ = (id) => document.getElementById(id);
   const MAX_S = 30;
   const params = new URLSearchParams(location.hash.slice(1));
@@ -114,7 +115,7 @@
       return `<li><span class="tag ${kind}">${status}</span>${esc(label)} · ${esc(new Date(entry.at).toLocaleTimeString())}` +
         (entry.room ? ' · ' + esc(entry.room) : '') + (entry.note ? ' · ' + esc(entry.note) : '') + retry + remove + receipt + '</li>';
     });
-    $('log').innerHTML = rows.join('') || '<li class="muted">' + tr('Nothing sent yet.', 'Пока ничего не отправлено.') + '</li>';
+    safeFill($('log'), rows.join('') || '<li class="muted">' + tr('Nothing sent yet.', 'Пока ничего не отправлено.') + '</li>');
     document.querySelectorAll('[data-retry]').forEach((b) => { b.onclick = () => send(log.find((x) => x.id === b.dataset.retry)); });
     document.querySelectorAll('[data-discard]').forEach(b => { b.onclick = async () => {
       const entry = log.find(x => x.id === b.dataset.discard);
@@ -223,7 +224,7 @@
   let rbFor = null;
   async function watchReadback(rid) {
     rbFor = rid; const box = $('rbBox');
-    box.hidden = false; box.className = 'rb'; box.innerHTML = `<p class="rb-k">${tr('The Mac is checking what it heard…', 'Mac проверяет, что услышал…')}</p>`;
+    box.hidden = false; box.className = 'rb'; safeFill(box, `<p class="rb-k">${tr('The Mac is checking what it heard…', 'Mac проверяет, что услышал…')}</p>`);
     for (let i = 0; i < 30 && rbFor === rid; i++) {
       await new Promise((r) => setTimeout(r, 2000));
       let m; try { m = await call('POST', 'api/field/mine', JSON.stringify({report_id: rid}), {'Content-Type': 'application/json'}); } catch (err) { if (err.status === 404) break; continue; }
@@ -263,7 +264,7 @@
         const r = await call('POST', 'api/field/answer', JSON.stringify(body), {'Content-Type': 'application/json'});
         if (b.dataset.slot != null) { if (r.ready) showReadback(rid, r); else watchReadback(rid); }
         else showReadback(rid, {...m, speaker: r.speaker});
-      } catch (err) { box.insertAdjacentHTML('beforeend', `<p class="muted small">${esc(err.message)}</p>`); box.querySelectorAll('button').forEach((x) => { x.disabled = false; }); }
+      } catch (err) { box.append(Object.assign(document.createElement('p'), { className: 'muted small', textContent: err.message })); box.querySelectorAll('button').forEach((x) => { x.disabled = false; }); }
     }; });
   }
   function invalidLink() {
@@ -309,7 +310,7 @@
       }
       if (a.you) { participant = a.you; showParticipant(a.you);
         const mine = a.you.assignments || [];          // own checks first, before the (slower) saved-report restore
-        $('mine').hidden = !mine.length; $('mineList').innerHTML = mine.map((m) => `<li><b>${esc(m.room)}</b> · ${esc(m.task)} · ${esc(m.state)}</li>`).join('');
+        $('mine').hidden = !mine.length; safeFill($('mineList'), mine.map((m) => `<li><b>${esc(m.room)}</b> · ${esc(m.task)} · ${esc(m.state)}</li>`).join(''));
         await restore(a.you.checkin_scope);
         const nextKey = 'sweep.field-radio.guide.v1.' + a.you.role;
         if (guideKey !== nextKey) { guideKey = nextKey; showGuide(saved('localStorage', guideKey) !== 'seen'); }
@@ -333,7 +334,7 @@
         (r.door_locked ? tr(' · door reported locked', ' · дверь заперта') : '')).join('<br>') ||
         tr('No rooms reported yet.', 'Докладов по комнатам ещё нет.');
       const privacy = tr(a.note || '', 'Последнее подтверждённое состояние может устареть. Записи, расшифровки и имена источников доступны координатору.');
-      $('approved').innerHTML = esc(privacy) + '<br>' + reportRows;
+      safeFill($('approved'), esc(privacy) + '<br>' + reportRows);
       doorManifest = {manifest_sha256:a.manifest_sha256, rooms:a.rooms};
       if (doorLabel) { doorHint = outbox.doorRoom(doorLabel, a); doorLabel = null; if (doorHint) setVoiceRoom(doorHint, 'door'); }
       fillRoomPick(); if (R.room) setVoiceRoom(R.room, R.room.via);
@@ -463,7 +464,7 @@
   function setVoiceRoom(room, via) {
     R.room = room ? { ...room, via } : null;
     const chip = $('roomChip'); chip.hidden = !R.room;
-    chip.innerHTML = R.room ? `${esc(tr('Room', 'Комната'))}: <b>${esc(R.room.name)}</b>${via === 'door' ? ' · ' + esc(tr('from the door', 'с двери')) : ''} <button type="button" id="roomChange">${esc(tr('change', 'изменить'))}</button>` : '';
+    safeFill(chip, R.room ? `${esc(tr('Room', 'Комната'))}: <b>${esc(R.room.name)}</b>${via === 'door' ? ' · ' + esc(tr('from the door', 'с двери')) : ''} <button type="button" id="roomChange">${esc(tr('change', 'изменить'))}</button>` : '');
     if ($('roomChange')) $('roomChange').onclick = () => { const p = $('roomPick'); p.hidden = !p.hidden; if (!p.hidden) $('voiceRoom').focus(); };
   }
   function fillRoomPick() {

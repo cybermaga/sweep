@@ -3,6 +3,7 @@
  * and the walkie-talkie drawer for occupants / wardens (LAN API, or an acoustic chirp back to the console in Airplane Mode). */
 (function () {
   'use strict';
+
   const C = window.SweepCore; const R = window.__receiver;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -37,7 +38,7 @@
   // ------------------------------------------------------------ UI scaffold
   function build() {
     const top = document.querySelector('section.big');
-    const wrap = document.createElement('section'); wrap.id = 'v4'; wrap.innerHTML = `
+    const wrap = document.createElement('section'); wrap.id = 'v4'; safeFill(wrap, `
       <div id="sigBadge" hidden></div>
       <div id="aikido" role="alert" hidden></div>
       <div class="iamin"><label>I am in: <select id="iamIn" aria-label="Your room"></select></label><button id="voiceBtn" class="btn small" aria-pressed="true">Voice on</button></div>
@@ -52,18 +53,18 @@
         <button id="pttOpen" class="btn primary">Report Hazard / SOS</button>
         <button id="evacBtn" class="btn evac" hidden></button>
       </div>
-      <p id="pushHelp" class="small" hidden></p>`;
+      <p id="pushHelp" class="small" hidden></p>`);
     top.after(wrap);
     const lock = document.createElement('div'); lock.id = 'lockScreen'; lock.hidden = true; lock.setAttribute('role', 'dialog'); lock.setAttribute('aria-label', 'Lock screen alarm preview');
     document.body.append(lock);
     const drawer = document.createElement('div'); drawer.id = 'ptt'; drawer.hidden = true; drawer.setAttribute('role', 'dialog'); drawer.setAttribute('aria-label', 'Walkie-talkie report');
-    drawer.innerHTML = `<div class="pttBox"><div class="pttHead"><b>🎙 Walkie-Talkie · Report Hazard or SOS</b><button id="pttClose" class="btn small" aria-label="Close">×</button></div>
+    safeFill(drawer, `<div class="pttBox"><div class="pttHead"><b>🎙 Walkie-Talkie · Report Hazard or SOS</b><button id="pttClose" class="btn small" aria-label="Close">×</button></div>
       <div class="seg" id="roleSeg"><button data-role="occupant" aria-pressed="true">👤 Occupant</button><button data-role="warden" aria-pressed="false">🔑 Warden PIN</button></div>
       <input id="pinIn" type="password" inputmode="numeric" maxlength="8" placeholder="Warden PIN" hidden>
       <div class="chips"><button data-q="Smoke in Elevator Lobby">Smoke in Elevator Lobby</button><button data-q="I'm trapped in Mars Room, injured leg">I'm trapped in Mars Room</button><button data-q="Someone said all exits are burning!">“All exits burning”</button></div>
       <textarea id="pttText" maxlength="120" rows="2" placeholder="Say or type what you see…"></textarea>
       <div class="row"><button id="pttMic" class="btn small">🎙 Dictate</button><button id="pttSend" class="btn primary">Send (building Wi-Fi)</button><button id="pttChirp" class="btn">📡 Send by sound (Airplane Mode)</button></div>
-      <p id="pttOut" class="small" role="status"></p></div>`;
+      <p id="pttOut" class="small" role="status"></p></div>`);
     document.body.append(drawer);
     $('iamIn').addEventListener('change', async (e) => { const r = R.current; if (!r) return; V.iamin[r.sha] = +e.target.value; await metaPut('iamin:' + r.sha, V.iamin[r.sha]); V.lastRoute = null; updateRoute('select'); });
     $('voiceBtn').addEventListener('click', () => { V.voice = !V.voice; $('voiceBtn').setAttribute('aria-pressed', String(V.voice)); $('voiceBtn').textContent = V.voice ? 'Voice on' : 'Voice off'; if (V.voice) speak('Voice guidance on.'); });
@@ -144,7 +145,7 @@
     const prev = R.last[rec.sha] || null;
     await R.accept(rec, { session_id: v4 ? (prev ? prev.session_id : 0) : f.session_id, revision_seq: f.revision_seq, codes: f.codes, delta: [255, 255] }, payload, prev, `VERIFIED WARDEN SIGNATURE${demo ? ' (DEMO KEY)' : ''}`);
     const b = $('sigBadge'); b.hidden = false; b.className = demo ? 'demo' : 'ok';
-    b.innerHTML = `${SVG_KEY}VERIFIED WARDEN SIGNATURE · Ed25519 · r${f.revision_seq}${v4 ? ` · ${Math.max(0, f.age_s)} s old · valid 15 min` : ''}${demo ? ' · DEMO KEY' : ''}`;
+    safeFill(b, `${SVG_KEY}VERIFIED WARDEN SIGNATURE · Ed25519 · r${f.revision_seq}${v4 ? ` · ${Math.max(0, f.age_s)} s old · valid 15 min` : ''}${demo ? ' · DEMO KEY' : ''}`);
     $('aikido').hidden = true;
     if (V.v5) { const t = new Date((v4 ? f.issued_ts : Date.now() / 1000) * 1000); b.className = 'ok'; b.textContent = `✓ Signed by coordinator · sent ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}${v4 ? ' · valid 15 min' : ''}${demo ? ' · demo key' : ''}`; }
     const route = updateRoute('signed');
@@ -162,7 +163,7 @@
       return { rejected: true, why, kind: kind || 'unsigned' };
     }
     const a = $('aikido'); a.hidden = false;
-    a.innerHTML = `<b>${SVG_SHIELD}${kind === 'expired' ? 'AIKIDO GUARD: Expired Audio Frame Rejected (TTL > 15m).' : 'AIKIDO GUARD: Unsigned Audio Frame Rejected! Safe Route Preserved.'}</b><small>${esc(why)} · map and suggested access unchanged</small>`;
+    safeFill(a, `<b>${SVG_SHIELD}${kind === 'expired' ? 'AIKIDO GUARD: Expired Audio Frame Rejected (TTL > 15m).' : 'AIKIDO GUARD: Unsigned Audio Frame Rejected! Safe Route Preserved.'}</b><small>${esc(why)} · map and suggested access unchanged</small>`);
     a.classList.remove('flash'); void a.offsetWidth; a.classList.add('flash');
     if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
     parentPost({ type: 'sweep-phone-verdict', rejected: true, why, kind: kind || 'unsigned' });
@@ -176,7 +177,7 @@
   function fillIamIn() {
     const rec = R.current; if (!rec) return; const sel = $('iamIn'); const exits = new Set(C.exitSlots(rec.manifest));
     if (sel.dataset.sha !== rec.sha) {
-      sel.innerHTML = rec.manifest.zones.map((z) => `<option value="${z.slot}">${esc(z.name)}${exits.has(z.slot) ? ' (exit)' : ''}</option>`).join(''); sel.dataset.sha = rec.sha;
+      safeFill(sel, rec.manifest.zones.map((z) => `<option value="${z.slot}">${esc(z.name)}${exits.has(z.slot) ? ' (exit)' : ''}</option>`).join('')); sel.dataset.sha = rec.sha;
       const def = rec.manifest.site_id === 'delta-campus-12' ? 9 : (rec.manifest.zones.find((z) => !exits.has(z.slot)) || rec.manifest.zones[0]).slot;
       if (V.iamin[rec.sha] == null) V.iamin[rec.sha] = def;
       metaGet('iamin:' + rec.sha).then((v) => { if (v != null && rec.manifest.zones[v]) { V.iamin[rec.sha] = v; sel.value = String(v); updateRoute('restore'); } });
@@ -204,7 +205,7 @@
       say = `${rerouted ? `Avoid ${blocked.join(' and ')}. ` : ''}Go via ${via.join(', then ')} to the ${exit} exit.`;
     }
     const ev = $('evacBtn'); if (ev) { const pins = m.zones.filter((z) => codesRaw()[z.slot] === 6); ev.hidden = !pins.length; ev.dataset.slot = pins.length ? String(pins[0].slot) : ''; ev.textContent = pins.length ? `Report Evacuated by Sound · ${pins[0].name}` : ''; }
-    const adv = $('advisory'); if (adv) { adv.hidden = !v; if (v) adv.innerHTML = `<b>${esc(v.label)} protocol</b>${esc(v.advisory)}`; }
+    const adv = $('advisory'); if (adv) { adv.hidden = !v; if (v) safeFill(adv, `<b>${esc(v.label)} protocol</b>${esc(v.advisory)}`); }
     drawPlan(m, codes, route, start);
     if (prev && prev.join() !== route.join() && why !== 'select' && why !== 'restore') speak(say);
     V.lastSay = say;
@@ -246,10 +247,10 @@
       const statusLabel = word(c); const sfs = Math.max(0.58, Math.min(0.9, (w - 0.6) / Math.max(5, statusLabel.length) * 1.5));   // v5.2: fits small rooms
       s += `<text x="${x + w / 2}" y="${y + h / 2 + 1.3}" font-size="${sfs.toFixed(2)}" text-anchor="middle" fill="${k}">${statusLabel}</text>`;
     }
-    $('plan2d').innerHTML = s + '</svg>';
+    safeFill($('plan2d'), s + '</svg>');
     $('plan2d').dataset.codes = codes.join(',');
     const pins = m.zones.filter((z) => codes[z.slot] === 6);
-    const pc = $('v5Person'); if (pc) { pc.hidden = !pins.length; pc.innerHTML = pins.map((z) => `<b>PERSON REPORTED · ${esc(z.name)}</b><small>Signed snapshot carries room status only — spoken detail stays on the coordinator console.</small>`).join(''); }
+    const pc = $('v5Person'); if (pc) { pc.hidden = !pins.length; safeFill(pc, pins.map((z) => `<b>PERSON REPORTED · ${esc(z.name)}</b><small>Signed snapshot carries room status only — spoken detail stays on the coordinator console.</small>`).join('')); }
     const ev = $('evacBtn'); if (ev) { ev.hidden = !pins.length; ev.dataset.slot = pins.length ? String(pins[0].slot) : ''; ev.textContent = 'Person evacuated'; }
   }
   function drawPlan(m, codes, route, start) {
@@ -274,7 +275,7 @@
       s += `<polyline class="routeDash" points="${pts}" fill="none" stroke="#e9fff6" stroke-width="0.35" stroke-dasharray="1.2 2.2" stroke-linecap="round"/>`;
     }
     const [sx, sy] = ctr(start); s += `<circle class="me" cx="${sx}" cy="${sy}" r="1.1" fill="#4da3ff" stroke="#fff" stroke-width="0.3"/><text x="${sx}" y="${sy - 1.7}" font-size="1.2" text-anchor="middle" fill="#9fd0ff">YOU</text>`;
-    $('plan2d').innerHTML = s + '</svg>';
+    safeFill($('plan2d'), s + '</svg>');
     $('plan2d').dataset.route = route.join('>');
   }
   function speak(text) {
@@ -296,7 +297,7 @@
       <button class="lsClose" id="lockClose">Close preview</button></div>`;
   }
   function showLock(kind) {
-    const l = $('lockScreen'); l.innerHTML = lockHtml(kind); l.hidden = false; V.lockShown = kind;
+    const l = $('lockScreen'); safeFill(l, lockHtml(kind)); l.hidden = false; V.lockShown = kind;
     $('lockTap').addEventListener('click', () => { l.hidden = true; openFromAlarm(); });
     $('lockClose').addEventListener('click', () => { l.hidden = true; });
   }

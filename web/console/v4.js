@@ -2,6 +2,7 @@
 // Delta Campus 5-act dock + ▶ Next Step (Space), lifecycle phases, 3D escape ribbon for a previewed occupant,
 // 🧠 AI Inspector & anti-panic filter, 🚨 rescue & triage queue, signed 0x03 beam and the spoof-attack test,
 // 📱 iPhone | 🤖 Android Side 2 frame, and an acoustic listener for occupant chirps sent from Airplane-Mode phones.
+
 const C = window.SweepCore;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -42,7 +43,7 @@ function prompt(text, cls = '') { const p = $('v4Prompt'); if (!text) { p.hidden
 function buildUi() {
   const top = $('top');
   const lc = document.createElement('div'); lc.id = 'v4Phase'; lc.setAttribute('role', 'group'); lc.setAttribute('aria-label', 'Lifecycle');
-  lc.innerHTML = '<button data-phase="0">Phase 0 · 📷 Wall-Plan Import</button><button data-phase="1" aria-pressed="true">🔴 Phase 1 · OFFLINE EMERGENCY</button><button data-phase="2">🟢 Phase 2 · CLOUD RECONNECT</button>';
+  safeFill(lc, '<button data-phase="0">Phase 0 · 📷 Wall-Plan Import</button><button data-phase="1" aria-pressed="true">🔴 Phase 1 · OFFLINE EMERGENCY</button><button data-phase="2">🟢 Phase 2 · CLOUD RECONNECT</button>');
   top.append(lc);
   lc.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => setPhase(+b.dataset.phase, true)));
   const chips = $('helpChips');
@@ -50,31 +51,31 @@ function buildUi() {
   ib.addEventListener('click', () => openInspector(!V.inspectorOpen));
   const hud = $('hud');
   const pv = document.createElement('div'); pv.id = 'v4Preview';
-  pv.innerHTML = '<label>📍 Preview Occupant in: <select id="v4PreviewSel" aria-label="Preview occupant room"></select></label><div id="v4Route" role="status"></div>';
+  safeFill(pv, '<label>📍 Preview Occupant in: <select id="v4PreviewSel" aria-label="Preview occupant room"></select></label><div id="v4Route" role="status"></div>');
   hud.append(pv);
   $('v4PreviewSel').addEventListener('change', (e) => { V.previewSlot = +e.target.value; V.lastRoute = null; updateRoute('select'); });
   const sw = $('sceneWrap');
   const insp = document.createElement('aside'); insp.id = 'v4Inspector'; insp.hidden = true; insp.setAttribute('aria-label', 'Live AI Inspector');
-  insp.innerHTML = `<div class="v4h"><b>🧠 Live AI Inspector & Anti-Panic Filter</b><button id="v4InspClose" class="gClose" aria-label="Close">×</button></div>
+  safeFill(insp, `<div class="v4h"><b>🧠 Live AI Inspector & Anti-Panic Filter</b><button id="v4InspClose" class="gClose" aria-label="Close">×</button></div>
     <div id="v4Pending"></div>
     <div class="v4row"><button id="v4Compare" class="pbtn">⚖ Compare Rules vs Qwen AI</button><button id="v4Listen" class="pbtn" aria-pressed="false">🎧 Listen for phone chirps</button></div>
     <div id="v4CompareBox" hidden></div>
-    <ol id="v4Feed"></ol>`;
+    <ol id="v4Feed"></ol>`);
   sw.append(insp);
   $('v4InspClose').addEventListener('click', () => openInspector(false));
   $('v4Compare').addEventListener('click', () => compare().catch((e) => W().status(`Compare failed: ${e.message}`, 'err')));
   $('v4Listen').addEventListener('click', () => toggleListen().catch((e) => W().status(`Chirp listener: ${e.message}`, 'err')));
   const tri = document.createElement('aside'); tri.id = 'v4Triage'; tri.hidden = true; tri.setAttribute('aria-label', 'Rescue and triage queue');
-  tri.innerHTML = '<div class="v4h"><b>🚨 Active Rescue & Triage Queue</b><span id="v4TriN"></span></div><ol id="v4TriList"></ol>';
+  safeFill(tri, '<div class="v4h"><b>🚨 Active Rescue & Triage Queue</b><span id="v4TriN"></span></div><ol id="v4TriList"></ol>');
   sw.append(tri);
   const pr = document.createElement('div'); pr.id = 'v4Prompt'; pr.hidden = true; pr.setAttribute('role', 'status'); sw.append(pr);
   const tag = document.querySelector('#phonePanel .phoneTag');
   const os = document.createElement('span'); os.id = 'v4Os'; os.className = 'seg';
-  os.innerHTML = '<button data-os="ios" aria-pressed="true">📱 iPhone</button><button data-os="android" aria-pressed="false">🤖 Android</button>';
+  safeFill(os, '<button data-os="ios" aria-pressed="true">📱 iPhone</button><button data-os="android" aria-pressed="false">🤖 Android</button>');
   tag.after(os);
   os.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => setOs(b.dataset.os)));
   const modal = document.createElement('div'); modal.id = 'v4Modal'; modal.className = 'modal'; modal.hidden = true; modal.setAttribute('role', 'dialog');
-  modal.innerHTML = '<div class="manBox v4Box"><div class="manHead"><h2 id="v4ModalTitle"></h2><button id="v4ModalClose" class="gClose" aria-label="Close">×</button></div><div id="v4ModalBody"></div></div>';
+  safeFill(modal, '<div class="manBox v4Box"><div class="manHead"><h2 id="v4ModalTitle"></h2><button id="v4ModalClose" class="gClose" aria-label="Close">×</button></div><div id="v4ModalBody"></div></div>');
   document.body.append(modal);
   $('v4ModalClose').addEventListener('click', () => { modal.hidden = true; });
   modal.addEventListener('click', (e) => { if (e.target === modal) modal.hidden = true; });
@@ -91,16 +92,16 @@ function buildUi() {
 V.renderDemos = (m) => {
   if (!m || m.site_id !== DELTA) { document.body.classList.remove('v4delta'); return false; }
   document.body.classList.add('v4delta');
-  const box = $('demoButtons'); box.innerHTML = '';
+  const box = $('demoButtons'); box.replaceChildren();
   if ($('guideCard') && !$('guideCard').hidden) W().setGuide && setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
   const nx = document.createElement('button'); nx.id = 'v4Next'; nx.className = 'demo primary v4next'; nx.title = 'Advance the stage story one step (Space)';
-  nx.innerHTML = '<span class="n">▶</span><span class="t">Next Step (Space) · Step 1 of 5</span><span class="s">Next (Space)</span>';
+  safeFill(nx, '<span class="n">▶</span><span class="t">Next Step (Space) · Step 1 of 5</span><span class="s">Next (Space)</span>');
   nx.addEventListener('click', () => nextStep());
   box.append(nx);
   for (const a of ACTS) {
     const b = document.createElement('button'); b.className = 'demo'; b.dataset.demo = String(a.n - 1); b.dataset.act = String(a.n);
     b.title = `${a.n} · ${a.label}`; b.setAttribute('aria-label', `${a.n}. ${a.label}`);
-    b.innerHTML = `<span class="n">${a.n}</span><span class="t">${esc(a.label)}</span><span class="s">${esc(a.short.replace(/^\d · /, ''))}</span>`;
+    safeFill(b, `<span class="n">${a.n}</span><span class="t">${esc(a.label)}</span><span class="s">${esc(a.short.replace(/^\d · /, ''))}</span>`);
     b.addEventListener('click', () => runAct(a.n).catch((e) => W().status(`Act ${a.n} failed: ${e.message}`, 'err')));
     box.append(b);
   }
@@ -185,7 +186,7 @@ async function actSignoff() {
   const body = $('soBody'); if (!body) return null;
   const st = await api('/api/stack').catch(() => null);
   const div = document.createElement('div'); div.className = 'soCard v4cloud';
-  div.innerHTML = cloudSummaryHtml(st);
+  safeFill(div, cloudSummaryHtml(st));
   body.append(div); setPhase(2, false);
   V.lastAct = { signoff: S().lastSignoff, stack: st }; return V.lastAct;
 }
@@ -234,12 +235,12 @@ async function setPhase(n, user) {
     W().subtitle('🔴 Phase 1 · Offline emergency: speech, AI, journal and phones run on this Mac — 0 cloud calls', 'warn');
   }
 }
-function modal(title, html) { $('v4ModalTitle').textContent = title; $('v4ModalBody').innerHTML = html; $('v4Modal').hidden = false; }
+function modal(title, html) { $('v4ModalTitle').textContent = title; safeFill($('v4ModalBody'), html); $('v4Modal').hidden = false; }
 
 // ------------------------------------------------------------------ escape route (3D ribbon)
 function fillPreview() {
   const sel = $('v4PreviewSel'); const m = S().manifest; const exits = new Set(C.exitSlots(m));
-  sel.innerHTML = m.zones.map((z) => `<option value="${z.slot}">${esc(z.name)}${exits.has(z.slot) ? ' (exit)' : ''}</option>`).join('');
+  safeFill(sel, m.zones.map((z) => `<option value="${z.slot}">${esc(z.name)}${exits.has(z.slot) ? ' (exit)' : ''}</option>`).join(''));
   if (!m.zones[V.previewSlot]) V.previewSlot = m.zones.find((z) => !exits.has(z.slot)).slot;
   if (m.site_id === DELTA && !V.userPicked) V.previewSlot = 9;
   sel.value = String(V.previewSlot);
@@ -253,11 +254,11 @@ function updateRoute(why) {
   W().scene.setEscapeRoute(document.body.classList.contains('calm') && !V.accessOff ? route : []);   // suggested access ribbon on the emergency venues
   const el = $('v4Route');
   const blocked = m.zones.filter((z) => codes[z.slot] === C.BLOCKED_CODE).map((z) => z.name);
-  if (!route.length) { el.className = 'none'; el.innerHTML = `<i class="dot danger"></i>No safe access from ${esc(zname(V.previewSlot))} — shelter in place, rescue requested`; }
+  if (!route.length) { el.className = 'none'; safeFill(el, `<i class="dot danger"></i>No safe access from ${esc(zname(V.previewSlot))} — shelter in place, rescue requested`); }
   else {
     const rerouted = route.join() !== base.join();
     el.className = rerouted ? 'rerouted' : 'ok';
-    el.innerHTML = `<i class="dot ${rerouted ? 'warn' : 'clear'}"></i><span class="lbl">Suggested access (unverified)</span> ${rerouted ? `REROUTED AROUND ${esc(blocked.join(', '))}: ` : ''}${esc(route.map(zname).join(' → '))}`;
+    safeFill(el, `<i class="dot ${rerouted ? 'warn' : 'clear'}"></i><span class="lbl">Suggested access (unverified)</span> ${rerouted ? `REROUTED AROUND ${esc(blocked.join(', '))}: ` : ''}${esc(route.map(zname).join(' → '))}`);
   }
   if (prev && prev.join() !== route.join() && why !== 'select' && why !== 'protocol') W().subtitle(`Suggested access recalculated for ${zname(V.previewSlot)}: ${route.length ? route.map(zname).join(' → ') : 'no safe access'}`, 'ok');
   return route;
@@ -289,23 +290,23 @@ async function refreshInspector() {
   if (!S().session) return;
   const d = await api(`/api/sessions/${S().session.session_uuid}/inspector`);
   V.inspector = d;
-  $('v4Pending').innerHTML = d.pending.length ? d.pending.map((p) => `<div class="pend ${p.status === 'CONFIRMED' ? 'ok' : 'warn'}"><i class="dot ${p.status === 'CONFIRMED' ? 'clear' : 'warn'}"></i>${p.status === 'CONFIRMED' ? 'CONFIRMED' : 'PENDING_VERIFICATION'} · ${esc(p.name)} · ${p.count}/${p.quorum} independent reports${p.confirmed_by ? ` · ${esc(p.confirmed_by)}` : ''}</div>`).join('') : '';
-  $('v4Feed').innerHTML = d.feed.map((e) => {
+  safeFill($('v4Pending'), d.pending.length ? d.pending.map((p) => `<div class="pend ${p.status === 'CONFIRMED' ? 'ok' : 'warn'}"><i class="dot ${p.status === 'CONFIRMED' ? 'clear' : 'warn'}"></i>${p.status === 'CONFIRMED' ? 'CONFIRMED' : 'PENDING_VERIFICATION'} · ${esc(p.name)} · ${p.count}/${p.quorum} independent reports${p.confirmed_by ? ` · ${esc(p.confirmed_by)}` : ''}</div>`).join('') : '');
+  safeFill($('v4Feed'), d.feed.map((e) => {
     const [vt, vc] = VERDICT[e.outcome] || [e.outcome, 'muted'];
     const quorum = e.outcome === 'PENDING_VERIFICATION' && e.hazards ? ` ${e.hazards.map((h) => `${h.count}/2`).join(' ')}` : '';
     const tr = (e.phases && e.phases.length ? e.phases : [{ text: e.transcript, struck: false }]).map((p) => p.struck ? `<s>${esc(p.text)}</s>` : esc(p.text)).join(' ');
     const why = e.why || e.issue || (e.changes && e.changes.length ? e.changes.map((c) => `${c.name} → ${c.after.inspection_status === 'PERSON_INSIDE' ? 'PERSON INSIDE' : c.after.door_access === 'LOCKED' ? 'BLOCKED' : c.after.inspection_status}`).join(' · ') : '');
     return `<li class="${e.role}"><div class="who">${esc(plainCaller(e.caller))} <span class="ts">${esc(e.ts.slice(11, 19))}</span></div><div class="tr">“${tr}”</div><div class="vd ${vc}"><i class="dot ${vc === 'ok' ? 'clear' : vc === 'bad' || vc === 'sos' ? 'danger' : vc === 'warn' ? 'warn' : 'offline'}"></i>${vt}${quorum}</div>${why ? `<div class="why">${esc(why)}</div>` : ''}</li>`;
-  }).join('') || '<li class="muted">No reports yet. Press Next Step (Space).</li>';
+  }).join('') || '<li class="muted">No reports yet. Press Next Step (Space).</li>');
   renderResponders();
 }
 function renderResponders() {
   const box = $('v4Responders'); if (!box) return;
   const items = ((V.inspector && V.inspector.responders) || []).filter((x) => x.status === 'PENDING');
   box.hidden = !items.length;
-  box.innerHTML = items.map((x) => `<div class="rsp" data-rsp="${esc(x.id)}"><div><i class="dot warn"></i><b>Field phone audio report:</b> ${esc(x.transcript)}</div>
+  safeFill(box, items.map((x) => `<div class="rsp" data-rsp="${esc(x.id)}"><div><i class="dot warn"></i><b>Field phone audio report:</b> ${esc(x.transcript)}</div>
     <div class="soHint">Unsigned sound from a responder phone — nothing changes until you confirm.</div>
-    <div class="acts"><button class="pbtn ok" data-rsp-do="confirm">Confirm</button><button class="pbtn" data-rsp-do="dismiss">Dismiss</button></div></div>`).join('');
+    <div class="acts"><button class="pbtn ok" data-rsp-do="confirm">Confirm</button><button class="pbtn" data-rsp-do="dismiss">Dismiss</button></div></div>`).join(''));
 }
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-rsp-do]'); if (!b) return;
@@ -319,11 +320,11 @@ document.addEventListener('click', async (e) => {
   } catch (err) { W().status(`Responder report: ${err.message}`, 'err'); }
 });
 async function compare() {
-  const box = $('v4CompareBox'); box.hidden = false; box.innerHTML = `<div class="muted">Comparing on “${esc(SLANG)}” (dry run, nothing published)…</div>`;
+  const box = $('v4CompareBox'); box.hidden = false; safeFill(box, `<div class="muted">Comparing on “${esc(SLANG)}” (dry run, nothing published)…</div>`);
   const r = await api('/api/compare', { method: 'POST', body: JSON.stringify({ session_uuid: S().session.session_uuid, transcript: SLANG }) });
   const col = (k, label) => { const x = r[k]; const ch = (x.changes || []).map((c) => `${esc(c.name)} → ${c.after.door_access === 'LOCKED' ? '⛔ BLOCKED' : esc(c.after.inspection_status)}`).join('<br>');
     return `<div class="cmp"><b>${label}</b><div class="vd ${x.outcome === 'ACCEPTED' ? 'ok' : 'warn'}">${esc(x.outcome)}</div><div>${ch || esc(x.issue || '')}</div><div class="muted">${x.latency_s != null ? x.latency_s + ' s' : ''}</div></div>`; };
-  box.innerHTML = `<div class="muted">“${esc(SLANG)}” · dry run</div><div class="cmpRow">${col('rules', 'Rules/Regex')}${col('qwen', 'Qwen3.5-4B')}</div>`;
+  safeFill(box, `<div class="muted">“${esc(SLANG)}” · dry run</div><div class="cmpRow">${col('rules', 'Rules/Regex')}${col('qwen', 'Qwen3.5-4B')}</div>`);
   V.lastCompare = r; return r;
 }
 
@@ -334,13 +335,13 @@ async function refreshTriage() {
   const open = d.items.filter((x) => x.status === 'WAITING');
   const card = $('v4Triage'); card.hidden = !d.items.length && !document.body.classList.contains('calm'); $('v4TriN').textContent = open.length ? `${open.length} waiting` : 'no open cases';
   V.triage = d.items;
-  $('v4TriList').innerHTML = d.items.map((x) => {
+  safeFill($('v4TriList'), d.items.map((x) => {
     const since = x.since ? x.since : (x.since_iso ? Date.parse(x.since_iso.replace(' ', 'T') + (x.since_iso.endsWith('Z') ? '' : 'Z')) / 1000 : null);
     return `<li class="${x.status === 'WAITING' ? 'wait' : 'done'}" data-id="${esc(x.id)}"><div class="nm"><i class="dot ${x.status === 'WAITING' ? 'danger' : 'clear'}"></i><b>${esc(x.name)}</b> — ${esc((x.condition || []).join(', ') || 'condition not stated')}</div>
       <div class="meta">${x.kind === 'SOS' ? `occupant SOS · device ${esc(x.device_id.slice(-6))}` : `PERSON_INSIDE · door ${esc(x.door_access)}`} · waiting <span class="timer" data-since="${since || ''}">–</span></div>
       <div class="disp">“${esc(x.dispatch)}”</div>
       ${x.status === 'WAITING' ? `<div class="acts"><button class="pbtn" data-tri="speak">Dispatch (voice)</button><button class="pbtn" data-tri="evac">Mark Evacuated</button></div>` : '<div class="meta">evacuated</div>'}</li>`;
-  }).join('');
+  }).join(''));
   const n = open.length; const rc = $('openRescueNum'); if (rc) { rc.textContent = String(n); rc.closest('.ctr').classList.toggle('hot', n > 0); }
   tickTimers();
 }
@@ -429,7 +430,7 @@ let emojiObs = null;
 function buildCalm() {
   const top = $('top');
   const bar = document.createElement('div'); bar.id = 'calmBar';
-  bar.innerHTML = `<div class="cz left"><span class="wm">SWEEP</span><span id="calmVenue" class="venue"></span>
+  safeFill(bar, `<div class="cz left"><span class="wm">SWEEP</span><span id="calmVenue" class="venue"></span>
       <div class="menuWrap"><button id="venuesBtn" class="qbtn" aria-haspopup="menu" aria-expanded="false">${svg('venue')}Venues ▾</button>
       <div id="venuesMenu" class="pop" role="menu" hidden>
         <button role="menuitem" data-go="delta-campus-12">The Delta Campus</button><button role="menuitem" data-go="hotel-12">Hotel · Floor 3</button>
@@ -441,7 +442,7 @@ function buildCalm() {
       <div class="menuWrap"><button id="systemBtn" class="qbtn" aria-haspopup="menu" aria-expanded="false">${svg('sys')}System ▾</button>
       <div id="systemMenu" class="pop" role="menu" hidden>
         <button role="menuitem" data-sys="phase0">Phase 0 · Wall-plan import</button><button role="menuitem" data-sys="phase2">Phase 2 · Cloud reconnect</button>
-        <button role="menuitem" data-sys="stack">Audit &amp; Stack</button><button role="menuitem" data-sys="manual">Manual · EN / RU</button><button role="menuitem" data-sys="how">How it works</button></div></div></div>`;
+        <button role="menuitem" data-sys="stack">Audit &amp; Stack</button><button role="menuitem" data-sys="manual">Manual · EN / RU</button><button role="menuitem" data-sys="how">How it works</button></div></div></div>`);
   top.append(bar);
   const toggle = (btn, menu) => { btn.addEventListener('click', (e) => { e.stopPropagation(); const o = menu.hidden; document.querySelectorAll('#calmBar .pop, #toolsMenu').forEach((m) => { m.hidden = true; }); menu.hidden = !o; btn.setAttribute('aria-expanded', String(o)); }); };
   toggle($('venuesBtn'), $('venuesMenu')); toggle($('systemBtn'), $('systemMenu'));
@@ -452,28 +453,28 @@ function buildCalm() {
   $('protocolBar').addEventListener('click', (e) => { const b = e.target.closest('[data-protocol]'); if (b) setProtocol(b.dataset.protocol).catch((err) => W().status(`Protocol: ${err.message}`, 'err')); });
   // left rail: protocol + responder confirmations + rescue queue + voice & AI log (the existing panels move inside)
   const rail = document.createElement('aside'); rail.id = 'leftRail'; rail.setAttribute('aria-label', 'Protocol, rescue queue and voice log');
-  rail.innerHTML = `<section id="railProtocol" class="rsec"><h3>${svg('shield')}<span id="protoTitle">Protocol</span></h3><p id="protoAdvisory" class="soHint"></p><ul id="protoChecklist"></ul></section>
-    <section id="v4Responders" class="rsec rsp-sec" hidden></section>`;
+  safeFill(rail, `<section id="railProtocol" class="rsec"><h3>${svg('shield')}<span id="protoTitle">Protocol</span></h3><p id="protoAdvisory" class="soHint"></p><ul id="protoChecklist"></ul></section>
+    <section id="v4Responders" class="rsec rsp-sec" hidden></section>`);
   $('sceneWrap').append(rail);
   const tri = $('v4Triage'); const insp = $('v4Inspector');
   tri.classList.add('rsec'); insp.classList.add('rsec'); rail.append(tri, insp);
   $('protoChecklist').addEventListener('click', (e) => { const b = e.target.closest('[data-check]'); if (b) toggleCheck(b.dataset.check, b.getAttribute('aria-pressed') !== 'true'); });
   // dock: Hold to Speak · Next Step · Responder Phone · Tools ▾
-  const tb = document.createElement('button'); tb.id = 'toolsBtn'; tb.className = 'dbtn calmOnly'; tb.setAttribute('aria-haspopup', 'menu'); tb.innerHTML = `${svg('tools')}<span class="lbl">Tools ▾</span>`;
+  const tb = document.createElement('button'); tb.id = 'toolsBtn'; tb.className = 'dbtn calmOnly'; tb.setAttribute('aria-haspopup', 'menu'); safeFill(tb, `${svg('tools')}<span class="lbl">Tools ▾</span>`);
   $('dock').append(tb);
   const tm = document.createElement('div'); tm.id = 'toolsMenu'; tm.className = 'pop'; tm.hidden = true; tm.setAttribute('role', 'menu');
-  tm.innerHTML = `<div class="trow"><b>Story steps</b>${ACTS.map((a) => `<button data-tool="act" data-n="${a.n}">${a.n} · ${esc(a.label)}</button>`).join('')}</div>
+  safeFill(tm, `<div class="trow"><b>Story steps</b>${ACTS.map((a) => `<button data-tool="act" data-n="${a.n}">${a.n} · ${esc(a.label)}</button>`).join('')}</div>
     <div class="trow"><b>Engine</b><button data-tool="engine" data-e="qwen">Qwen 3.5-4B</button><button data-tool="engine" data-e="rules">Rules</button></div>
     <div class="trow"><b>Report</b><button data-tool="typed">Typed report…</button><button data-tool="vox">Auto-VOX</button><button data-tool="send">Send 33B snapshot</button></div>
-    <div class="trow"><b>View</b><button data-tool="access">Suggested access on / off</button><button data-tool="camera">Camera · overview</button><button data-tool="director">Camera · director</button></div>`;
+    <div class="trow"><b>View</b><button data-tool="access">Suggested access on / off</button><button data-tool="camera">Camera · overview</button><button data-tool="director">Camera · director</button></div>`);
   $('sceneWrap').append(tm);
   tb.addEventListener('click', (e) => { e.stopPropagation(); const o = tm.hidden; document.querySelectorAll('#calmBar .pop').forEach((m) => { m.hidden = true; }); tm.hidden = !o; });
   tm.addEventListener('click', (e) => { e.stopPropagation(); const b = e.target.closest('[data-tool]'); if (!b) return; tm.hidden = true; const k = b.dataset.tool;
     if (k === 'act') runAct(+b.dataset.n); else if (k === 'engine') W().setEngine(b.dataset.e); else if (k === 'typed') { $('studioBtn').click(); setTimeout(() => $('typedInput').focus(), 50); }
     else if (k === 'vox') W().setVox(!W().S.vox); else if (k === 'send') W().sendSnapshot(); else if (k === 'camera') W().resetView(); else if (k === 'director') $('directorBtn').click();
     else if (k === 'access') { V.accessOff = !V.accessOff; updateRoute('select'); } });
-  $('pttBtn').insertAdjacentHTML('afterbegin', `<span class="calmOnly ci">${svg('mic')}</span><span class="calmOnly cl">Hold to Speak</span>`);
-  $('phoneBtn').insertAdjacentHTML('afterbegin', `<span class="calmOnly ci">${svg('phone')}</span><span class="calmOnly cl">Responder Phone</span>`);
+  safePrepend($('pttBtn'), `<span class="calmOnly ci">${svg('mic')}</span><span class="calmOnly cl">Hold to Speak</span>`);
+  safePrepend($('phoneBtn'), `<span class="calmOnly ci">${svg('phone')}</span><span class="calmOnly cl">Responder Phone</span>`);
   emojiObs = new MutationObserver(() => { if (document.body.classList.contains('calm')) { emojiObs.disconnect(); stripEmoji($('app')); emojiObs.observe($('app'), { subtree: true, childList: true, characterData: true }); } });
 }
 const homes = {};
@@ -509,7 +510,7 @@ function renderProtocol(v, why) {
     $('protoTitle').textContent = `${v.label} protocol`;
     $('protoAdvisory').textContent = v.advisory;
     const reasons = Object.entries(v.reasons).map(([s, r]) => `<li class="reason"><i class="dot ${v.blocked.includes(+s) ? 'danger' : 'warn'}"></i><b>${esc(zname(+s))}</b> — ${esc(r)}</li>`).join('');
-    $('protoChecklist').innerHTML = reasons + v.checklist.map((c) => `<li><button class="chk" data-check="${c.id}" aria-pressed="${c.done}">${c.done ? svg('check') : '<span class="box"></span>'}${esc(c.text)}${c.mandatory ? '<em>required for sign-off</em>' : ''}</button></li>`).join('');
+    safeFill($('protoChecklist'), reasons + v.checklist.map((c) => `<li><button class="chk" data-check="${c.id}" aria-pressed="${c.done}">${c.done ? svg('check') : '<span class="box"></span>'}${esc(c.text)}${c.mandatory ? '<em>required for sign-off</em>' : ''}</button></li>`).join(''));
   }
   const w = $('phoneIframe').contentWindow; if (w && S().session) try { w.postMessage({ type: 'sweep-protocol', manifest_sha256: S().session.manifest_sha256, view: v }, location.origin); } catch { /* not loaded */ }
   updateRoute(why || 'protocol');

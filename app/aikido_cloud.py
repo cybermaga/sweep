@@ -53,25 +53,42 @@ def repo_commit(repo: Path | None = None) -> str | None:
         return None
 
 
+def _trusted_file(p: Path, roots: list[Path], suffix: str, limit: int) -> Path | None:
+    """p must be a plain name (no '..'), not a symlink, a regular file with the expected suffix and size, and resolve inside
+    one of the independently given trusted directories."""
+    try:
+        if ".." in p.parts or p.is_symlink() or p.suffix.lower() != suffix:
+            return None
+        rp = p.resolve(strict=True)
+        if not any(rp.is_relative_to(r.resolve()) for r in roots if r.is_dir()):
+            return None
+        if not rp.is_file() or rp.stat().st_size > limit:
+            return None
+        return rp
+    except (OSError, RuntimeError, ValueError):
+        return None
+
+
 def find_report(evidence_dir: Path, downloads: Path | None = None) -> dict | None:
     """The newest Aikido PDF: evidence/aikido-report.pdf first, else ~/Downloads/*aikido*.pdf. Must be a PDF that names Aikido."""
+    roots = [evidence_dir] + ([downloads] if downloads else [])
     cands = [evidence_dir / "aikido-report.pdf"]
     if downloads and downloads.is_dir():
-        cands += sorted((p for p in downloads.iterdir() if p.suffix.lower() == ".pdf" and "aikido" in p.name.lower()),
-                        key=lambda p: p.stat().st_mtime, reverse=True)
+        cands += sorted((downloads / q.name for q in downloads.iterdir() if q.name.lower().endswith(".pdf") and "aikido" in q.name.lower()),
+                        key=lambda q: q.stat().st_mtime if q.exists() else 0, reverse=True)
     for p in cands:
+        rp = _trusted_file(p, roots, ".pdf", 50_000_000)
+        if rp is None:
+            continue
         try:
-            if not p.is_file() or p.is_symlink() or p.stat().st_size > 50_000_000:
-                continue
-            data = p.read_bytes()
+            data = rp.read_bytes()
         except OSError:
             continue
         if not data.startswith(b"%PDF-"):
             continue
-        names_aikido = b"aikido" in data.lower()
-        return {"path": str(p), "file": p.name, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data),
-                "modified_utc": dt.datetime.fromtimestamp(p.stat().st_mtime, dt.timezone.utc).isoformat(timespec="seconds"),
-                "names_aikido": names_aikido}
+        return {"path": str(rp), "file": rp.name, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data),
+                "modified_utc": dt.datetime.fromtimestamp(rp.stat().st_mtime, dt.timezone.utc).isoformat(timespec="seconds"),
+                "names_aikido": b"aikido" in data.lower()}
     return None
 
 
@@ -106,8 +123,11 @@ class AikidoCloud:
     # ---------- stored evidence ----------
     def scan_receipt(self) -> dict | None:
         """artifacts/aikido-scan.json: Aikido's grouped scan results (before/after remediation) for one repository."""
+        f = _trusted_file(ROOT / "artifacts" / "aikido-scan.json", [ROOT / "artifacts"], ".json", 5_000_000)
         try:
-            r = json.loads((ROOT / "artifacts" / "aikido-scan.json").read_text())
+            if f is None:
+                return None
+            r = json.loads(f.read_text())
         except (OSError, ValueError):
             return None
         scans = r.get("scans") if isinstance(r, dict) else None
@@ -121,8 +141,10 @@ class AikidoCloud:
         return r
 
     def receipt(self) -> dict | None:
-        p = self.evidence / "aikido-scan.json"
+        p = _trusted_file(self.evidence / "aikido-scan.json", [self.evidence], ".json", 5_000_000)
         try:
+            if p is None:
+                return None
             r = json.loads(p.read_text())
         except (OSError, ValueError):
             return None
@@ -141,7 +163,9 @@ class AikidoCloud:
             findings = lambda sc: sum(int(g.get("sub_issues", 0)) for g in sc["groups"])
             rem = sr.get("remediation") or {}
             if last["phase"] == "after_remediation":
+                cats = set(last.get("categories") or [])
                 return {"state": "verified", "open_issues": last["grouped_issues_count"], "repo": sr.get("repository"), "repo_id": sr["repo_id"],
+                        "sast_and_dependencies": {"sast", "open_source"} <= cats, "scanned_sha": last.get("commit"), "scanned_at_unix": last.get("scanned_at_unix"),
                         "commit": last.get("commit"), "before": {"groups": first["grouped_issues_count"], "findings": findings(first)},
                         "detail": f"Aikido re-scan of {sr.get('repository')}: {last['grouped_issues_count']} open issue groups "
                                   f"(before: {first['grouped_issues_count']} groups / {findings(first)} findings)"}

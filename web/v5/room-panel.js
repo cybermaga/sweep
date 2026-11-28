@@ -1,5 +1,6 @@
 // SWEEP v10 · room panel: independent facts, original evidence, deterministic room actions (same validation + journal path as
 // reports, revision-checked), path result for this room, and manual assignments (local coordination records).
+
 const INTENTS = ['clear', 'locked', 'smoke', 'person', 'recheck'];
 
 export function render(ctx, el, { slot }) {
@@ -21,7 +22,7 @@ export function render(ctx, el, { slot }) {
     ${r.waypoints ? `<button class="btn small" id="rpRoute">${esc(t('showPath'))}</button>` : ''}</div>`;
   const ev = (z.evidence || []).map((e) => `<li><q>${esc(e.quote)}</q><span class="muted small"> · ${esc(e.callsign || 'console')} · ${esc(String(e.at || '').slice(11, 19))}${e.report_id ? ` · <span class="mono">${esc(e.report_id)}</span>` : ''}</span><div class="small">${esc((e.facts || []).join(' · '))}</div></li>`).join('');
   const asg = (v.assignments || []).filter((a) => a.slot === slot);
-  el.innerHTML = `<div class="eyebrow">${esc(t('roomOf')(fl ? fl.name : mz.floor, String(slot + 1).padStart(2, '0')))}</div>
+  safeFill(el, `<div class="eyebrow">${esc(t('roomOf')(fl ? fl.name : mz.floor, String(slot + 1).padStart(2, '0')))}</div>
     <h3 class="roomName">${esc(mz.name)}</h3>
     <div class="card"><div class="eyebrow">${esc(t('facts'))}</div><div class="facts">${facts}</div>${!z.smoke && !z.door ? `<p class="muted small">${esc(t('noFacts'))}</p>` : ''}
       ${z.observed_age_s != null ? `<p class="muted small mono">observed ${Math.round(z.observed_age_s)} s ago</p>` : ''}</div>
@@ -37,7 +38,7 @@ export function render(ctx, el, { slot }) {
       ${asg.map((a) => `<div class="asgRow" data-asg="${esc(a.id)}"><span>${esc(a.assignee)} · ${esc(t('tasks')[a.task] || a.task)} · <span class="mono">${esc(t('asgStates')[a.state])}</span></span>
         ${['assigned', 'acknowledged', 'reported'].includes(a.state) && !replay ? `<span class="row">${a.state === 'assigned' ? `<button class="btn tiny" data-to="acknowledged">${esc(t('markAck'))}</button>` : ''}${a.state !== 'reported' ? `<button class="btn tiny" data-to="reported">${esc(t('markReported'))}</button>` : ''}<button class="btn tiny" data-to="closed">${esc(t('close'))}</button><button class="btn tiny" data-to="cancelled">${esc(t('cancel'))}</button></span>` : ''}</div>`).join('')}
       <div class="row asgNew"><input id="asgWho" maxlength="24" value="Alpha" aria-label="${esc(t('assignee'))}"><select id="asgTask" aria-label="${esc(t('task'))}">${Object.entries(t('tasks')).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select><button class="btn small" id="asgGo" ${replay ? 'disabled' : ''}>${esc(t('assign'))}</button></div>
-      <p class="muted small">${esc(t('asgNote'))}</p></div>`;
+      <p class="muted small">${esc(t('asgNote'))}</p></div>`);
   el.querySelectorAll('[data-intent]').forEach((b) => b.addEventListener('click', () => intent(ctx, slot, b.dataset.intent, b)));
   const rr = el.querySelector('#rpRoute'); if (rr) rr.addEventListener('click', () => ctx.showRoute(slot));
   el.querySelector('[data-act="zoom"]').addEventListener('click', () => ctx.focusRoom(slot));

@@ -64,6 +64,7 @@ FILES = {
     "/r/receiver.css": WEB / "receiver/receiver.css",
     "/r/icon.svg": WEB / "receiver/icon.svg",
     "/js/sweep-core.js": WEB / "js/sweep-core.js",
+    "/js/safe-dom.js": WEB / "js/safe-dom.js",                       # shared allowlist markup builder (every page)
     "/vendor/ggwave.js": WEB / "vendor/ggwave.js",
     "/vendor/jsQR.js": NM / "jsqr/dist/jsQR.js",
     "/sweep-ca.cer": TLS / "sweep-ca.cer",

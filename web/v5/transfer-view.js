@@ -1,6 +1,7 @@
 // SWEEP · dedicated full-screen "Phone setup & snapshot transfer". Two DIFFERENT QR codes, never mixed: the SETUP QR only opens the receiver (no incident data);
 // the SIGNED DATA QR carries a signed last-known snapshot and is scanned inside the already prepared receiver. Delivery is never claimed from this screen.
 import { handoff as H, drawQr, prepare, playSound, statesHtml } from '/v5/handoff-panel.js';
+
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export function mountTransfer(ctx) {
@@ -10,7 +11,7 @@ export function mountTransfer(ctx) {
     const g = H.groups && H.view === 'groups' ? H.groups : null, fl = H.floor && (H.view === 'floor' || !H.groups) ? H.floor : null, st = H.status;
     const cur = g || fl || st; const exp = cur ? cur.expires_at - Math.floor(Date.now() / 1000) : null; const stale = cur && v && v.op_rev !== H.op_rev;
     const kind = g ? '16 logical zones · compact signed status (0x05)' : fl ? `Full floor · ${fl.n} rooms · signed snapshot v1` : st ? 'Signed status (0x05) · up to 16 rooms' : null;
-    root.innerHTML = `<div class="tvTop"><button class="btn" id="tvBack" type="button">← Back to building</button><h1>Phone setup &amp; snapshot transfer</h1></div>
+    safeFill(root, `<div class="tvTop"><button class="btn" id="tvBack" type="button">← Back to building</button><h1>Phone setup &amp; snapshot transfer</h1></div>
       <p class="tvWarn"><b>Two different QR codes.</b> The <b>setup QR</b> only opens the receiver app on a phone that is online. The <b>signed data QR</b> carries the last-known building status and is scanned <b>inside the prepared receiver</b>, even in airplane mode. Showing a QR or playing sound does not prove the phone received it.</p>
       <div class="tvGrid">
         <section class="tvCol" aria-labelledby="tv1"><div class="tvBadge setup">SETUP QR · no incident data</div><h2 id="tv1">1 · Set up the phone (once, while online)</h2>
@@ -27,7 +28,7 @@ export function mountTransfer(ctx) {
             <ol class="states" id="tvStates">${statesHtml(ctx)}</ol>`
           : `<p class="muted">No snapshot prepared yet. It is generated from the current committed revision (op ${v ? v.op_rev : '—'}, ${n} rooms).</p><button class="btn primary" id="tvPrep" type="button" ${H.busy ? 'disabled' : ''}>${H.busy ? 'Preparing the signed snapshot…' : 'Prepare signed snapshot'}</button>${H.limit ? `<p class="warn small">${esc(H.limit)}</p>` : ''}${H.floorWhy ? `<p class="warn small">${esc(H.floorWhy)}</p>` : ''}`}
           <ol class="tvSteps"><li>On the prepared phone press <i>Scan Data-QR</i> and point it at this code.</li><li>The phone shows <i>Verified on this phone</i> with revision, age and expiry — or says why it refused.</li><li>Delivery stays <b>unconfirmed</b> here until a human reports it; a return from the phone is only a pending proposal.</li></ol></section>
-      </div>`;
+      </div>`);
     root.querySelector('#tvBack').onclick = () => { root.hidden = true; document.getElementById('work').hidden = false; document.getElementById('strip').hidden = false; };
     const su = root.querySelector('#tvSetup'); if (su) drawQr(su, H.setup.receiver_url); const dd = root.querySelector('#tvData'); if (dd && cur) drawQr(dd, cur.payload);
     const pr = root.querySelector('#tvPrep'); if (pr) pr.onclick = async () => { const job = prepare(ctx, null); draw(); await job; if (!H.states.includes('shown')) H.states.push('shown'); if (ctx.process) ctx.process.share(H); draw(); };

@@ -3,7 +3,7 @@
 // background · denied mic → text · two phones at once · offline: saved on the phone, re-sent once · reload restores the saved draft ·
 // a door link preselects the room for voice · zero video requests.
 //   CONSOLE_URL=http://127.0.0.1:18194 RECEIVER_URL=https://127.0.0.1:18545 OUT=qa/radio WAV=/path/clip.wav node scripts/radio_voice_first.cjs
-const puppeteer = require(process.env.PUPPETEER || 'puppeteer-core'); const fs = require('fs'); const path = require('path');
+const puppeteer = require('puppeteer-core'); const fs = require('fs'); const path = require('path');
 const B = process.env.CONSOLE_URL || 'http://127.0.0.1:18194', RX = process.env.RECEIVER_URL || 'https://127.0.0.1:18545', OUT = process.env.OUT || 'qa/radio';
 const WAV = path.resolve(process.env.WAV);
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -124,7 +124,7 @@ const status = (pg) => pg.evaluate(() => [...document.querySelectorAll('#log li'
   const pr = await phone(b3, `${RX}/ptt#t=${await tok('Delta')}&v=${sha}&r=babylon_a1`);
   const chip = await poll(() => pr.evaluate(() => { const c = document.getElementById('roomChip'); return !c.hidden && c.textContent; }), 15000);
   await pr.screenshot({ path: `${OUT}/04-door-room-390.png` });
-  await hold(pr, 3000);
+  await hold(pr, 4500);   // a whole sentence: a clip cut mid-correction ("Correction, Babylon-") is correctly sent back as a question
   const dq = await poll(async () => { const it = (await items()).find((i) => i.callsign === 'Delta'); return it && it.status !== 'RECEIVED' && it.transcription.status !== 'PENDING' ? it : null; }, 60000, 800);
   note('door link: the radio shows “Room: Babylon A.1 · from the door” and the voice report carries that room to the Mac', /Babylon A\.1/.test(chip || '') && dq && dq.room_hint && dq.room_hint.name === 'Babylon A.1', { chip, hint: dq && dq.room_hint, transcript: dq && dq.transcript, items: dq && (dq.proposal.items || []).map((x) => x.name) });
   // 9b · the coordinator applies it → the phone shows the separate milestone “Applied to map”

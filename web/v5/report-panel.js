@@ -2,6 +2,7 @@
 // Input intent is explicit: this panel only ever writes reports; the assistant panel only ever asks questions.
 import { ConsoleAudio } from '/static/audio.js';
 
+
 const audio = new ConsoleAudio({});
 const F = { callsign: 'Alpha', transcript: '', original: null, input: 'type', lang: 'en', engine: null, proposal: null, busy: false, error: null, stale: false, rec: null };
 export const form = F;
@@ -13,7 +14,7 @@ export function render(ctx, el, args = {}) {
   if (args.prefill && el.dataset.prefilled !== args.prefill) { F.transcript = args.prefill; F.proposal = null; el.dataset.prefilled = args.prefill; }
   if (!F.engine) F.engine = engineDefault(ctx);
   if (!el.querySelector('#rpForm')) {
-    el.innerHTML = `<form id="rpForm" autocomplete="off">
+    safeFill(el, `<form id="rpForm" autocomplete="off">
       <label class="fld">${esc(t('reporter'))}<input id="rpCs" maxlength="24"></label>
       <p class="muted small" id="rpProv"></p>
       <div class="row seg" role="group"><button type="button" class="btn small" id="rpType"></button><button type="button" class="btn small" id="rpMic"></button>
@@ -23,7 +24,7 @@ export function render(ctx, el, args = {}) {
       <label class="fld">${esc(t('transcript'))}<textarea id="rpText" rows="4" maxlength="4000"></textarea></label>
       <p class="muted small" id="rpOrig" hidden></p>
       <div class="row"><button type="submit" class="btn primary" id="rpAnalyze"></button></div>
-    </form><div id="rpOut" aria-live="polite"></div>`;
+    </form><div id="rpOut" aria-live="polite"></div>`);
     const f = el.querySelector('#rpForm');
     f.addEventListener('submit', (e) => { e.preventDefault(); analyze(ctx, el); });
     el.querySelector('#rpCs').addEventListener('input', (e) => { F.callsign = e.target.value; prov(); });
@@ -60,15 +61,15 @@ export function render(ctx, el, args = {}) {
 function drawOut(ctx, el) {
   const { t, esc } = ctx; const out = el.querySelector('#rpOut'); if (!out) return;
   const p = F.proposal;
-  if (F.error) { out.innerHTML = `<div class="card bad"><p>${esc(F.error)}</p>${F.stale ? `<button class="btn" id="rpRe">${esc(t('analyze'))}</button>` : ''}</div>`; const b = out.querySelector('#rpRe'); if (b) b.addEventListener('click', () => analyze(ctx, el)); return; }
-  if (!p) { out.innerHTML = ''; return; }
+  if (F.error) { safeFill(out, `<div class="card bad"><p>${esc(F.error)}</p>${F.stale ? `<button class="btn" id="rpRe">${esc(t('analyze'))}</button>` : ''}</div>`); const b = out.querySelector('#rpRe'); if (b) b.addEventListener('click', () => analyze(ctx, el)); return; }
+  if (!p) { out.replaceChildren(); return; }
   const rows = p.items.map((i) => `<div class="delta" data-slot="${i.slot}"><b>${esc(i.name)}</b><span>${esc(t('insp')[i.before.inspection])} → <span class="st ins-${i.after.inspection}">${esc(t('insp')[i.after.inspection])}</span>
       ${i.after.smoke !== i.before.smoke ? ` · ${esc(i.after.smoke ? t('tags').smoke : 'smoke negated')}` : ''}${i.after.door !== i.before.door ? ` · ${esc(i.after.door === 'LOCKED' ? t('tags').door : 'door open')}` : ''}${i.correction ? ` · <i>${esc(t('correction'))}</i>` : ''}</span>
       <q class="small">${esc(i.quote)}</q></div>`).join('');
-  out.innerHTML = `<div class="card proposal st-${p.status}" id="rpCard"><div class="eyebrow">${esc(t('proposedNote'))}</div>
+  safeFill(out, `<div class="card proposal st-${p.status}" id="rpCard"><div class="eyebrow">${esc(t('proposedNote'))}</div>
     <p><b class="pstat">${esc(t('propStatus')[p.status])}</b> · <span class="mono small">${esc(p.engine)} · base op ${p.base_op_rev}</span></p>
     <q>${esc(p.transcript)}</q>${rows ? `<div class="deltas">${rows}</div>` : ''}${p.issue ? `<p class="warn">${esc(p.issue)}</p>` : ''}
-    <div class="row">${p.status === 'READY_TO_APPLY' ? `<button class="btn primary" id="rpApply">${esc(t('apply'))}</button>` : `<button class="btn" id="rpRecord">${esc(t('recordNoChange'))}</button>`}<button class="btn" id="rpCancel">${esc(t('cancelProposal'))}</button></div></div>`;
+    <div class="row">${p.status === 'READY_TO_APPLY' ? `<button class="btn primary" id="rpApply">${esc(t('apply'))}</button>` : `<button class="btn" id="rpRecord">${esc(t('recordNoChange'))}</button>`}<button class="btn" id="rpCancel">${esc(t('cancelProposal'))}</button></div></div>`);
   const a = out.querySelector('#rpApply'); if (a) a.addEventListener('click', () => commit(ctx, el));
   const r = out.querySelector('#rpRecord'); if (r) r.addEventListener('click', () => commit(ctx, el));
   out.querySelector('#rpCancel').addEventListener('click', () => { F.proposal = null; ctx.setProposal(null); drawOut(ctx, el); });

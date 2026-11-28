@@ -2,6 +2,7 @@
 // official map ONLY when the coordinator presses Apply on a valid proposal. Priority is a proposal for ordering, never a statement that facts are true.
 import { drawQr } from '/v5/handoff-panel.js';
 
+
 export const IB = { items: [], counts: { urgent: 0, review: 0, applied: 0, all: 0 }, filter: 'all', session: null, last: 0, error: null, link: null, open: null, audioUrl: {}, busy: false, seenSos: new Set() };
 const PRI = { P1: ['P1 · URGENT', '⚠'], P2: ['P2 · ROOM REPORT', '●'], P3: ['P3 · UNVERIFIED / GENERAL', '○'] };
 const ST = { RECEIVED: 'Received', PROPOSAL_READY: 'Proposal ready', NEEDS_REVIEW: 'Needs review', APPLIED: 'Applied', KEPT_UNVERIFIED: 'Kept unverified', CLARIFICATION_REQUESTED: 'Clarification requested', DISMISSED: 'Dismissed' };
@@ -35,13 +36,13 @@ const fmt = (iso) => (iso ? new Date(iso).toLocaleTimeString() : '');
 export function render(ctx, el) {
   const { store } = ctx; const v = store.view(); if (!v) return;
   const tabs = [['urgent', 'Urgent', IB.counts.urgent], ['review', 'Needs review', IB.counts.review], ['applied', 'Applied', IB.counts.applied], ['all', 'All', IB.counts.all]];
-  el.innerHTML = `<div class="seg ibTabs" role="tablist" aria-label="Inbox filter">${tabs.map(([k, l, n]) => `<button role="tab" aria-selected="${IB.filter === k}" aria-pressed="${IB.filter === k}" data-f="${k}">${l} ${n}</button>`).join('')}</div>
+  safeFill(el, `<div class="seg ibTabs" role="tablist" aria-label="Inbox filter">${tabs.map(([k, l, n]) => `<button role="tab" aria-selected="${IB.filter === k}" aria-pressed="${IB.filter === k}" data-f="${k}">${l} ${n}</button>`).join('')}</div>
     <p class="muted small" id="ibHonest">Reports come from individual phones (hold to speak or typed) and are stored on this computer. This is not a shared voice channel: nobody else hears them. Nothing below changes the map until you press Apply.${IB.error ? ` <b class="warn">Inbox unavailable: ${esc(IB.error)}</b>` : ''}</p>
     <details class="card" id="ibLink"${IB.link ? ' open' : ''}><summary>Field link for a phone (same Wi-Fi)</summary>
       <div class="row"><select id="ibRole" aria-label="Role"><option value="occupant">Occupant</option><option value="warden">Warden</option></select>
       <input id="ibCs" maxlength="24" placeholder="Callsign (self-declared)" aria-label="Callsign" style="flex:1;min-width:0"><button class="btn small" id="ibMk">Create link</button></div>
       ${IB.link ? `<canvas id="ibQr" width="260" height="260" class="qr small" aria-label="Field link QR"></canvas><p class="mono small sel">${esc(IB.link.url.replace(/#t=.*/, '#t=…'))}</p><p class="small muted">Expires ${new Date(IB.link.expires_at * 1000).toLocaleTimeString()} · scoped to this incident and role · the callsign is a label, not authentication. Needs trusted HTTPS on the phone for the microphone.</p>` : '<p class="small muted">The link carries a short-lived field token, never a coordinator credential.</p>'}</details>
-    <div id="ibList">${IB.items.length ? IB.items.map((it) => card(ctx, it)).join('') : empty()}</div>`;
+    <div id="ibList">${IB.items.length ? IB.items.map((it) => card(ctx, it)).join('') : empty()}</div>`);
   el.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => { IB.filter = b.dataset.f; poll(ctx).then(() => render(ctx, el)); }));
   const mk = el.querySelector('#ibMk'); if (mk) mk.addEventListener('click', () => mkLink(ctx, el));
   if (IB.link) drawQr(el.querySelector('#ibQr'), IB.link.url);

@@ -13,6 +13,8 @@ import argparse
 import base64
 import hashlib
 import json
+from pathlib import Path
+import tempfile
 import sys
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
@@ -63,11 +65,31 @@ def verify(doc: dict, pubkey: bytes | None, allow_self_key: bool = False) -> tup
     return not errs, errs
 
 
+def safe_record_path(raw: str, roots: list[Path]) -> Path:
+    """A regular .json file (no symlink, ≤ 10 MB) that resolves inside one of the allowed directories."""
+    p = Path(raw)
+    if p.is_symlink():
+        raise ValueError("record must not be a symlink")
+    p = p.resolve(strict=False)
+    if p.suffix.lower() != ".json" or not p.is_file():
+        raise ValueError("record must be an existing .json file")
+    if not any(p.is_relative_to(r.resolve()) for r in roots):
+        raise ValueError("record is outside the allowed directories (use --root)")
+    if p.stat().st_size > 10_000_000:
+        raise ValueError("record is too large")
+    return p
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("record"); ap.add_argument("--pubkey"); ap.add_argument("--allow-self-key", action="store_true")
+    ap.add_argument("--root", action="append", default=[], help="extra directory the record may be read from")
     a = ap.parse_args(argv)
-    doc = json.loads(open(a.record, encoding="utf-8").read())
+    try:
+        path = safe_record_path(a.record, [Path.cwd(), Path(tempfile.gettempdir()), *map(Path, a.root)])
+    except ValueError as e:
+        print(f"INVALID · {e}"); return 1
+    doc = json.loads(path.read_text(encoding="utf-8"))
     try:
         key = parse_key(a.pubkey) if a.pubkey else None
     except ValueError as e:

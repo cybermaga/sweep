@@ -2,6 +2,7 @@
 import { t, esc, lang } from '/atlas/i18n.js';
 import { roomIdentity, labelWidth, overlaps } from './room-labels.js';
 
+
 export function setPlanScale(host, action, selected, repaint) {
   const pane = host.querySelector('.plan-scroll');
   if (!pane) return;
@@ -81,10 +82,10 @@ export function renderPlan2d(host, manifest, geo, zones, opts = {}) {
     </g>`;
   }).join('');
   const feats = (G.features || []).map((f) => `<polygon class="feat k-${f.kind}" points="${P(f.poly)}"/>${f.kind === 'courtyard' ? `<text class="feat-t" x="${f.poly.reduce((a, q) => a + q[0], 0) / f.poly.length}" y="${f.poly.reduce((a, q) => a + q[1], 0) / f.poly.length}" text-anchor="middle" font-size="1.4">${lang() === 'ru' ? 'Двор' : 'Courtyard'}</text>` : ''}`).join('');
-  host.innerHTML = `<div class="plan-scroll"><svg style="width:${100*scale}%;height:${100*scale}%;display:block" viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}" preserveAspectRatio="xMidYMid meet" role="group" aria-label="${lang() === 'ru' ? 'План помещений' : 'Room plan'}" >
+  safeFill(host, `<div class="plan-scroll"><svg style="width:${100*scale}%;height:${100*scale}%;display:block" viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}" preserveAspectRatio="xMidYMid meet" role="group" aria-label="${lang() === 'ru' ? 'План помещений' : 'Room plan'}" >
     <defs><pattern id="hatch" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.4" height="1.4" fill="#faecce"/><line x1="0" y1="0" x2="0" y2="1.4" stroke="#c27a12" stroke-width="0.5"/></pattern>
     <pattern id="smoke" width="1.6" height="1.6" patternUnits="userSpaceOnUse"><circle cx=".8" cy=".8" r=".28" fill="#5f5a52" opacity=".55"/></pattern></defs>
-    ${G.site ? `<polygon class="site" points="${P(G.site)}"/>` : ''}${feats}${rooms}</svg></div>`;
+    ${G.site ? `<polygon class="site" points="${P(G.site)}"/>` : ''}${feats}${rooms}</svg></div>`);
   const pane = host.querySelector('.plan-scroll');
   pane.scrollLeft = previous[0]; pane.scrollTop = previous[1];
   host.querySelectorAll('.room').forEach((g) => {

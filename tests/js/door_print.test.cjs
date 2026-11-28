@@ -18,7 +18,7 @@ async function open(incident, successiveBindings) {
   nodes.sheet.append=page=>pages.push(page);
   nodes.sheet.replaceChildren=()=>{pages.length=0;};
   nodes.sheet.querySelectorAll=()=>[];
-  const sandbox={URL,URLSearchParams,location:{search:'?session='+incident},esc:String,
+  const sandbox={safeFill:(el,h)=>{el.innerHTML=String(h);},safeAppend:(el,h)=>{el.innerHTML=(el.innerHTML||'')+String(h);},safePrepend:(el,h)=>{el.innerHTML=String(h)+(el.innerHTML||'');},SweepDOM:{apiPath:(x)=>String(x)},URL,URLSearchParams,location:{search:'?session='+incident},esc:String,
     qrcode:()=>({addData(){},make(){},createSvgTag:()=>'<svg/>'}),
     document:{documentElement:{},querySelector:()=>({}),getElementById:id=>nodes[id],createElement:()=>({}),body:{classList:{toggle(){},remove(){}}}},
     window:{print:()=>calls.push('print'),addEventListener(){}},

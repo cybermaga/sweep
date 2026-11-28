@@ -1,6 +1,6 @@
 // SWEEP phones in headless Chrome (emulated viewports; NOT a physical iPhone). Field radio states + responder Prepare/Receive/Situation.
 //   CONSOLE_URL=http://127.0.0.1:18094 RECEIVER_URL=https://127.0.0.1:18445 OUT=qa/phone FAKE_WAV=/path/clip.wav node scripts/phone_acceptance.cjs
-const puppeteer = require(process.env.PUPPETEER || 'puppeteer-core');
+const puppeteer = require('puppeteer-core');
 const fs = require('fs');
 const B = process.env.CONSOLE_URL || 'http://127.0.0.1:18094', RX = process.env.RECEIVER_URL || 'https://127.0.0.1:18445', OUT = process.env.OUT || 'qa/phone';
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';

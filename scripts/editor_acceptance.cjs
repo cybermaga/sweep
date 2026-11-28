@@ -2,7 +2,7 @@
 // orbit and reopening. Optionally records one continuous clip (REC=1) via the Chrome screencast; the round cursor dot in the
 // clip is an injected overlay that marks where the scripted mouse is.
 //   CONSOLE_URL=http://127.0.0.1:18094 OUT=qa/editor IMG=/path/04-code-room-names.jpg REC=1 node scripts/editor_acceptance.cjs
-const puppeteer = require(process.env.PUPPETEER || 'puppeteer-core');
+const puppeteer = require('puppeteer-core');
 const fs = require('fs'); const path = require('path'); const { execFileSync } = require('child_process');
 const B = process.env.CONSOLE_URL || 'http://127.0.0.1:18094', OUT = process.env.OUT || 'qa/editor', IMG = process.env.IMG;
 const W = +(process.env.W || 1440), H = +(process.env.H || 900);

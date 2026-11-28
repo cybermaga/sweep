@@ -28,7 +28,7 @@ function fixture(saved, upload, fragment='t=credential') {
   win.sweepOutbox = {...outbox, put:async(scope,e)=>saved.set(e.idem,{...e,scope,busy:false}),
     load:async(scope)=>[...saved.values()].filter(r=>r.scope===scope), remove:async(_,id)=>saved.delete(id)};
   const timers = [];
-  const context = {window:win, document:doc, crypto:webcrypto, URLSearchParams, AbortController, Event, Date,
+  const context = {safeFill:(el,h)=>{el.innerHTML=String(h);},safeAppend:(el,h)=>{el.innerHTML=(el.innerHTML||'')+String(h);},safePrepend:(el,h)=>{el.innerHTML=String(h)+(el.innerHTML||'');},SweepDOM:{apiPath:(x)=>String(x)}, window:win, document:doc, crypto:webcrypto, URLSearchParams, AbortController, Event, Date,
     history:{replaceState(){}}, location:{hash:'#'+fragment,pathname:'/ptt',search:''}, Option:class {},
     setTimeout:(fn,ms)=>{timers.push({fn,ms});return timers.length;},clearTimeout(){},setInterval(){},clearInterval(){},
     fetch: async (url,options) => {

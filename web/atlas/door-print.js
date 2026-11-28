@@ -1,6 +1,7 @@
 import qrcode from '/vendor/qrcode.mjs';
 import {esc} from '/atlas/i18n.js';
 
+
 const query = new URLSearchParams(location.search);
 const ru = query.get('lang') === 'ru';
 const l = (en, rus) => ru ? rus : en;
@@ -56,10 +57,10 @@ async function load() {
   const first = query.get('room');
   const selected = zones.find(z=>z.id===first) || zones[0];
   if (!selected) throw new Error(l('No rooms in this floor.','В этом плане нет помещений.'));
-  el('room').innerHTML=zones.map(z=>'<option value="'+esc(z.id)+'">'+esc(z.name)+'</option>').join('');
+  safeFill(el('room'), zones.map(z=>'<option value="'+esc(z.id)+'">'+esc(z.name)+'</option>').join(''));
   for (let n=0;n<zones.length;n+=6) {
     const page = document.createElement('div'); page.className='sheet-page';
-    page.innerHTML=zones.slice(n,n+6).map(z=>card(z,state,base,join)).join('');
+    safeFill(page, zones.slice(n,n+6).map(z=>card(z,state,base,join)).join(''));
     el('sheet').append(page);
   }
   function select() {el('sheet').querySelectorAll('[data-id]').forEach(node=>node.classList.toggle('selected',node.dataset.id===el('room').value));}

@@ -1,6 +1,6 @@
 // SWEEP · Prepare a building, end to end in headless Chrome through the VISIBLE file picker (no network beyond this Mac).
 //   CONSOLE_URL=http://127.0.0.1:18094 OUT=qa/import IMG_DIR=/path/with/images node scripts/import_acceptance.cjs
-const puppeteer = require(process.env.PUPPETEER || 'puppeteer-core');
+const puppeteer = require('puppeteer-core');
 const fs = require('fs');
 const B = process.env.CONSOLE_URL || 'http://127.0.0.1:18094'; const OUT = process.env.OUT || 'qa/import'; const IMG = process.env.IMG_DIR;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

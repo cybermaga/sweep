@@ -1,5 +1,6 @@
 // SWEEP v10 · exact 2D plan: the same committed snapshot as the 3D view, fully operable by mouse and keyboard.
 // Rooms are the manifest rects (schematic units); doors / exits / stairs come from the operational profile only.
+
 const NS = 'http://www.w3.org/2000/svg';
 const GAP = 5;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -8,7 +9,7 @@ export function createPlan2d(host, manifest, profile, opts = {}) {
   const floors = [...manifest.floors].sort((a, b) => b.level - a.level);
   const api = { mode: '2d', floor: 'all', zones: [], extra: {}, route: null, t: opts.t || ((k) => k) };
   const svg = document.createElementNS(NS, 'svg'); svg.id = 'plan2d'; svg.setAttribute('role', 'group');
-  host.innerHTML = ''; host.append(svg);
+  host.replaceChildren(); host.append(svg);
   const bounds = (zs) => ({ x0: Math.min(...zs.map((z) => z.rect[0])), y0: Math.min(...zs.map((z) => z.rect[1])), x1: Math.max(...zs.map((z) => z.rect[0] + z.rect[2])), y1: Math.max(...zs.map((z) => z.rect[1] + z.rect[3])) });
   let layout = [];
   function computeLayout() {
@@ -108,7 +109,7 @@ export function createPlan2d(host, manifest, profile, opts = {}) {
       for (const s of segs) if (s.length > 1) h += `<polyline class="route ${r2.kind === 'shelter' ? 'shelter' : ''} ${r2.status === 'STALE_CONTEXT' ? 'stale' : ''}" points="${s.map((p) => p.join(',')).join(' ')}" marker-mid="url(#p2arrow)" marker-end="url(#p2arrow)"/>`;
       const p0 = r2.waypoints[0] && P(r2.waypoints[0][0], r2.waypoints[0][1], r2.waypoints[0][2]); if (p0) h += `<circle class="routeStart" cx="${p0[0]}" cy="${p0[1]}" r="0.45"/>`;
     }
-    svg.innerHTML = h;
+    safeFill(svg, h);
     for (const sl of api.spot || []) { const g = svg.querySelector(`.room[data-slot="${sl}"]`); if (g) g.classList.add('changed'); }
   }
   svg.addEventListener('click', (e) => { const g = e.target.closest('.room'); if (g) opts.onRoom && opts.onRoom(+g.dataset.slot); else opts.onEmpty && opts.onEmpty(); });
@@ -126,7 +127,7 @@ export function createPlan2d(host, manifest, profile, opts = {}) {
     return { x0: Math.min(...b.map((r) => r.left)) - hb.left, x1: Math.max(...b.map((r) => r.right)) - hb.left, y0: Math.min(...b.map((r) => r.top)) - hb.top, y1: Math.max(...b.map((r) => r.bottom)) - hb.top, w: hb.width, h: hb.height }; };
   api.floors = () => manifest.floors.map((f) => ({ id: f.id, name: f.name, level: f.level }));
   api.info = () => ({ floors: layout.length, rooms: svg.querySelectorAll('.room').length, doors: svg.querySelectorAll('.door').length, exits: svg.querySelectorAll('.exitTag').length, route: !!svg.querySelector('.route') });
-  api.destroy = () => { host.innerHTML = ''; };
+  api.destroy = () => { host.replaceChildren(); };
   api.cutaway = () => {};
   api.canvasPixels = () => svg.querySelectorAll('.room').length;
   return api;

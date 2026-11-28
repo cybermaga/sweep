@@ -5,6 +5,7 @@ import { esc, lang } from '/atlas/i18n.js';
 import { qrSvg } from '/atlas/sheets.js';
 import { createDraft3d } from '/atlas/draft3d.js';
 
+
 const L = (en, ru) => (lang() === 'ru' ? ru : en);
 const KINDS = ['room', 'service', 'courtyard', 'lift', 'stair', 'shaft', 'circulation', 'unidentified'];
 const KL = { room: ['room', 'комната'], service: ['service room', 'служебная'], courtyard: ['courtyard / void', 'двор / проём'], lift: ['lift core', 'лифты'], stair: ['stair', 'лестница'], shaft: ['shaft', 'шахта'], circulation: ['open circulation', 'проход'], unidentified: ['unidentified', 'не опознано'] };
@@ -24,9 +25,9 @@ export function openPrepare(ctx, draftId = null) {
     if (!document.getElementById(id)) { const css = document.createElement('link'); css.id = id; css.rel = 'stylesheet'; css.href = href; document.head.append(css); }
   }
   el.hidden = false;
-  el.innerHTML = `<section class="prep" role="dialog" aria-modal="true" aria-labelledby="pH">
+  safeFill(el, `<section class="prep" role="dialog" aria-modal="true" aria-labelledby="pH">
     <header class="prep-h"><button class="small-action" id="pClose" type="button">← ${esc(ctx.S.u ? L('Back to console', 'Назад к пульту') : L('Back to start', 'Назад к началу'))}</button><h1 id="pH">${esc(L('Prepare a building', 'Подготовка здания'))}</h1><ol class="prep-steps" id="pSteps"></ol></header>
-    <div class="prep-body" id="pBody"></div></section>`;
+    <div class="prep-body" id="pBody"></div></section>`);
   const P = { d: null, last: null, step: 'capture', sel: null, scene: null, t0: null, phone: null, poll: null, drag: null, mode: null, undo: [], redo: [], view: 'drawing', opacity: 70 }; window.__prep = P;
   const $ = (s) => el.querySelector(s);
   const panel = el.querySelector('.prep');
@@ -45,7 +46,7 @@ export function openPrepare(ctx, draftId = null) {
     exitInFlight = true;
     try {
       await flushEdits();
-      leaving = true; generation++; clearInterval(P.poll); releasePreview(); stopScene(); document.removeEventListener('keydown', keys); el.hidden = true; el.innerHTML = '';
+      leaving = true; generation++; clearInterval(P.poll); releasePreview(); stopScene(); document.removeEventListener('keydown', keys); el.hidden = true; el.replaceChildren();
       if (restore && !ctx.S.u) await ctx.startScreen();
       if (restore && opener?.isConnected && opener.offsetParent) opener.focus();
       return true;
@@ -56,7 +57,7 @@ export function openPrepare(ctx, draftId = null) {
   $('#pClose').focus();
   const steps = () => {
     const current = P.step === 'alignment' ? 'draft' : P.step === 'approved' ? 'draft' : P.step;
-    $('#pSteps').innerHTML = [['capture', L('1 Photo', '1 Фото')], ['corners', L('2 Frame drawing', '2 Рамка чертежа')], ['draft', L('3 Rooms & model', '3 Комнаты и модель')]].map(([k, label]) => `<li class="${current === k ? 'on' : ''}" ${current === k ? 'aria-current="step"' : ''}>${esc(label)}</li>`).join('');
+    safeFill($('#pSteps'), [['capture', L('1 Photo', '1 Фото')], ['corners', L('2 Frame drawing', '2 Рамка чертежа')], ['draft', L('3 Rooms & model', '3 Комнаты и модель')]].map(([k, label]) => `<li class="${current === k ? 'on' : ''}" ${current === k ? 'aria-current="step"' : ''}>${esc(label)}</li>`).join(''));
     panel.dataset.step = P.step;
     $('#pBody').scrollTop = 0;
   };
@@ -89,7 +90,7 @@ export function openPrepare(ctx, draftId = null) {
     if (!active() || phase !== generation) return;
     const last = P.last && drafts.drafts.find((d) => d.id === P.last.id);
     const hero = last ? `/api/plan/drafts/${last.id}/image/oriented` : '/atlas/source/code-room-plan.jpg';
-    $('#pBody').innerHTML = `<div class="ed-cap">
+    safeFill($('#pBody'), `<div class="ed-cap">
       <figure class="ed-hero" id="pPreview"><img ${last ? '' : 'class="ed-example-photo"'} src="${hero}" alt="${esc(last ? L('Your selected photo', 'Выбранное фото') : L('Example: photographed CODE floor plan, KALLE 1. OG', 'Пример: фото плана этажа CODE, KALLE 1. OG'))}">
         <figcaption>${esc(last ? `${L('Your photo', 'Ваше фото')} · ${last.filename}` : L('Example photo on this Mac · KALLE · CODE · 1. OG', 'Пример на этом Mac · KALLE · CODE · 1. OG'))}</figcaption></figure>
       <div class="ed-cap-side">
@@ -105,7 +106,7 @@ export function openPrepare(ctx, draftId = null) {
           <button class="small-action" id="pPreset" type="button">${esc(L('Open the prepared KALLE floor', 'Открыть готовый этаж KALLE'))} →</button>${last ? ` <button class="small-action" id="pSample" type="button">${esc(L('Use the example photo', 'Взять фото-пример'))}</button>` : ''}</div>
         <div id="pPhoneOut"></div>
         ${drafts.drafts.length ? `<h3>${esc(L('Drafts on this Mac', 'Черновики на этом Mac'))}</h3><div class="ed-drafts">${drafts.drafts.slice(0, 6).map((d) => `<button class="event-row" type="button" data-d="${d.id}"><span class="pri">${esc(d.status)}</span><div><b>${esc(d.filename)}</b><small>${esc(d.created_at)} · ${esc(d.origin)}${d.counts ? ` · ${d.counts.labels_matched} ${L('labels matched', 'надписей сопоставлено')} · ${d.counts.outlines_need_review} ${L('to review', 'на проверку')}` : ''}</small></div></button>`).join('')}</div>` : ''}
-      </div></div>`;
+      </div></div>`);
     $('#pFile').onchange = (e) => { const f = e.target.files[0]; if (f) upload(f); };
     el.querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => load(b.dataset.d); });
     if ($('#pResume')) $('#pResume').onclick = () => load(last.id);
@@ -125,31 +126,31 @@ export function openPrepare(ctx, draftId = null) {
   async function geminiScan(file) {
     const st = $('#pStatus');
     if (!window.confirm(L('This sends the photo to Google Gemini over the internet. Use it only for preparation, never during an incident. Continue?', 'Фото будет отправлено в Google Gemini через интернет. Только для подготовки, не во время происшествия. Продолжить?'))) return;
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { st.innerHTML = `<span class="warn">${esc(L('Gemini Vision takes JPEG, PNG or WebP', 'Gemini Vision принимает JPEG, PNG или WebP'))}</span>`; return; }
-    st.innerHTML = `<b>✦ ${esc(L('Gemini is reading the plan', 'Gemini читает план'))}…</b> ${esc(file.name)}`;
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { safeFill(st, `<span class="warn">${esc(L('Gemini Vision takes JPEG, PNG or WebP', 'Gemini Vision принимает JPEG, PNG или WebP'))}</span>`); return; }
+    safeFill(st, `<b>✦ ${esc(L('Gemini is reading the plan', 'Gemini читает план'))}…</b> ${esc(file.name)}`);
     const t0 = performance.now();
     try {
       const b64 = await new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => bad(r.error); r.readAsDataURL(file); });
       const out = await ctx.api('/api/manifests/from-image', { method: 'POST', body: JSON.stringify({ mime: file.type, image_b64: b64, allow_egress: true }) });
       const sess = await ctx.api('/api/sessions', { method: 'POST', body: JSON.stringify({ manifest: out.manifest }) });
-      st.innerHTML = `✦ ${esc(out.source)} · ${out.zones} ${esc(L('rooms validated', 'комнат проверено'))} · ${Math.round(performance.now() - t0)} ms`;
+      safeFill(st, `✦ ${esc(out.source)} · ${out.zones} ${esc(L('rooms validated', 'комнат проверено'))} · ${Math.round(performance.now() - t0)} ms`);
       location.href = '/?session=' + encodeURIComponent(sess.session_uuid);
-    } catch (e) { st.innerHTML = `<span class="warn">${esc(L('Gemini scan failed', 'Распознавание Gemini не удалось'))}: ${esc(e.message)}</span>`; }
+    } catch (e) { safeFill(st, `<span class="warn">${esc(L('Gemini scan failed', 'Распознавание Gemini не удалось'))}: ${esc(e.message)}</span>`); }
   }
   async function upload(file, attempt = 1) {
     const phase = ++generation; clearInterval(P.poll); releasePreview();
     const st = $('#pStatus'); P.t0 = performance.now();
     const img = $('#pPreview img');
     if (/^image\/(jpeg|png|webp)$/.test(file.type) && img) { img.classList.remove('ed-example-photo'); img.src = previewURL = URL.createObjectURL(file); $('#pPreview figcaption').textContent = file.name; }
-    st.innerHTML = `<b>${esc(L('Sending to this Mac', 'Передаю на этот Mac'))}…</b> ${esc(file.name)} · ${(file.size / 1e6).toFixed(1)} MB${/^image\/(jpeg|png|webp)$/.test(file.type) ? '' : ' · ' + esc(L('this browser cannot preview the format; the Mac decodes it', 'браузер не показывает этот формат; Mac декодирует его'))}`;
+    safeFill(st, `<b>${esc(L('Sending to this Mac', 'Передаю на этот Mac'))}…</b> ${esc(file.name)} · ${(file.size / 1e6).toFixed(1)} MB${/^image\/(jpeg|png|webp)$/.test(file.type) ? '' : ' · ' + esc(L('this browser cannot preview the format; the Mac decodes it', 'браузер не показывает этот формат; Mac декодирует его'))}`);
     try {
       const d = await ctx.api('/api/plan/drafts', { method: 'POST', body: await file.arrayBuffer(), headers: { 'Content-Type': 'application/octet-stream', 'X-Filename': encodeURIComponent(file.name).slice(0, 80) } });
       if (!active() || phase !== generation) return;
-      st.innerHTML = `${esc(L('Decoded locally', 'Декодировано локально'))} · ${Math.round(performance.now() - P.t0)} ms`;
+      safeFill(st, `${esc(L('Decoded locally', 'Декодировано локально'))} · ${Math.round(performance.now() - P.t0)} ms`);
       P.d = d; corners();
     } catch (e) {
       if (!active() || phase !== generation) return;
-      st.innerHTML = `<span class="warn">${esc(L('Not processed', 'Не обработано'))}: ${esc(e.message)}</span> <button class="small-action" id="pRetry" type="button">${esc(L('Retry', 'Повторить'))} (${attempt})</button>`;
+      safeFill(st, `<span class="warn">${esc(L('Not processed', 'Не обработано'))}: ${esc(e.message)}</span> <button class="small-action" id="pRetry" type="button">${esc(L('Retry', 'Повторить'))} (${attempt})</button>`);
       $('#pRetry').onclick = () => upload(file, attempt + 1);
     }
   }
@@ -159,7 +160,7 @@ export function openPrepare(ctx, draftId = null) {
       const known = new Set((await ctx.api('/api/plan/drafts')).drafts.map((d) => d.id));
       const r = await ctx.api('/api/plan/phone-link', { method: 'POST' });
       if (!active() || phase !== generation) return;
-      $('#pPhoneOut').innerHTML = r.url ? `<figure class="qr-block k-prep"><figcaption><span class="qr-badge">${esc(L('PLAN PHOTO LINK · preparation only', 'ССЫЛКА ДЛЯ ФОТО ПЛАНА · только подготовка'))}</span></figcaption>${qrSvg(r.url, 'q-prep')}<code class="qr-line">${esc(r.url.replace(/#t=.*/, '#t=…'))}</code><p class="small">${esc(L(`Open with the iPhone camera on the same Wi-Fi. Valid ${Math.round(r.expires_in_s / 60)} min, up to 5 photos, no incident data. The photo travels privately to this Mac over local HTTPS.`, `Откройте камерой iPhone в той же Wi-Fi. Действует ${Math.round(r.expires_in_s / 60)} мин, до 5 фото, без данных инцидента. Фото идёт только на этот Mac по локальному HTTPS.`))}</p><p class="small mono" id="pPhoneWait">${esc(L('waiting for a photo…', 'жду фото…'))}</p></figure>` : `<p class="warn">${esc(L('No LAN address for the receiver.', 'Нет адреса приёмника в сети.'))}</p>`;
+      safeFill($('#pPhoneOut'), r.url ? `<figure class="qr-block k-prep"><figcaption><span class="qr-badge">${esc(L('PLAN PHOTO LINK · preparation only', 'ССЫЛКА ДЛЯ ФОТО ПЛАНА · только подготовка'))}</span></figcaption>${qrSvg(r.url, 'q-prep')}<code class="qr-line">${esc(r.url.replace(/#t=.*/, '#t=…'))}</code><p class="small">${esc(L(`Open with the iPhone camera on the same Wi-Fi. Valid ${Math.round(r.expires_in_s / 60)} min, up to 5 photos, no incident data. The photo travels privately to this Mac over local HTTPS.`, `Откройте камерой iPhone в той же Wi-Fi. Действует ${Math.round(r.expires_in_s / 60)} мин, до 5 фото, без данных инцидента. Фото идёт только на этот Mac по локальному HTTPS.`))}</p><p class="small mono" id="pPhoneWait">${esc(L('waiting for a photo…', 'жду фото…'))}</p></figure>` : `<p class="warn">${esc(L('No LAN address for the receiver.', 'Нет адреса приёмника в сети.'))}</p>`);
       clearInterval(P.poll);
       P.poll = setInterval(async () => { const ds = (await ctx.api('/api/plan/drafts').catch(() => ({ drafts: [] }))).drafts; const n = ds.find((d) => !known.has(d.id) && d.origin === 'phone'); if (n && active() && phase === generation) { clearInterval(P.poll); load(n.id); } }, 2000);
     } catch (e) { ctx.toast(e.message, 'err'); }
@@ -179,14 +180,14 @@ export function openPrepare(ctx, draftId = null) {
     const phase = ++generation;
     P.step = 'corners'; steps(); const d = P.d; const W = d.oriented.w, H = d.oriented.h;
     let cs = d.corners_suggested.map((q) => [...q]); let rot = d.rotation_suggested || 0;
-    $('#pBody').innerHTML = `<div class="ed-frame"><div class="ed-frame-img"><div class="cimg" style="aspect-ratio:${W}/${H};--ar:${(W / H).toFixed(4)}"><img src="/api/plan/drafts/${d.id}/image/oriented" alt="${esc(L('Your photograph (EXIF orientation applied)', 'Ваше фото (с учётом EXIF-ориентации)'))}"><svg viewBox="0 0 ${W} ${H}" id="cSvg"><polygon id="cPoly" points=""/>${cs.map((_, i) => `<circle class="h" data-i="${i}" tabindex="0" aria-label="${esc(L('Frame corner', 'Угол рамки'))} ${i + 1}" r="${Math.max(W, H) / 60}"/>`).join('')}</svg></div></div>
+    safeFill($('#pBody'), `<div class="ed-frame"><div class="ed-frame-img"><div class="cimg" style="aspect-ratio:${W}/${H};--ar:${(W / H).toFixed(4)}"><img src="/api/plan/drafts/${d.id}/image/oriented" alt="${esc(L('Your photograph (EXIF orientation applied)', 'Ваше фото (с учётом EXIF-ориентации)'))}"><svg viewBox="0 0 ${W} ${H}" id="cSvg"><polygon id="cPoly" points=""/>${cs.map((_, i) => `<circle class="h" data-i="${i}" tabindex="0" aria-label="${esc(L('Frame corner', 'Угол рамки'))} ${i + 1}" r="${Math.max(W, H) / 60}"/>`).join('')}</svg></div></div>
       <aside class="ed-frame-side">${backButton(L('Back to photo', 'Назад к фото'))}
       <span class="ed-panel-kicker">${esc(L('STEP 02 · SOURCE', 'ШАГ 02 · ИСТОЧНИК'))}</span><h2>${esc(L('Frame the floor drawing', 'Выделите чертёж этажа'))}</h2>
       <p>${esc(L('Drag the four red handles to the corners of the drawing itself — leave out the legend, title block and neighbouring maps.', 'Перетащите четыре красных маркера в углы самого чертежа — без легенды, штампа и соседних схем.'))}</p>
       <div class="seg rot" role="group" aria-label="${esc(L('Rotation', 'Поворот'))}">${[0, 90, 180, 270].map((r) => `<button type="button" data-r="${r}" aria-pressed="${r === rot}">${r}°${r === d.rotation_suggested ? ' ★' : ''}</button>`).join('')}</div>
       <p class="small muted">★ ${esc(L('rotation where the text reads best (local OCR)', 'поворот, при котором текст читается лучше (локальный OCR)'))}</p>
       <button class="action-red" id="cGo" type="button">${esc(L('Straighten and read the plan', 'Выпрямить и прочитать план'))} →</button><div id="cSt" class="cap-status" aria-live="polite"></div>
-      <p class="small muted mono">${esc(L('suggested by', 'предложено'))} ${esc(d.corners_method)} · EXIF ${d.source.exif_orientation} · ${d.source.w}×${d.source.h}px · ${esc(d.source.mime)}</p></aside></div>`;
+      <p class="small muted mono">${esc(L('suggested by', 'предложено'))} ${esc(d.corners_method)} · EXIF ${d.source.exif_orientation} · ${d.source.w}×${d.source.h}px · ${esc(d.source.mime)}</p></aside></div>`);
     wireDraftBack('capture');
     const svg = $('#cSvg');
     const drawC = () => { $('#cPoly').setAttribute('points', cs.map((q) => q.join(',')).join(' ')); svg.querySelectorAll('.h').forEach((c) => { const i = +c.dataset.i; c.setAttribute('cx', cs[i][0]); c.setAttribute('cy', cs[i][1]); }); };
@@ -212,7 +213,7 @@ export function openPrepare(ctx, draftId = null) {
       try { const updated = await ctx.api(`/api/plan/drafts/${d.id}/rectify`, { method: 'POST', body: JSON.stringify({ corners: cs, rotation: rot }) }); if (!active() || phase !== generation) return; P.d = updated; P.d._clientMs = Math.round(performance.now() - t0); P.undo = []; P.redo = []; draft(); }
       catch (e) {
         if (!active() || phase !== generation) return;
-        $('#cSt').innerHTML = `<b>${esc(L('The Mac could not read this frame.', 'Mac не смог обработать этот фрагмент.'))}</b> ${esc(e.message)}<p>${esc(L('Move the handles closer to the drawing and press the button again, or choose another photo.', 'Подвиньте маркеры ближе к чертежу и нажмите кнопку ещё раз или выберите другое фото.'))}</p><button id="cOther" class="small-action" type="button">${esc(L('Choose another photo', 'Выбрать другое фото'))}</button> <button id="cPreset" class="small-action" type="button">${esc(L('Open prepared KALLE floor', 'Открыть готовый этаж KALLE'))}</button>`;
+        safeFill($('#cSt'), `<b>${esc(L('The Mac could not read this frame.', 'Mac не смог обработать этот фрагмент.'))}</b> ${esc(e.message)}<p>${esc(L('Move the handles closer to the drawing and press the button again, or choose another photo.', 'Подвиньте маркеры ближе к чертежу и нажмите кнопку ещё раз или выберите другое фото.'))}</p><button id="cOther" class="small-action" type="button">${esc(L('Choose another photo', 'Выбрать другое фото'))}</button> <button id="cPreset" class="small-action" type="button">${esc(L('Open prepared KALLE floor', 'Открыть готовый этаж KALLE'))}</button>`);
         $('#cGo').disabled = false; $('#cOther').onclick = capture; $('#cPreset').onclick = usePrepared;
       }
     };
@@ -227,7 +228,7 @@ export function openPrepare(ctx, draftId = null) {
     const ocrNote = d.ocr?.status === 'ocr_unavailable'
       ? L('Automatic reading was unavailable on this Mac. Type the names from the photo and trace missing outlines by hand.', 'Распознавание текста на этом Mac недоступно. Введите названия с фото и обведите пропущенные контуры вручную.')
       : d.ocr?.status === 'no_labels' ? L('No readable room names were found. Select an outline and type the name printed on the plan.', 'Названий не распознано. Выберите контур и введите название с плана.') : '';
-    $('#pBody').innerHTML = `<div class="ed" id="edRoot" data-view="${P.view}">
+    safeFill($('#pBody'), `<div class="ed" id="edRoot" data-view="${P.view}">
       <div class="ed-bar">
         ${backButton(L('Photos & drafts', 'Фото и черновики'))}
         <span class="ed-counts mono" id="dCounts">${esc(countsLine(d.counts))}</span>
@@ -261,7 +262,7 @@ export function openPrepare(ctx, draftId = null) {
             <div class="ed-ap-row"><label>${esc(L('Venue name', 'Название здания'))} <input id="dVen" maxlength="80" value="${esc(d.source.filename.replace(/\.[a-z]+$/i, ''))}"></label><label>${esc(L('Reviewer', 'Проверил'))} <input id="dRev" maxlength="60" placeholder="${esc(L('your name or role', 'имя или роль'))}"></label></div>
             <button class="action-red" id="dApprove" type="button">${esc(L('Approve floor model', 'Утвердить модель этажа'))}</button><div id="dApSt" class="small" role="status"></div><div id="dSaveSt" class="small" role="status"></div></div>
         </aside>
-      </div></div>`;
+      </div></div>`);
     wireDraftBack('capture');
     if ($('#dTpl')) $('#dTpl').onclick = usePrepared;
     $('#dOrig').onclick = showOriginal;
@@ -335,7 +336,7 @@ export function openPrepare(ctx, draftId = null) {
   function focusSel() { if (P.scene && P.sel) P.scene.focus(P.sel); }
   function showOriginal() {
     const o = document.createElement('div'); o.className = 'ed-origview'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', L('Original photo', 'Исходное фото'));
-    o.innerHTML = `<figure><img src="/api/plan/drafts/${P.d.id}/image/oriented" alt="${esc(L('Original photograph', 'Исходное фото'))}"><figcaption>${esc(P.d.source.filename)} · sha256 ${esc(P.d.source.sha256.slice(0, 12))}… · ${P.d.source.w}×${P.d.source.h}px · ${esc(L('kept unchanged on this Mac', 'хранится без изменений на этом Mac'))}</figcaption></figure><button class="small-action" type="button">${esc(L('Close', 'Закрыть'))}</button>`;
+    safeFill(o, `<figure><img src="/api/plan/drafts/${P.d.id}/image/oriented" alt="${esc(L('Original photograph', 'Исходное фото'))}"><figcaption>${esc(P.d.source.filename)} · sha256 ${esc(P.d.source.sha256.slice(0, 12))}… · ${P.d.source.w}×${P.d.source.h}px · ${esc(L('kept unchanged on this Mac', 'хранится без изменений на этом Mac'))}</figcaption></figure><button class="small-action" type="button">${esc(L('Close', 'Закрыть'))}</button>`);
     o.querySelector('button').onclick = () => o.remove(); o.onclick = (e) => { if (e.target === o) o.remove(); };
     panel.append(o); o.querySelector('button').focus();
   }
@@ -358,7 +359,7 @@ export function openPrepare(ctx, draftId = null) {
         + sel.poly.map((q, i) => `<circle class="vx" data-i="${i}" cx="${q[0]}" cy="${q[1]}" r="${sw * 7}"><title>${esc(L('Drag this boundary point', 'Тяните эту точку контура'))}</title></circle>`).join('');
     }
     if (sel) { const xs = sel.poly.map((q) => q[0]), ys = sel.poly.map((q) => q[1]); const [nm, code] = splitCode(titleCase(sel.name)); tag = `<g class="seltag" transform="translate(${Math.min(...xs)},${Math.min(...ys) - sw * 6})"><text font-size="${sw * 15}">${esc(nm || L('Unnamed', 'Без названия'))}<tspan font-size="${sw * 10}" dx="${sw * 5}">${esc(code ? code + ' · ' : '')}${esc(sel.id)}</tspan></text></g>`; }
-    svg.innerHTML = polys + labs + vx + tag;
+    safeFill(svg, polys + labs + vx + tag);
   }
   function drawList() {
     const d = P.d; if (!$('#dCounts')) return; $('#dCounts').textContent = countsLine(d.counts);
@@ -369,8 +370,8 @@ export function openPrepare(ctx, draftId = null) {
     const list = [...d.candidates].sort((a, b) => rank(a) - rank(b));
     const unpl = d.labels.filter((l) => l.role === 'unplaced' || l.role === 'outside-building');
     $('#dListN').textContent = `${d.candidates.filter(flagged).length} ${L('need review', 'на проверку')} · ${d.candidates.filter(needsReview).length} ${L('not accepted', 'не принято')} / ${d.candidates.length}`;
-    $('#dList').innerHTML = `<table class="clist"><tbody>${list.map((c) => `<tr class="${c.id === P.sel ? 'on' : ''} ${KCOL(c)}" data-row="${c.id}" tabindex="0"><td class="mono">${esc(c.id)}</td><td>${esc(titleCase(c.name) || '—')}</td><td class="small">${esc(STATE_L[stateOf(c)][lang() === 'ru' ? 1 : 0])}</td></tr>`).join('')}</tbody></table>
-      ${unpl.length ? `<p class="small"><b>${esc(L('Labels without an outline', 'Надписи без контура'))}</b> — ${esc(L('click the red box on the drawing to trace around it', 'нажмите красную рамку на чертеже, чтобы обвести'))}: ${unpl.map((l) => esc(l.text)).join(' · ')}</p>` : ''}`;
+    safeFill($('#dList'), `<table class="clist"><tbody>${list.map((c) => `<tr class="${c.id === P.sel ? 'on' : ''} ${KCOL(c)}" data-row="${c.id}" tabindex="0"><td class="mono">${esc(c.id)}</td><td>${esc(titleCase(c.name) || '—')}</td><td class="small">${esc(STATE_L[stateOf(c)][lang() === 'ru' ? 1 : 0])}</td></tr>`).join('')}</tbody></table>
+      ${unpl.length ? `<p class="small"><b>${esc(L('Labels without an outline', 'Надписи без контура'))}</b> — ${esc(L('click the red box on the drawing to trace around it', 'нажмите красную рамку на чертеже, чтобы обвести'))}: ${unpl.map((l) => esc(l.text)).join(' · ')}</p>` : ''}`);
     el.querySelectorAll('[data-row]').forEach((r) => { r.onclick = () => selectCand(r.dataset.row); r.onkeydown = (e) => { if (e.key === 'Enter') selectCand(r.dataset.row); }; });
   }
   function nextToReview(after) { const list = [...P.d.candidates.filter(flagged), ...P.d.candidates.filter((c) => needsReview(c) && !flagged(c))]; if (!list.length) return null; const i = list.findIndex((c) => c.id === after); return (list[i + 1] || list[0]).id; }
@@ -380,19 +381,19 @@ export function openPrepare(ctx, draftId = null) {
     if (roomTab) roomTab.textContent = c?.name ? L('Review', 'Проверка') + ' · ' + titleCase(c.name) : L('Room review', 'Карточка комнаты');
     if (!c) {
       const n = P.d.candidates.filter(needsReview).length;
-      box.innerHTML = `<p class="ed-kicker">${esc(L('Selected room', 'Выбранная комната'))}</p><h2 class="ed-name">${esc(n && !readOnly() ? L('Review the outlines', 'Проверка контуров') : L('Choose a room', 'Выберите комнату'))}</h2><p class="small muted">${esc(n && !readOnly() ? L('Start with a dashed outline. Compare it with the source, then accept it or adjust a corner.', 'Начните с пунктирного контура. Сверьте его с фото, затем примите или передвиньте угол.') : L('Select the room on the drawing or the 3D model to read its details.', 'Нажмите комнату на чертеже или в 3D-модели, чтобы открыть её карточку.'))}</p>${n && !readOnly() ? `<button class="action-red" id="eNext" type="button">${esc(L(`Review the next outline (${n} left)`, `Проверить следующий контур (осталось ${n})`))} →</button>` : ''}`;
+      safeFill(box, `<p class="ed-kicker">${esc(L('Selected room', 'Выбранная комната'))}</p><h2 class="ed-name">${esc(n && !readOnly() ? L('Review the outlines', 'Проверка контуров') : L('Choose a room', 'Выберите комнату'))}</h2><p class="small muted">${esc(n && !readOnly() ? L('Start with a dashed outline. Compare it with the source, then accept it or adjust a corner.', 'Начните с пунктирного контура. Сверьте его с фото, затем примите или передвиньте угол.') : L('Select the room on the drawing or the 3D model to read its details.', 'Нажмите комнату на чертеже или в 3D-модели, чтобы открыть её карточку.'))}</p>${n && !readOnly() ? `<button class="action-red" id="eNext" type="button">${esc(L(`Review the next outline (${n} left)`, `Проверить следующий контур (осталось ${n})`))} →</button>` : ''}`);
       if ($('#eNext')) $('#eNext').onclick = () => selectCand(nextToReview(null));
       return;
     }
     const st = stateOf(c); const [nm, code] = splitCode(titleCase(c.name));
     const action = readOnly() ? null : !c.name && ROOMISH.concat('unidentified').includes(c.kind) ? ['name', L('Type the name printed on the plan', 'Введите название с плана')] : c.review === 'proposed' ? ['accept', L('Accept this outline', 'Принять этот контур')] : ['next', L('Next outline to review', 'Следующий контур на проверку')];
-    box.innerHTML = `<p class="ed-kicker">${esc(L('Selected room', 'Выбранная комната'))}</p>
+    safeFill(box, `<p class="ed-kicker">${esc(L('Selected room', 'Выбранная комната'))}</p>
       <h2 class="ed-name">${esc(nm || L('Unnamed outline', 'Контур без названия'))}${code ? ` <small>${esc(code)}</small>` : ''}</h2>
       <p class="ed-meta"><span class="mono">${esc(c.id)}</span> · ${esc(KL[c.kind][lang() === 'ru' ? 1 : 0])} · <span class="ed-state s-${st}">${esc(STATE_L[st][lang() === 'ru' ? 1 : 0])}</span> · ${c.poly.length} ${esc(L('points', 'точек'))}</p>
       ${(c.issues || []).length ? `<p class="small warn">${esc(c.issues.join(' · '))}</p>` : c.suggestion ? `<p class="small muted">${esc(c.suggestion)}</p>` : ''}
       <div class="ed-fields"><input id="eName" value="${esc(c.name)}" maxlength="80" placeholder="${esc(L('room name as printed', 'название как на плане'))}" aria-label="${esc(L('Room name', 'Название комнаты'))}" ${readOnly() ? 'disabled' : ''}><select id="eKind" aria-label="${esc(L('Kind', 'Тип'))}" ${readOnly() ? 'disabled' : ''}>${KINDS.map((k) => `<option value="${k}" ${k === c.kind ? 'selected' : ''}>${esc(KL[k][lang() === 'ru' ? 1 : 0])}</option>`).join('')}</select></div>
       ${action ? `<button class="action-red" id="eAct" type="button">${esc(action[1])}${action[0] === 'name' ? '' : ' →'}</button> ` : ''}${!readOnly() && c.review !== 'rejected' ? `<button class="small-action" id="eRej" type="button">${esc(L('Reject outline', 'Отклонить контур'))}</button>` : ''}
-      <p class="small muted">${esc(readOnly() ? '' : L('Drag a white point to move the boundary; drag a small square to add a corner. The matching 3D wall follows.', 'Тяните белую точку, чтобы сдвинуть границу; квадратик добавляет угол. Стена в 3D следует за правкой.'))}</p>`;
+      <p class="small muted">${esc(readOnly() ? '' : L('Drag a white point to move the boundary; drag a small square to add a corner. The matching 3D wall follows.', 'Тяните белую точку, чтобы сдвинуть границу; квадратик добавляет угол. Стена в 3D следует за правкой.'))}</p>`);
     const id = c.id;
     if (readOnly()) return;
     $('#eName').onchange = (e) => { const k = cand(id); if (!k) return; mutate('rename', () => { k.name = e.target.value.trim(); if (k.kind === 'unidentified' && k.name) k.kind = 'room'; }); };
@@ -434,7 +435,7 @@ export function openPrepare(ctx, draftId = null) {
     clearTimeout(saveT);
     const s = $('#dSaveSt'); if (s) s.textContent = L('Saving on this Mac…', 'Сохраняю на этом Mac…');
     saveT = setTimeout(() => flushEdits().then(() => { const t = $('#dSaveSt'); if (t) t.textContent = L('Saved on this Mac', 'Сохранено на этом Mac') + ` · ${new Date().toLocaleTimeString()}`; })
-      .catch((e) => { const t = $('#dSaveSt'); if (t) { t.innerHTML = `<span class="warn">${esc(L('Edit not saved', 'Правка не сохранена'))}: ${esc(e.message)}</span> <button class="small-action" type="button" id="dSaveRetry">${esc(L('Retry save', 'Сохранить ещё раз'))}</button>`; $('#dSaveRetry').onclick = () => commit('retry'); } }), 250);
+      .catch((e) => { const t = $('#dSaveSt'); if (t) { safeFill(t, `<span class="warn">${esc(L('Edit not saved', 'Правка не сохранена'))}: ${esc(e.message)}</span> <button class="small-action" type="button" id="dSaveRetry">${esc(L('Retry save', 'Сохранить ещё раз'))}</button>`); $('#dSaveRetry').onclick = () => commit('retry'); } }), 250);
   }
   function flushEdits() {
     clearTimeout(saveT);
@@ -455,7 +456,7 @@ export function openPrepare(ctx, draftId = null) {
     const a = s && c ? s.anchor(c.id) : null;
     if (!a) { tag.hidden = true; return; }
     const [nm, code] = splitCode(titleCase(c.name));
-    tag.hidden = false; tag.innerHTML = `<span><b>${esc(nm || L('Unnamed', 'Без названия'))}</b> <small>${esc(code ? code + ' · ' : '')}${esc(c.id)}</small></span>`;
+    tag.hidden = false; safeFill(tag, `<span><b>${esc(nm || L('Unnamed', 'Без названия'))}</b> <small>${esc(code ? code + ' · ' : '')}${esc(c.id)}</small></span>`);
     tag.style.transform = `translate(${Math.round(a.x)}px, ${Math.round(a.y)}px)`;
   }
   function draw3d() {
@@ -479,42 +480,42 @@ export function openPrepare(ctx, draftId = null) {
     if (!ds.length) { ctx.toast(L('Straighten a second photo first (e.g. the posted escape plan).', 'Сначала выпрямите второе фото (например, план эвакуации).')); return; }
     stopScene(); P.step = 'alignment'; steps();
     const st = { other: ds[0].id, pairs: [], checks: [], pend: null, check: false, res: null };
-    $('#pBody').innerHTML = `<div class="align"><div class="al-h"><button class="small-action" id="alBack" type="button">← ${esc(L('Back to draft', 'Назад к черновику'))}</button>
+    safeFill($('#pBody'), `<div class="align"><div class="al-h"><button class="small-action" id="alBack" type="button">← ${esc(L('Back to draft', 'Назад к черновику'))}</button>
       <label>${esc(L('Second photo', 'Второе фото'))} <select id="alOther">${ds.map((d) => `<option value="${d.id}">${esc(d.filename)} · ${esc(d.status)}</option>`).join('')}</select></label>
       <label class="small"><input type="checkbox" id="alChk"> ${esc(L('next pair is an independent validation check', 'следующая пара — независимая проверка'))}</label>
       <span class="mono small" id="alN"></span><button class="action-paper" id="alGo" type="button">${esc(L('Compute registration', 'Рассчитать совмещение'))}</button></div>
       <p class="small">${esc(L('Click an identifiable point on the left photo, then the same point on the right one (a corner of the courtyard, a lift core, a stair). At least four points spread over the drawing; add a few more as independent checks.', 'Нажмите узнаваемую точку слева, затем ту же точку справа (угол двора, лифтовое ядро, лестница). Не менее четырёх точек по всему чертежу; добавьте несколько независимых проверочных.'))}</p>
-      <div class="al-two"><div class="dimg" id="alA"><img src="/api/plan/drafts/${A.id}/image/rectified" alt="A"><svg viewBox="0 0 ${A.transform.rectified.w} ${A.transform.rectified.h}"></svg></div><div class="dimg" id="alB"></div></div><div id="alRes"></div></div>`;
+      <div class="al-two"><div class="dimg" id="alA"><img src="/api/plan/drafts/${A.id}/image/rectified" alt="A"><svg viewBox="0 0 ${A.transform.rectified.w} ${A.transform.rectified.h}"></svg></div><div class="dimg" id="alB"></div></div><div id="alRes"></div></div>`);
     $('#alBack').onclick = () => draft();
     $('#alChk').onchange = (e) => { st.check = e.target.checked; };
     const loadB = async () => { const tk = (st.load = (st.load || 0) + 1); const B = await ctx.api(`/api/plan/drafts/${st.other}`); if (!active() || phase !== generation || tk !== st.load) return; st.B = B; st.pairs = []; st.checks = []; st.pend = null;
-      $('#alB').innerHTML = `<img src="/api/plan/drafts/${B.id}/image/rectified" alt="B"><svg viewBox="0 0 ${B.transform.rectified.w} ${B.transform.rectified.h}"></svg>`; wire($('#alB svg'), 'b'); drawPts(); };
+      safeFill($('#alB'), `<img src="/api/plan/drafts/${B.id}/image/rectified" alt="B"><svg viewBox="0 0 ${B.transform.rectified.w} ${B.transform.rectified.h}"></svg>`); wire($('#alB svg'), 'b'); drawPts(); };
     $('#alOther').onchange = (e) => { st.other = e.target.value; loadB(); };
     const pt = (svg, e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return [Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10]; };
     function wire(svg, side) { svg.addEventListener('click', (e) => { const q = pt(svg, e); if (side === 'a') { st.pend = q; } else if (st.pend) { (st.check ? st.checks : st.pairs).push({ a: st.pend, b: q, name: `${st.check ? 'check' : 'pair'} ${(st.check ? st.checks : st.pairs).length + 1}` }); st.pend = null; } drawPts(); }); }
     function drawPts() {
       const r = Math.max(A.transform.rectified.w, A.transform.rectified.h) / 110;
       const mk = (side) => [...st.pairs.map((p, i) => [p, i + 1, 'pp']), ...st.checks.map((p, i) => [p, 'c' + (i + 1), 'pc'])].map(([p, n, c]) => `<g class="${c}"><circle cx="${p[side][0]}" cy="${p[side][1]}" r="${r}"/><text x="${p[side][0] + r * 1.3}" y="${p[side][1] - r}" font-size="${r * 2.2}">${n}</text></g>`).join('');
-      $('#alA svg').innerHTML = mk('a') + (st.pend ? `<circle class="pend" cx="${st.pend[0]}" cy="${st.pend[1]}" r="${r}"/>` : '');
-      if ($('#alB svg')) $('#alB svg').innerHTML = mk('b');
+      safeFill($('#alA svg'), mk('a') + (st.pend ? `<circle class="pend" cx="${st.pend[0]}" cy="${st.pend[1]}" r="${r}"/>` : ''));
+      if ($('#alB svg')) safeFill($('#alB svg'), mk('b'));
       $('#alN').textContent = `${st.pairs.length} ${L('pairs', 'пар')} · ${st.checks.length} ${L('checks', 'проверок')}${st.pend ? ' · ' + L('now click the same point on the right', 'теперь та же точка справа') : ''}`;
     }
     wire($('#alA svg'), 'a'); await loadB();
     const show = (res) => {
       const Bw = res.b_size[0], Bh = res.b_size[1], Aw = res.a_size[0], Ah = res.a_size[1]; const H = res.H_b_to_a;
       const m3 = [H[0][0], H[1][0], 0, H[2][0], H[0][1], H[1][1], 0, H[2][1], 0, 0, 1, 0, H[0][2], H[1][2], 0, H[2][2]].map((v) => +v.toFixed(10)).join(',');
-      $('#alRes').innerHTML = `<div class="al-out"><p class="mono small">${esc(L('fit', 'точность'))} RMS ${res.fit_rms_px} px · max ${res.fit_max_px} px · ${esc(L('reflection', 'отражение'))}: ${res.reflection ? L('YES — check point order', 'ДА — проверьте порядок точек') : L('no', 'нет')} · ${esc(L('validation', 'проверка'))}: ${res.validation.length ? res.validation.map((v) => `${esc(v.name)} ${v.error_px} px`).join(', ') : esc(L('no independent checks yet — uncertainty unknown', 'независимых проверок нет — неопределённость неизвестна'))} · ${esc(L('review', 'статус'))}: <b>${esc(res.review)}</b></p>
+      safeFill($('#alRes'), `<div class="al-out"><p class="mono small">${esc(L('fit', 'точность'))} RMS ${res.fit_rms_px} px · max ${res.fit_max_px} px · ${esc(L('reflection', 'отражение'))}: ${res.reflection ? L('YES — check point order', 'ДА — проверьте порядок точек') : L('no', 'нет')} · ${esc(L('validation', 'проверка'))}: ${res.validation.length ? res.validation.map((v) => `${esc(v.name)} ${v.error_px} px`).join(', ') : esc(L('no independent checks yet — uncertainty unknown', 'независимых проверок нет — неопределённость неизвестна'))} · ${esc(L('review', 'статус'))}: <b>${esc(res.review)}</b></p>
         <label class="small">${esc(L('Blend', 'Смешение'))} <input type="range" id="alBlend" min="0" max="100" value="50"></label> <label class="small">${esc(L('Wipe', 'Шторка'))} <input type="range" id="alWipe" min="0" max="100" value="100"></label>
         <button class="small-action" id="alAcc" type="button">${esc(L('Accept this alignment', 'Принять совмещение'))}</button><button class="small-action" id="alRej" type="button">${esc(L('Keep layers independent', 'Оставить слои раздельными'))}</button>
         <p class="small muted">${esc(res.note)}</p>
-        <div class="al-ov" id="alOv"><div class="al-in" style="width:${Aw}px;height:${Ah}px"><img src="/api/plan/drafts/${A.id}/image/rectified" style="width:${Aw}px;height:${Ah}px" alt=""><img id="alWarp" src="/api/plan/drafts/${st.other}/image/rectified" style="width:${Bw}px;height:${Bh}px;transform-origin:0 0;transform:matrix3d(${m3});opacity:.5" alt=""></div></div></div>`;
+        <div class="al-ov" id="alOv"><div class="al-in" style="width:${Aw}px;height:${Ah}px"><img src="/api/plan/drafts/${A.id}/image/rectified" style="width:${Aw}px;height:${Ah}px" alt=""><img id="alWarp" src="/api/plan/drafts/${st.other}/image/rectified" style="width:${Bw}px;height:${Bh}px;transform-origin:0 0;transform:matrix3d(${m3});opacity:.5" alt=""></div></div></div>`);
       const fit = () => { const o = $('#alOv'); const k = o.clientWidth / Aw; o.querySelector('.al-in').style.transform = `scale(${k})`; o.style.height = `${Ah * k}px`; }; fit();
       $('#alBlend').oninput = (e) => { $('#alWarp').style.opacity = e.target.value / 100; };
       $('#alWipe').oninput = (e) => { $('#alWarp').style.clipPath = `inset(0 ${100 - e.target.value}% 0 0)`; };
       const decide = async (rv) => { try { const r2 = await ctx.api(`/api/plan/drafts/${A.id}/align`, { method: 'POST', body: JSON.stringify({ other: st.other, pairs: st.pairs, checks: st.checks, review: rv }) }); show(r2); ctx.toast(rv === 'accepted' ? L('Alignment accepted for this layer pair', 'Совмещение принято') : L('Layers kept independent', 'Слои оставлены раздельными')); } catch (e) { ctx.toast(e.message, 'err'); } };
       $('#alAcc').onclick = () => decide('accepted'); $('#alRej').onclick = () => decide('rejected');
     };
-    $('#alGo').onclick = async () => { try { st.res = await ctx.api(`/api/plan/drafts/${A.id}/align`, { method: 'POST', body: JSON.stringify({ other: st.other, pairs: st.pairs, checks: st.checks }) }); show(st.res); } catch (e) { $('#alRes').innerHTML = `<p class="warn">${esc(e.message)}</p>`; } };
+    $('#alGo').onclick = async () => { try { st.res = await ctx.api(`/api/plan/drafts/${A.id}/align`, { method: 'POST', body: JSON.stringify({ other: st.other, pairs: st.pairs, checks: st.checks }) }); show(st.res); } catch (e) { safeFill($('#alRes'), `<p class="warn">${esc(e.message)}</p>`); } };
     window.__align = st;
   }
   async function approve() {
@@ -524,14 +525,14 @@ export function openPrepare(ctx, draftId = null) {
       const r = await ctx.api(`/api/plan/drafts/${P.d.id}/approve`, { method: 'POST', body: JSON.stringify({ reviewer: $('#dRev').value.trim(), venue_name: $('#dVen').value.trim() }) });
       P.step = 'approved'; steps(); stopScene();
       const v = r.version;
-      $('#pBody').innerHTML = `<div class="approved"><h2>${esc(L('Floor model approved', 'Модель этажа утверждена'))} · ${esc(r.manifest.name)} · v${v.version}</h2>
+      safeFill($('#pBody'), `<div class="approved"><h2>${esc(L('Floor model approved', 'Модель этажа утверждена'))} · ${esc(r.manifest.name)} · v${v.version}</h2>
         <p class="mono small">${r.manifest.zones.length} ${esc(L('rooms', 'комнат'))} · manifest ${esc(v.manifest_sha256.slice(0, 16))}… · ${esc(L('source', 'источник'))} ${esc(v.source_sha256.slice(0, 12))}… · ${esc(L('reviewer', 'проверил'))} ${esc(v.reviewer)} · ${esc(v.created_at)} · ${v.corrections.length} ${esc(L('recorded steps/corrections', 'записанных шагов/правок'))}</p>
         <p class="small">${esc(L('Approval covers names and outlines only. Routes, exits and shelters for this building are not reviewed, so routing stays unavailable. Floors outside the photo are unknown. Units are uncalibrated.', 'Утверждены только названия и контуры. Маршруты, выходы и укрытия не проверены, поэтому маршрутизация недоступна. Этажи вне фото неизвестны. Масштаб не откалиброван.'))}</p>
         <p class="small warn">${esc(L('Responder phones need this plan before going offline: the compact 16-sector handoff exists only for KALLE; for this building the receiver must be provisioned separately (“receiver needs this plan”).', 'Телефонам спасателей этот план нужен до отключения сети: компактная передача по 16 секторам есть только для KALLE; для этого здания приёмник нужно подготовить отдельно («приёмнику нужен этот план»).'))}</p>
-        <div class="row"><button class="action-red" id="apLive" type="button">${esc(L('Open a live incident on this plan', 'Открыть инцидент на этом плане'))}</button><button class="action-paper" id="apDrill" type="button">${esc(L('Open a drill on this plan', 'Открыть учения на этом плане'))}</button></div></div>`;
+        <div class="row"><button class="action-red" id="apLive" type="button">${esc(L('Open a live incident on this plan', 'Открыть инцидент на этом плане'))}</button><button class="action-paper" id="apDrill" type="button">${esc(L('Open a drill on this plan', 'Открыть учения на этом плане'))}</button></div></div>`);
       const go = async (sim) => { const s = await ctx.api('/api/sessions', { method: 'POST', body: JSON.stringify({ plan: `${v.plan_id}/v${v.version}`, ...(sim ? { simulation: true } : {}) }) }); if (await leave(false)) await ctx.openIncident(s.session_uuid); };
       $('#apLive').onclick = () => go(false); $('#apDrill').onclick = () => go(true);
-    } catch (e) { st.innerHTML = `<span class="warn">${esc(e.message)}</span>`; }
+    } catch (e) { safeFill(st, `<span class="warn">${esc(e.message)}</span>`); }
     finally { button.disabled = false; }
   }
   if (draftId) load(draftId); else capture();

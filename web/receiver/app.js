@@ -1,6 +1,7 @@
 /* SWEEP receiver (iPhone Safari, airplane mode). No backend: packets arrive by sound, QR or paste. */
 (function () {
   'use strict';
+
   const C = window.SweepCore;
   const $ = (id) => document.getElementById(id);
   const INSP = { 0: 'NO_REPORT', 1: 'REPORTED_CLEAR', 2: 'REPORTED_CLEAR', 3: 'UNCONFIRMED', 4: 'UNCONFIRMED', 5: 'UNCONFIRMED', 6: 'PERSON_INSIDE' };
@@ -44,7 +45,7 @@
       for (const id of idx.presets) { try { await addManifest(await (await fetch(`manifests/${id}.json`)).json(), 'preset'); } catch (e) { console.warn('manifest', id, e); } }
     } catch { /* offline and not cached: fall back to IndexedDB */ }
     R.manifests = await idbAll('manifests');
-    const sel = $('venue'); sel.innerHTML = '';
+    const sel = $('venue'); sel.replaceChildren();
     for (const r of R.manifests) { const o = document.createElement('option'); o.value = r.sha; o.textContent = `${r.manifest.name} · ${r.manifest.zones.length} zones · 0x${r.site_hash.toString(16).padStart(4, '0')}`; sel.append(o); }
     const cur = await idbGet('meta', 'current');
     const first = idx0 && R.manifests.find((r) => r.manifest.site_id === idx0);        // Round 11: first preset (Delta Campus) is the default venue
@@ -127,9 +128,9 @@
     // code 6: emergency rescue banner on top of everything (one per casualty zone)
     const pins = m.zones.filter((z) => codes[z.slot] === 6);
     const rb = $('rescue'); rb.hidden = !pins.length;
-    rb.innerHTML = pins.map((z) => { const fl = m.floors.find((f) => f.id === z.floor); return `<div class="rb">🚨 PERSON INSIDE: ${esc(z.name.toUpperCase())}<small>${esc(fl ? fl.name : z.floor)} · rescue needed · code 6</small></div>`; }).join('');
+    safeFill(rb, pins.map((z) => { const fl = m.floors.find((f) => f.id === z.floor); return `<div class="rb">🚨 PERSON INSIDE: ${esc(z.name.toUpperCase())}<small>${esc(fl ? fl.name : z.floor)} · rescue needed · code 6</small></div>`; }).join(''));
     // isometric mini map per floor (confirmed rooms extruded, locked rooms amber with a lock)
-    const map = $('map'); map.innerHTML = '';
+    const map = $('map'); map.replaceChildren();
     const iso = (x, z, y = 0) => [((x - z) * 0.866).toFixed(2), ((x + z) * 0.5 - y).toFixed(2)];
     for (const f of m.floors.slice().sort((a, b) => b.level - a.level)) {
       const zs = m.zones.filter((z) => z.floor === f.id); if (!zs.length) continue;
@@ -161,21 +162,21 @@
         const fs = Math.min(0.5, (w * 0.95) / (z.name.length * 0.55));
         s += `<text x="${tx}" y="${(+ty + 0.2).toFixed(2)}" font-size="${fs.toFixed(3)}" text-anchor="middle" fill="${c === 0 ? '#56645E' : '#151C19'}" font-family="Menlo,monospace">${esc(z.name.toUpperCase())}</text>`;
       }
-      map.insertAdjacentHTML('beforeend', `<figure><figcaption>${esc(f.name.toUpperCase())}</figcaption>${s}</svg></figure>`);
+      safeAppend(map, `<figure><figcaption>${esc(f.name.toUpperCase())}</figcaption>${s}</svg></figure>`);
     }
     // Delta Diff summary right under the notice
-    const dl = $('deltaList'); dl.innerHTML = '';
+    const dl = $('deltaList'); dl.replaceChildren();
     const diffs = R.diff ? m.zones.filter((z) => R.diff.prev[z.slot] !== codes[z.slot]) : [];
     $('delta').hidden = !diffs.length;
     document.querySelector('#delta .dhead').textContent = R.diff && R.diff.first ? 'Δ FIRST SNAPSHOT ON THIS PHONE (vs empty plan)' : 'Δ CHANGES SINCE LAST SNAPSHOT';
     for (const z of diffs) {
       const li = document.createElement('li'); const c = codes[z.slot];
-      li.innerHTML = '<b></b>: <span class="from"></span> → <span></span>';
+      safeFill(li, '<b></b>: <span class="from"></span> → <span></span>');
       li.querySelector('b').textContent = z.name.toUpperCase(); li.querySelector('.from').textContent = LABEL[R.diff.prev[z.slot]];
       const to = li.lastElementChild; to.textContent = LABEL[c]; to.className = 'to-' + INSP[c]; dl.append(li);
     }
     // zone list (changed first)
-    const ol = $('zones'); ol.innerHTML = '';
+    const ol = $('zones'); ol.replaceChildren();
     const order = m.zones.slice().sort((a, b) => (R.diff ? (R.diff.prev[b.slot] !== codes[b.slot]) - (R.diff.prev[a.slot] !== codes[a.slot]) : 0) || a.slot - b.slot);
     for (const z of order) {
       const c = codes[z.slot]; const li = document.createElement('li');
@@ -183,7 +184,7 @@
       if (changed) li.className = 'changed' + (INSP[c] === 'REPORTED_CLEAR' ? ' toClear' : c === 6 ? ' toPerson' : '');
       const fl = m.floors.find((f) => f.id === z.floor);
       const star = snap && (snap.delta[0] === z.slot || snap.delta[1] === z.slot) ? ' ★' : '';
-      li.innerHTML = `<span class="nm"></span><span class="st s-${INSP[c]}"></span><span class="fl"></span>`;
+      safeFill(li, `<span class="nm"></span><span class="st s-${INSP[c]}"></span><span class="fl"></span>`);
       li.querySelector('.nm').textContent = z.name + star; li.querySelector('.st').textContent = LABEL[c]; li.querySelector('.fl').textContent = fl ? fl.name : z.floor;
       if (changed) { const d = document.createElement('span'); d.className = 'df'; d.textContent = `Δ ${LABEL[R.diff.prev[z.slot]]} → ${LABEL[c]}`; li.append(d); }
       ol.append(li);

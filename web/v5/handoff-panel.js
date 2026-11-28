@@ -3,6 +3,7 @@
 import qrcode from '/vendor/qrcode.mjs';
 import { ConsoleAudio } from '/static/audio.js';
 
+
 const audio = new ConsoleAudio({});
 const H = { setup: null, status: null, context: null, op_rev: null, step: 1, states: [], sound: null, demo: null, receiptOperator: false, limit: null, floor: null, floorWhy: null, groups: null, view: 'groups', busy: false, cam: null };
 export const handoff = H;
@@ -51,7 +52,7 @@ export function render(ctx, el) {
         <p class="small ${exp != null && exp <= 0 ? 'warn' : 'muted'}" id="hoExp">${exp != null ? esc(exp > 0 ? t('expires')(`${Math.floor(exp / 60)}:${String(exp % 60).padStart(2, '0')}`) : t('expired')) : ''}</p>
         <div class="row"><button class="btn small" id="hoBig" ${curPayload ? '' : 'disabled'}>${esc(t('enlarge'))}</button><button class="btn small" id="hoOp">${esc(t('receiptOperator'))}</button></div>
         <ol class="states" id="hoStates">${statesHtml(ctx)}</ol>` : (H.floorWhy ? `<p class="warn" id="hoFloorWhy">${esc(H.floorWhy)}</p>` : '');
-  el.innerHTML = `
+  safeFill(el, `
     <button class="btn primary" id="hoFull" type="button">Open the full-screen phone setup &amp; transfer view</button>
     <section class="card"><div class="eyebrow">${esc(t('setupPhone'))}</div>
       <p class="small">${esc(t('setupQr'))}</p>
@@ -80,7 +81,7 @@ export function render(ctx, el) {
     <details class="card" id="hoSim" ${H.simOpen ? 'open' : ''}><summary>${esc(t('previewSim'))}</summary>
       <p class="muted small">Simulation inside this console. Not a physical phone; no physical receipt is inferred.</p>
       ${ctx.ui.physical ? '<p class="warn small">Physical mode: the simulator is disabled — use sound or QR on a real prepared phone.</p>' : `<iframe id="hoFrame" title="${esc(t('previewSim'))}" src="${H.simOpen ? '/phone/receive' : 'about:blank'}"></iframe>
-      <div class="row"><button class="btn small" id="hoDemo" ${H.status && !superseded ? '' : 'disabled'}>Verify on simulator</button></div><p class="small" id="hoDemoNote">${esc(H.demo || '')}</p>`}</details>`;
+      <div class="row"><button class="btn small" id="hoDemo" ${H.status && !superseded ? '' : 'disabled'}>Verify on simulator</button></div><p class="small" id="hoDemoNote">${esc(H.demo || '')}</p>`}</details>`);
   if (H.setup && H.setup.receiver_url) drawQr(el.querySelector('#setupQr'), H.setup.receiver_url);
   if (curPayload) { ctx.ui.qr = { ...drawQr(el.querySelector('#hoQr'), curPayload), step: H.step }; if (!H.states.includes('shown')) H.states.push('shown'); }
   const on = (id, f) => { const b = el.querySelector(id); if (b) b.addEventListener('click', f); };
@@ -141,8 +142,8 @@ export async function playSound(ctx, el) {
 function enlarge(ctx) {
   const ov = ctx.$('qrBig'); const cur = H.groups && H.view === 'groups' && !H.status ? H.groups : H.floor ? H.floor : (H.step === 1 ? H.status : H.context); if (!cur || !cur.payload) return;
   const thumb = (() => { const c = document.querySelector('#map3d canvas'); try { return c ? c.toDataURL('image/png') : null; } catch { return null; } })();
-  ov.innerHTML = `<div class="qrBigIn"><p class="stepLbl">${ctx.esc(H.step === 1 ? ctx.t('stepStatus') : ctx.t('stepContext'))}</p><canvas id="qrBigC" width="560" height="560"></canvas>
-    <div class="row">${thumb ? `<img class="thumb" alt="" src="${thumb}">` : ''}<button class="btn primary" id="qrBigBack">${ctx.esc(ctx.t('returnBuilding'))}</button></div></div>`;
+  safeFill(ov, `<div class="qrBigIn"><p class="stepLbl">${ctx.esc(H.step === 1 ? ctx.t('stepStatus') : ctx.t('stepContext'))}</p><canvas id="qrBigC" width="560" height="560"></canvas>
+    <div class="row">${thumb ? `<img class="thumb" alt="" src="${thumb}">` : ''}<button class="btn primary" id="qrBigBack">${ctx.esc(ctx.t('returnBuilding'))}</button></div></div>`);
   drawQr(ov.querySelector('#qrBigC'), cur.payload); ov.hidden = false;
   ov.querySelector('#qrBigBack').addEventListener('click', () => { ov.hidden = true; });
 }
@@ -174,7 +175,7 @@ async function demoVerify(ctx, el) {
   H.demo = verdict && verdict.verified ? `${ctx.t('demoVerified')}${cv ? (cv.verified ? ' · context verified on the simulator' : ` · context rejected: ${cv.reason}`) : ''}` : ctx.t('demoRejected');
   H.demoVerdict = verdict;
   const note = el.querySelector('#hoDemoNote'); if (note) note.textContent = H.demo;          // light update: never recreate the simulator iframe
-  const st = el.querySelector('#hoStates'); if (st) st.innerHTML = statesHtml(ctx);
+  const st = el.querySelector('#hoStates'); if (st) safeFill(st, statesHtml(ctx));
   return verdict;
 }
 export { demoVerify };

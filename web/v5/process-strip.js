@@ -1,5 +1,6 @@
 // SWEEP · live process strip: RECEIVE → UNDERSTAND → REVIEW & RECORD → SHARE. Every label is driven by a REAL event (inbox item audit, committed revision, transfer
 // state). A scripted/simulated beat shows DEMO. Nothing claims a model, phone, cloud or isolation that is not actually observed in that event.
+
 const STAGES = [['recv', 'RECEIVE', 'Field report'], ['und', 'UNDERSTAND', 'Propose facts'], ['rev', 'REVIEW & RECORD', 'Coordinator decision'], ['share', 'SHARE', 'Responder snapshot']];
 const fmt = (iso) => (iso ? new Date(iso).toLocaleTimeString() : '');
 
@@ -31,7 +32,7 @@ export function createProcess(ctx) {
     health(h) { S.health = h; api.draw(); },
     draw() {
       if (!host) return;
-      host.innerHTML = STAGES.map(([k, a, b]) => { const v = S[k] || {}; return `<li class="pst ${v.s || 'idle'}" data-st="${k}" aria-label="${a}: ${v.t || '—'}"><span class="pn">${a}</span><span class="pt">${v.t || '—'}</span>${v.d ? `<span class="pd">${v.d}</span>` : `<span class="pd">${b}</span>`}</li>`; }).join('');
+      safeFill(host, STAGES.map(([k, a, b]) => { const v = S[k] || {}; return `<li class="pst ${v.s || 'idle'}" data-st="${k}" aria-label="${a}: ${v.t || '—'}"><span class="pn">${a}</span><span class="pt">${v.t || '—'}</span>${v.d ? `<span class="pd">${v.d}</span>` : `<span class="pd">${b}</span>`}</li>`; }).join(''));
     },
   };
   api.draw(); return api;

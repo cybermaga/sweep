@@ -114,6 +114,7 @@
   // Inert parse + sanitize, then adopt: no innerHTML sink. Every interpolated value is already esc()-escaped; this also drops
   // scripts, embedded frames, on* handlers and javascript: URLs in case a future template forgets to escape.
   function safeFill(node, html) {
+    if (W && W.SweepDOM) return W.SweepDOM.safeFill(node, html);       // shared allowlist builder when the page loads it
     const doc = new DOMParser().parseFromString('<body>' + html + '</body>', 'text/html');
     doc.querySelectorAll('script, iframe, object, embed, foreignObject').forEach((n) => n.remove());
     doc.querySelectorAll('*').forEach((n) => { for (const a of [...n.attributes]) if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name); });

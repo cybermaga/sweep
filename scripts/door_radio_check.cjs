@@ -1,6 +1,6 @@
 // Door labels → HTTPS voice-first radio (EMULATION: headless Chrome). The printed link carries only the incident's shared visitor
 // entrance + floor fingerprint + room id (no personal token); opening it joins as a visitor with the room preselected, mic not started.
-const puppeteer = require(process.env.PUPPETEER || 'puppeteer-core');
+const puppeteer = require('puppeteer-core');
 const B = process.env.CONSOLE_URL || 'http://127.0.0.1:18294';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function poll(fn, t = 20000) { const t0 = Date.now(); while (Date.now() - t0 < t) { const v = await fn().catch(() => null); if (v) return v; await sleep(200); } return null; }

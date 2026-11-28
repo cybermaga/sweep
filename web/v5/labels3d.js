@@ -3,6 +3,7 @@
 //   - every other room shows its full name when the name fits inside the room's on-screen footprint;
 //   - otherwise it shows its stable room number (slot + 1), which matches the numbered room index in the panel;
 //   - a label that still collides is reduced (name → number → hidden); the index always lists every room.
+
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export function createLabels(layer, scene, manifest, t) {
@@ -41,7 +42,7 @@ export function createLabels(layer, scene, manifest, t) {
       let done = false;
       for (const mode of modes) {
         el.className = `lbl ${mode === 'short' ? 'name' : mode} ins-${z.inspection}${extra.selected === z.slot ? ' sel' : ''}`;
-        el.innerHTML = mode === 'detail' ? detail(z) : mode === 'name' ? `<span class="n">${esc(nm)}</span>` : mode === 'short' ? `<span class="n">${esc(shortName(nm))}</span>` : `<span class="n">${z.slot + 1}</span>`;
+        safeFill(el, mode === 'detail' ? detail(z) : mode === 'name' ? `<span class="n">${esc(nm)}</span>` : mode === 'short' ? `<span class="n">${esc(shortName(nm))}</span>` : `<span class="n">${z.slot + 1}</span>`);
         el.hidden = false;
         const w = el.offsetWidth, h = el.offsetHeight;
         if ((mode === 'name' || mode === 'short') && px && (px.w * 1.5 < w || px.h * 1.2 < h)) continue;   // far too big for this room: try a shorter form
@@ -67,6 +68,6 @@ export function createLabels(layer, scene, manifest, t) {
     place,
     boxes() { return [...els.values()].filter((e) => !e.hidden).map((e) => { const r = e.getBoundingClientRect(); return { slot: +e.dataset.slot, x: r.left, y: r.top, w: r.width, h: r.height, quiet: !e.classList.contains('detail'), text: e.textContent }; }); },
     show(on) { layer.hidden = !on; },
-    destroy() { layer.innerHTML = ''; },
+    destroy() { layer.replaceChildren(); },
   };
 }
