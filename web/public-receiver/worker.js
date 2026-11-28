@@ -10,7 +10,9 @@ self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(cacheName);
   try {
     await Promise.all(Object.entries(files).map(async ([name, sha]) => {
-      const request = new Request(url(name), {cache: 'reload', credentials: 'omit', redirect: 'error'});
+      const target = new URL(url(name), self.location.origin);
+      if (target.origin !== self.location.origin) throw new Error('Release file outside this origin');   // assets only from this origin
+      const request = new Request(target.href, {cache: 'reload', credentials: 'omit', redirect: 'error'});
       const response = await fetch(request);
       if (!response.ok || hex(await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer())) !== sha) {
         throw new Error('Incomplete or mismatched receiver release');

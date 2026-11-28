@@ -148,12 +148,14 @@ def main():
         lines.append(json.dumps({"id": eid, "domain": man["site_id"].split("-")[1], "manifest": man["site_id"], "categories": cats,
                                  "messages": msgs, "label_status": LABEL}, ensure_ascii=False))
     n = sum(len(e[3]) for e in EPISODES)
-    assert n == 60, n
+    if not (n == 60):
+        raise ValueError(n)
     for eid, man, _, msgs in EPISODES:            # every gold slot must exist in its venue
         for m in msgs:
             for ph in m["gold"]["phases"]:
                 for ch in ph["changes"]:
-                    assert 0 <= ch["slot"] < len(man["zones"]), (eid, ch)
+                    if not (0 <= ch["slot"] < len(man["zones"])):
+                        raise ValueError((eid, ch))
     data = ("\n".join(lines) + "\n").encode()
     out.write_bytes(data)
     sha = {"eval/blind_holdout_v2.jsonl": hashlib.sha256(data).hexdigest()}

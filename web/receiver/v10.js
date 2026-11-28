@@ -28,7 +28,12 @@
   const hex = (u8) => Array.from(u8, (b) => b.toString(16).padStart(2, '0')).join('');
   const sha = async (u8) => new Uint8Array(await crypto.subtle.digest('SHA-256', u8));
   const u32 = (b, o) => ((b[o] << 24) >>> 0) + (b[o + 1] << 16) + (b[o + 2] << 8) + b[o + 3];
-  async function fetchBytes(path) { const r = await fetch(path); if (!r.ok) throw new Error(`${path} not cached`); return new Uint8Array(await r.arrayBuffer()); }
+  async function fetchBytes(path) {                         // signed-profile bytes: same origin only, no redirects
+    const target = new URL(path, location.href);
+    if (target.origin !== location.origin) throw new Error(`${path} is not on this receiver`);
+    const r = await fetch(target.href, { redirect: 'error', credentials: 'same-origin' });
+    if (!r.ok) throw new Error(`${path} not cached`); return new Uint8Array(await r.arrayBuffer());
+  }
 
   X.isContext = (p) => typeof p === 'string' && p.length > 112 && p.length <= 360 && /^[A-Za-z0-9_-]+$/.test(p) && (() => { try { const b = C.b64uDecode(p); return b[0] === 0x53 && b[1] === 0x43; } catch { return false; } })();
 

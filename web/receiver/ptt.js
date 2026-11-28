@@ -234,21 +234,28 @@
   }
   function showReadback(rid, m) {
     const box = $('rbBox'), rb = m.speaker.readback, st = m.speaker.state;
+    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     const eng = m.engines || {};
-    const badges = (eng.stt || eng.slm) ? `<p class="rb-engines">${[eng.stt, eng.slm].filter(Boolean).map((x) => `<span class="eng-badge">${esc(x)}</span>`).join('')}</p>` : '';
-    const heard = badges + (m.heard ? `<p class="rb-heard">${tr('Heard', 'Услышано')}: “${esc(m.heard)}”</p>` : '');
+    const parts = [];                                            // built with createElement/textContent: nothing from the Mac is parsed as HTML
+    if (eng.stt || eng.slm) { const p = el('p', 'rb-engines'); [eng.stt, eng.slm].filter(Boolean).forEach((x) => p.append(el('span', 'eng-badge', x))); parts.push(p); }
+    if (m.heard) parts.push(el('p', 'rb-heard', `${tr('Heard', 'Услышано')}: “${m.heard}”`));
     if (st === 'confirmed' || st === 'rejected') {
       box.className = 'rb ' + (st === 'confirmed' ? 'rb-ok' : 'rb-no');
-      box.innerHTML = st === 'confirmed' ? `<p><b>✓ ${tr('Confirmed', 'Подтверждено')}</b> · ${tr('the coordinator sees your confirmation', 'координатор видит ваше подтверждение')}</p>`
-        : `<p><b>${tr('Marked as not right', 'Отмечено как неверное')}</b> · ${tr('hold the button and say it again', 'зажмите кнопку и скажите ещё раз')}</p>`;
+      const line = el('p'); line.append(el('b', '', st === 'confirmed' ? `✓ ${tr('Confirmed', 'Подтверждено')}` : tr('Marked as not right', 'Отмечено как неверное')),
+        ` · ${st === 'confirmed' ? tr('the coordinator sees your confirmation', 'координатор видит ваше подтверждение') : tr('hold the button and say it again', 'зажмите кнопку и скажите ещё раз')}`);
+      box.replaceChildren(line);
       return;
     }
     box.className = 'rb rb-' + rb.kind;
-    let acts = '';
-    if (rb.kind === 'confirm') acts = `<div class="rb-acts"><button type="button" data-rb="yes" class="rb-yes">${tr('Yes, correct', 'Да, верно')}</button><button type="button" data-rb="no" class="rb-no-btn">${tr('No — correct it', 'Нет — исправить')}</button></div>`;
-    else if (rb.kind === 'clarify' && rb.options.length) acts = `<div class="rb-acts${rb.all_rooms ? ' rb-rooms' : ''}">${rb.options.map((o) => `<button type="button" data-slot="${o.slot}">${esc(o.name)}</button>`).join('')}</div><p class="muted small">${tr('Or hold the button and say the room.', 'Или зажмите кнопку и назовите комнату.')}</p>`;
-    else acts = `<p class="muted small">${tr('Hold the button and say it again.', 'Зажмите кнопку и скажите ещё раз.')}</p>`;
-    box.innerHTML = `${heard}<p class="rb-text" lang="en">${esc(rb.text)}</p>${acts}`;
+    const text = el('p', 'rb-text', rb.text); text.lang = 'en'; parts.push(text);
+    const button = (label, data, cls) => { const b = el('button', cls || '', label); b.type = 'button'; Object.assign(b.dataset, data); return b; };
+    if (rb.kind === 'confirm') {
+      const row = el('div', 'rb-acts'); row.append(button(tr('Yes, correct', 'Да, верно'), { rb: 'yes' }, 'rb-yes'), button(tr('No — correct it', 'Нет — исправить'), { rb: 'no' }, 'rb-no-btn')); parts.push(row);
+    } else if (rb.kind === 'clarify' && rb.options.length) {
+      const row = el('div', 'rb-acts' + (rb.all_rooms ? ' rb-rooms' : '')); rb.options.forEach((o) => row.append(button(o.name, { slot: String(o.slot) }))); parts.push(row);
+      parts.push(el('p', 'muted small', tr('Or hold the button and say the room.', 'Или зажмите кнопку и назовите комнату.')));
+    } else parts.push(el('p', 'muted small', tr('Hold the button and say it again.', 'Зажмите кнопку и скажите ещё раз.')));
+    box.replaceChildren(...parts);
     box.querySelectorAll('button').forEach((b) => { b.onclick = async () => {
       box.querySelectorAll('button').forEach((x) => { x.disabled = true; });
       try {

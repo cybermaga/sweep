@@ -12,8 +12,9 @@ import base64
 import json
 import os
 import re
-import urllib.request
-import xml.etree.ElementTree as ET
+import urllib.error  # noqa: F401  (HTTPError raised by safehttp)
+import urllib.parse  # noqa: F401
+import defusedxml.ElementTree as ET  # hardened parser: no DTD, entities or external references
 from pathlib import Path
 
 from .manifest import ManifestError, validate
@@ -25,6 +26,7 @@ NS = "{http://www.w3.org/2000/svg}"
 MAX_SVG = 400_000
 UNIT_PX = 10            # 10 px on the drawing = 1 plan unit
 from . import envfile  # noqa: E402
+from . import safehttp
 envfile.load(ROOT / ".env")
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3-flash-preview")
 
@@ -118,10 +120,9 @@ def gemini_to_manifest(image: bytes, mime: str) -> dict:
         raise PlanError("GEMINI_API_KEY is not set: raster photos need Gemini. Offline: upload an SVG plan or use the sample.")
     body = {"contents": [{"parts": [{"inline_data": {"mime_type": mime, "data": base64.b64encode(image).decode()}}, {"text": PROMPT}]}],
             "generationConfig": {"responseMimeType": "application/json", "responseSchema": SCHEMA, "temperature": 0}}
-    req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
-                                 data=json.dumps(body).encode(), method="POST",
-                                 headers={"Content-Type": "application/json", "x-goog-api-key": key})
-    with urllib.request.urlopen(req, timeout=45) as r:
+    with safehttp.fetch("POST", f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
+                        data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": key},
+                        timeout=45, allowed_hosts=["generativelanguage.googleapis.com"]) as r:
         out = json.loads(r.read())
     text = out["candidates"][0]["content"]["parts"][0]["text"]
     raw = json.loads(text)

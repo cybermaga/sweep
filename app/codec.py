@@ -70,7 +70,8 @@ def encode(site_hash: int, session_id: int, revision_seq: int, codes: list[int],
     crc = crc16(bytes(buf[:31]))
     buf[31], buf[32] = crc >> 8, crc & 0xFF
     s = base64.urlsafe_b64encode(bytes(buf)).decode("ascii")
-    assert len(s) == 44 and "=" not in s
+    if not (len(s) == 44 and "=" not in s):
+        raise ValueError('check failed: len(s) == 44 and "=" not in s')
     return s
 
 
@@ -156,9 +157,11 @@ def b64u_decode(s: str) -> bytes:
 def encode_signed(site_hash: int, session_id: int, revision_seq: int, codes: list[int], private_key) -> str:
     body = signed_body(site_hash, session_id, revision_seq, codes)
     sig = private_key.sign(body)
-    assert len(sig) == 64
+    if not (len(sig) == 64):
+        raise ValueError('check failed: len(sig) == 64')
     out = b64u(body + sig)
-    assert len(out) == 103
+    if not (len(out) == 103):
+        raise ValueError('check failed: len(out) == 103')
     return out
 
 
@@ -224,7 +227,8 @@ def ts_body(site_hash: int, revision_seq: int, issued_ts: int, codes: list[int])
 def encode_ts(site_hash: int, revision_seq: int, issued_ts: int, codes: list[int], private_key) -> str:
     body = ts_body(site_hash, revision_seq, issued_ts, codes)
     out = b64u(body + private_key.sign(body))
-    assert len(out) == 104
+    if not (len(out) == 104):
+        raise ValueError('check failed: len(out) == 104')
     return out
 
 
@@ -301,7 +305,8 @@ def inc_body(site_hash: int, incident_id: int, revision: int, issued_ts: int, ob
 def encode_inc(site_hash: int, incident_id: int, revision: int, issued_ts: int, obs_age_10s: int, codes: list[int], private_key) -> str:
     body = inc_body(site_hash, incident_id, revision, issued_ts, obs_age_10s, codes)
     out = b64u(body + private_key.sign(body))
-    assert len(out) == 112
+    if not (len(out) == 112):
+        raise ValueError('check failed: len(out) == 112')
     return out
 
 

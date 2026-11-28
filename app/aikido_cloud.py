@@ -22,10 +22,12 @@ import json
 import os
 import subprocess
 import urllib.parse
-import urllib.request
+import urllib.error  # noqa: F401  (HTTPError raised by safehttp)
+import urllib.parse  # noqa: F401
 from pathlib import Path
 
 from .floorplan import EgressBlocked
+from . import safehttp
 
 ROOT = Path(__file__).resolve().parent.parent
 TOKEN_URL = "https://app.aikido.dev/api/oauth/token"
@@ -139,23 +141,24 @@ class AikidoCloud:
         if not self.configured:
             raise EgressBlocked("AIKIDO_CLIENT_ID / AIKIDO_CLIENT_SECRET are not set")
 
-    def _open(self, req):
+    def _open(self, method: str, url: str, data: bytes | None = None, headers: dict | None = None) -> bytes:
         self.calls += 1
-        with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
-            return r.read(20_000_000)
+        host = urllib.parse.urlsplit(url).hostname or ""
+        allowed = None if host in safehttp.LOOPBACK else ["app.aikido.dev", ".aikido.dev"]
+        with safehttp.fetch(method, url, data=data, headers=headers, timeout=TIMEOUT_S, allowed_hosts=allowed, max_bytes=20_000_000) as r:
+            return r.read()
 
     def token(self) -> str:
         basic = base64.b64encode(f"{self.client_id}:{self.client_secret}".encode()).decode()
-        req = urllib.request.Request(TOKEN_URL, data=json.dumps({"grant_type": "client_credentials"}).encode(), method="POST",
-                                     headers={"Authorization": f"Basic {basic}", "Content-Type": "application/json", "Accept": "application/json"})
-        tok = json.loads(self._open(req)).get("access_token")
+        tok = json.loads(self._open("POST", TOKEN_URL, json.dumps({"grant_type": "client_credentials"}).encode(),
+                                    {"Authorization": f"Basic {basic}", "Content-Type": "application/json", "Accept": "application/json"})).get("access_token")
         if not tok:
             raise RuntimeError("Aikido returned no access_token")
         return tok
 
     def _get(self, tok: str, path: str, **q) -> bytes:
         url = f"{API_BASE}{path}?{urllib.parse.urlencode(q)}"
-        return self._open(urllib.request.Request(url, headers={"Authorization": f"Bearer {tok}", "Accept": "application/json"}))
+        return self._open("GET", url, headers={"Authorization": f"Bearer {tok}", "Accept": "application/json"})
 
     def fetch(self, *, incident_active: bool, allow_egress: bool = False) -> dict:
         """Find the repository, export its open issues, write evidence/aikido-scan.json. Returns the receipt."""

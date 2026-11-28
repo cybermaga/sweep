@@ -7,6 +7,8 @@ by the phone's service worker even when the app is closed.
 """
 from __future__ import annotations
 
+from . import safehttp
+
 import base64
 import hashlib
 import hmac
@@ -17,7 +19,8 @@ import threading
 import time
 import urllib.error
 import urllib.parse
-import urllib.request
+import urllib.error  # noqa: F401  (HTTPError raised by safehttp)
+import urllib.parse  # noqa: F401
 from pathlib import Path
 
 from cryptography.hazmat.primitives import hashes, serialization
@@ -146,11 +149,11 @@ class WebPush:
             if not endpoint_allowed(sub["endpoint"]):
                 continue
             body = encrypt(data, b64u_dec(sub["keys"]["p256dh"]), b64u_dec(sub["keys"]["auth"]))
-            req = urllib.request.Request(sub["endpoint"], data=body, method="POST", headers={
-                "TTL": "600", "Urgency": "high", "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream",
-                "Authorization": self.vapid_header(sub["endpoint"])})
+            hdrs = {"TTL": "600", "Urgency": "high", "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream",
+                    "Authorization": self.vapid_header(sub["endpoint"])}
             try:
-                with urllib.request.urlopen(req, timeout=timeout) as r:
+                with safehttp.fetch("POST", sub["endpoint"], data=body, headers=hdrs, timeout=timeout,
+                                    allowed_hosts=sorted(PUSH_HOSTS) + list(PUSH_SUFFIXES)) as r:
                     sent += 1 if r.status in (200, 201, 202) else 0
             except urllib.error.HTTPError as e:
                 if e.code in (404, 410):

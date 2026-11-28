@@ -111,7 +111,20 @@
   const S = { cur: null, sel: null, view: 'map', zoom: 1, panX: 0, panY: 0, q: '', received: 0, reason: null, last: null };
   const lastKey = (sha) => 'sweep-floor-last:' + sha;
   const el = document.createElement('section'); el.id = 'floorView'; el.className = 'fv'; el.hidden = true; el.setAttribute('aria-label', 'Full-floor snapshot'); document.body.append(el);
-  async function fetchBytes(path) { const r = await fetch(path); if (!r.ok) throw new Error(`${path} not cached`); return new Uint8Array(await r.arrayBuffer()); }
+  // Inert parse + sanitize, then adopt: no innerHTML sink. Every interpolated value is already esc()-escaped; this also drops
+  // scripts, embedded frames, on* handlers and javascript: URLs in case a future template forgets to escape.
+  function safeFill(node, html) {
+    const doc = new DOMParser().parseFromString('<body>' + html + '</body>', 'text/html');
+    doc.querySelectorAll('script, iframe, object, embed, foreignObject').forEach((n) => n.remove());
+    doc.querySelectorAll('*').forEach((n) => { for (const a of [...n.attributes]) if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name); });
+    node.replaceChildren(...doc.body.childNodes);
+  }
+  async function fetchBytes(path) {                         // signed-profile bytes: same origin only, no redirects
+    const target = new URL(path, location.href);
+    if (target.origin !== location.origin) throw new Error(`${path} is not on this receiver`);
+    const r = await fetch(target.href, { redirect: 'error', credentials: 'same-origin' });
+    if (!r.ok) throw new Error(`${path} not cached`); return new Uint8Array(await r.arrayBuffer());
+  }
   const pinned = () => (V && V.keys && V.keys['*']) ? C.b64uDecode(V.keys['*']) : null;
 
   api.handle = async function (payload, source) {
@@ -169,7 +182,7 @@
       ? [(previousMap.scrollLeft + previousMap.clientWidth / 2) / previousMap.scrollWidth,
          (previousMap.scrollTop + previousMap.clientHeight / 2) / previousMap.scrollHeight] : null;
     const c = S.cur;
-    if (!c) { el.innerHTML = `<div class="fvBar"><b>Floor snapshot</b><button class="fvX" id="fvClose">Close</button></div><p class="fvErr" role="alert">${esc(S.reason || '')}</p>`; const x = $('fvClose'); if (x) x.onclick = () => { el.hidden = true; }; return; }
+    if (!c) { safeFill(el, `<div class="fvBar"><b>Floor snapshot</b><button class="fvX" id="fvClose">Close</button></div><p class="fvErr" role="alert">${esc(S.reason || '')}</p>`); const x = $('fvClose'); if (x) x.onclick = () => { el.hidden = true; }; return; }
     const f = c.f, m = c.rec.manifest, now = Math.floor(Date.now() / 1000), left = f.expires - now, expired = left <= 0;
     const age = Math.max(0, now - f.issued), mm = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
     const sts = f.states.map(stateOf);
@@ -230,7 +243,7 @@
       <p class="fvNote">Last-known snapshot, not live. Who reported and the exact words are not carried by this snapshot.</p>
       ${ss.insp === 'PERSON_INSIDE' ? `<button class="fvBtn" id="fvEvac">Report person evacuated</button><div id="fvRet" hidden><canvas id="fvRetQr" width="260" height="260"></canvas><p class="small">Show this QR to the coordinator. Unsigned return: it becomes a pending review, never a clearance.</p></div>` : ''}</div>` : '';
     el.hidden = false;
-    el.innerHTML = `<div class="fvBar"><b>${esc(m.name)}</b><button class="fvX" id="fvClose">Close</button></div>
+    safeFill(el, `<div class="fvBar"><b>${esc(m.name)}</b><button class="fvX" id="fvClose">Close</button></div>
       <div class="fvBanner ${expired ? 'bad' : 'ok'}" id="fvBanner" data-expired="${expired}" role="status">${expired ? `Snapshot expired — observations are stale. Scan a newer update.` : `✓ Verified on this phone · revision ${f.op_rev} · valid ${mm(left)}`}</div>
       <div class="fvMeta">Floor snapshot · ${f.n} rooms · ${c.profile.provenance === 'DEMO_ASSUMPTION' ? 'simulated demo topology' : esc(c.profile.provenance)} · issued <span id="fvAge">${mm(age)}</span> ago${c.note ? ' · ' + esc(c.note) : ''}<br>
         Mode: <b>${esc(f.mode)}${f.phase ? ' · ' + esc(f.phase) : ''}</b> · last-known, not live · coordinator selection cannot change this phone until you scan again</div>
@@ -242,7 +255,7 @@
       ${S.view === 'map' ? `<div class="fvMap"><div class="fvMapScroll" id="fvMapScroll"><svg id="fvSvg" style="width:${S.zoom*100}%" viewBox="${x0 - 1} ${y0 - 1} ${x1 - x0 + 2} ${layout.bottom - y0 + 2}" role="group" aria-label="Floor plan"><defs><pattern id="fvHatch" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#8A5800" stroke-width=".6"/></pattern></defs><g id="fvPan">${rooms}${leaders.join('')}${captions.join('')}</g></svg></div>
         <div class="fvZoom"><button id="fvZi" aria-label="Zoom in">+</button><button id="fvZo" aria-label="Zoom out">−</button><button id="fvZr">Reset</button></div></div>`
       : `<input type="search" id="fvQ" value="${esc(S.q)}" placeholder="Search rooms by name or number" aria-label="Search rooms"><ul class="fvList">${rows.map((z) => { const s = sts[z.slot]; return `<li><button class="fvRow ${fill(s)}" data-slot="${z.slot}"><span class="fvN">${z.slot + 1}</span><span>${esc(z.name)}</span><span class="fvS">${esc(stLabel(s.insp).toLowerCase())}${s.smoke ? ' · smoke' : ''}${s.locked ? ' · door locked' : ''}</span></button></li>`; }).join('')}</ul>`}
-      ${detail}`;
+      ${detail}`);
     const scroll = $('fvMapScroll');
     if (scroll && previousCenter) {
       scroll.scrollLeft = previousCenter[0] * scroll.scrollWidth - scroll.clientWidth / 2;
@@ -284,7 +297,7 @@
       const full = (R.manifests || []).find((r) => r.sha === prof.source_manifest_sha256);
       if (!full) throw new Error('the 39-room plan this phone needs for the legend is not installed');
       G.cur = { rec, f, prof, full, payload }; G.sel = null; renderGroups();
-    } catch (e) { gel.hidden = false; gel.innerHTML = `<div class="fvBar"><b>16 logical zones</b><button class="fvX" id="gClose">Close</button></div><p class="fvErr" role="alert">Cannot show the grouped view: ${esc(e.message)}. The signed status was still verified; open the plain receiver view.</p>`; $('gClose').onclick = () => { gel.hidden = true; }; }
+    } catch (e) { gel.hidden = false; safeFill(gel, `<div class="fvBar"><b>16 logical zones</b><button class="fvX" id="gClose">Close</button></div><p class="fvErr" role="alert">Cannot show the grouped view: ${esc(e.message)}. The signed status was still verified; open the plain receiver view.</p>`); $('gClose').onclick = () => { gel.hidden = true; }; }
   } };
   function renderGroups() {
     const c = G.cur; if (!c) return; const { f, prof, full } = c;
@@ -301,14 +314,14 @@
     const detail = sel ? `<div class="fvSheet" role="dialog" aria-label="Zone detail"><button class="fvBack" id="gBack">← Back</button><h3>${sel.index + 1} · ${esc(sel.name)}</h3><p class="fvSt ${CODE_CLS[f.codes[sel.index]]}">${esc(CODE_TXT[f.codes[sel.index]])}</p>
       <p class="fvNote">Members in this zone (${sel.members.length}): ${sel.members.map((m) => esc(byId.get(m).name)).join(', ')}.<br>Which member the status refers to, smoke and door facts, and the mode are <b>not transmitted</b> in this compact status. A person in one room never means every room is occupied; one locked room never means the whole zone is locked.</p><p class="fvNote">Rehearsal abstraction · mapping not reviewed · last-known, not live.</p></div>` : '';
     gel.hidden = false;
-    gel.innerHTML = `<div class="fvBar"><b>16 logical zones · KALLE 1. OG</b><button class="fvX" id="gClose">Close</button></div>
+    safeFill(gel, `<div class="fvBar"><b>16 logical zones · KALLE 1. OG</b><button class="fvX" id="gClose">Close</button></div>
       <div class="fvBanner ${expired ? 'bad' : 'ok'}" id="gBanner" data-expired="${expired}" role="status">${expired ? 'Snapshot expired — observations are stale. Scan a newer update.' : `✓ Verified on this phone · revision ${f.revision} · valid ${mm(left)}`}</div>
       <div class="fvMeta"><b>16 grouped zones — details may be incomplete.</b> Compact signed status (0x05). Mode: <b>not transmitted</b> · no routes · last-known, not live · issued <span id="gAge">${mm(Math.max(0, now - f.issued_ts))}</span> ago · mapping ${esc(prof.mapping_sha256.slice(0, 12))} (rehearsal abstraction of the 39 spaces)</div>
       <div class="fvCounts"><span class="sp">${cnt[6]}<small>Person zones</small></span><span class="sr">${cnt[3]}<small>Recheck</small></span><span class="sc">${cnt[1]}<small>Clear</small></span><span class="su">${cnt[0]}<small>Unknown</small></span></div>
       <div class="fvMeta">Counts are zones (of 16), not rooms (of 39).</div>
       <div class="fvTabs" role="tablist"><button role="tab" id="gTabMap" aria-selected="${G.view === 'map'}">Map</button><button role="tab" id="gTabList" aria-selected="${G.view === 'list'}">Zones</button></div>
       ${G.view === 'map' ? `<div class="fvMap"><svg id="gSvg" viewBox="${x0 - 1} ${y0 - 1} ${x1 - x0 + 2} ${y1 - y0 + 2}" role="group" aria-label="Floor plan coloured by zone">${rooms}${labels}</svg></div><p class="fvNote">Each room takes the colour of its zone. Numbers are zone numbers; tap a room for its zone.</p>`
-      : `<ul class="fvList">${groups.map((g) => `<li><button class="fvRow ${CODE_CLS[f.codes[g.index]]}" data-g="${g.index}"><span class="fvN">${g.index + 1}</span><span>${esc(g.name)}</span><span class="fvS">${esc(CODE_TXT[f.codes[g.index]])}</span></button></li>`).join('')}</ul>`}${detail}`;
+      : `<ul class="fvList">${groups.map((g) => `<li><button class="fvRow ${CODE_CLS[f.codes[g.index]]}" data-g="${g.index}"><span class="fvN">${g.index + 1}</span><span>${esc(g.name)}</span><span class="fvS">${esc(CODE_TXT[f.codes[g.index]])}</span></button></li>`).join('')}</ul>`}${detail}`);
     $('gClose').onclick = () => { gel.hidden = true; };
     $('gTabMap').onclick = () => { G.view = 'map'; renderGroups(); }; $('gTabList').onclick = () => { G.view = 'list'; renderGroups(); };
     gel.querySelectorAll('[data-g]').forEach((n) => { const go = () => { G.sel = +n.dataset.g; renderGroups(); }; n.onclick = go; n.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });

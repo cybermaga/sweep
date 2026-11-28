@@ -21,13 +21,15 @@ import json
 import os
 import re
 import time
-import urllib.request
-import xml.etree.ElementTree as ET
+import urllib.error  # noqa: F401  (HTTPError raised by safehttp)
+import urllib.parse  # noqa: F401
+import defusedxml.ElementTree as ET  # hardened parser: no DTD, entities or external references
 from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 
 from . import floorplan as FP
 from .floorplan import EgressBlocked, PlanError
+from . import safehttp
 
 MAX_SVG = FP.MAX_SVG
 TIMEOUT_S = 20.0
@@ -128,13 +130,12 @@ class F13Cloud:
         body = {"prompt": prompt[:4000], "format": "svg"}
         if svg is not None:
             body["svg"] = svg
-        req = urllib.request.Request(self.url, data=json.dumps(body).encode(), method="POST",
-                                     headers={"Authorization": f"Bearer {self.key}", "Content-Type": "application/json",
-                                              "Accept": "image/svg+xml, application/json"})
+        hdrs = {"Authorization": f"Bearer {self.key}", "Content-Type": "application/json", "Accept": "image/svg+xml, application/json"}
         self.calls += 1
         t0 = time.time()
         try:
-            with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
+            with safehttp.fetch("POST", self.url, data=json.dumps(body).encode(), headers=hdrs, timeout=TIMEOUT_S,
+                                allowed_hosts=[urllib.parse.urlsplit(self.url).hostname or ""], max_bytes=MAX_SVG + 1) as r:
                 ctype = r.headers.get("Content-Type", "")
                 data = r.read(MAX_SVG + 1)
             if "json" in ctype:

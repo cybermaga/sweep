@@ -115,7 +115,8 @@ def context_body(incident_uuid: str, wire_id: int, op_rev: int, frame_raw: bytes
     b += hashlib.sha256(frame_raw).digest() + bytes.fromhex(manifest_sha) + bytes.fromhex(profile_sha) + bytes.fromhex(policy_sha)
     b += bytes([MODE_CODE[mode], PHASE_CODE[phase], n]) + bytes(flags) + bytes(ages)
     b += issued.to_bytes(4, "big") + expires.to_bytes(4, "big") + kid
-    assert len(b) == 172 + 2 * n
+    if not (len(b) == 172 + 2 * n):
+        raise ValueError('check failed: len(b) == 172 + 2 * n')
     return bytes(b)
 
 
@@ -202,7 +203,8 @@ def floor_body(incident_uuid: str, wire_id: int, op_rev: int, manifest_sha: str,
     b += bytes.fromhex(manifest_sha) + bytes.fromhex(profile_sha) + bytes.fromhex(policy_sha)
     b += bytes([MODE_CODE[mode], PHASE_CODE[phase], n]) + bytes(states) + bytes(ages)
     b += issued.to_bytes(4, "big") + expires.to_bytes(4, "big") + kid
-    assert len(b) == 140 + 2 * n
+    if not (len(b) == 140 + 2 * n):
+        raise ValueError('check failed: len(b) == 140 + 2 * n')
     return bytes(b)
 
 

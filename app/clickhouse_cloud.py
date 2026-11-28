@@ -6,11 +6,14 @@ Rows are sent as JSONEachRow bodies; the SQL text is constant (no row value ever
 """
 from __future__ import annotations
 
+from . import safehttp
+
 import base64
 import json
 import os
 import urllib.parse
-import urllib.request
+import urllib.error  # noqa: F401  (HTTPError raised by safehttp)
+import urllib.parse  # noqa: F401
 
 DDL = ("CREATE TABLE IF NOT EXISTS sweep_events (session_uuid String, seq UInt64, report_id String, created_at String, "
        "source String, engine String, transcript String, result_json String) ENGINE = MergeTree ORDER BY (session_uuid, seq)")
@@ -38,8 +41,8 @@ class ClickHouseCloud:
     def _post(self, query: str, body: bytes = b"") -> bytes:
         url = f"{self.scheme}://{self.host}:{self.port}/?" + urllib.parse.urlencode({"query": query})
         auth = base64.b64encode(f"{self.user}:{self.password}".encode()).decode()
-        req = urllib.request.Request(url, data=body, method="POST", headers={"Authorization": f"Basic {auth}"})
-        with urllib.request.urlopen(req, timeout=20) as r:
+        with safehttp.fetch("POST", url, data=body, headers={"Authorization": f"Basic {auth}"}, timeout=20,
+                            allowed_hosts=[self.host] if self.scheme == "https" else None) as r:
             return r.read()
 
     def sync(self, rows: list[dict], session_uuid: str) -> dict:

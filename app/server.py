@@ -21,6 +21,7 @@ from app import envfile  # noqa: E402
 envfile.load(ROOT / ".env")                         # local keys (never committed); the real environment wins
 
 from app import floorplan as FP  # noqa: E402
+from app import safehttp  # noqa: E402
 from app import security as SEC  # noqa: E402
 from app import service as SV  # noqa: E402
 from app.audit import Signer  # noqa: E402
@@ -279,7 +280,6 @@ def door_binding(ip: str | None) -> dict:
 def setup_status() -> dict:
     """v10: the phone setup URL comes from the actual LAN address (or explicit public HTTPS stage bridge) and is checked to answer."""
     import ssl
-    import urllib.request
     ip = lan_ip()
     pub = _public_bridge_origin()
     url = _receiver_url(ip)
@@ -291,9 +291,7 @@ def setup_status() -> dict:
         try:
             ca = Path(os.environ.get("SWEEP_TLS_DIR", str(ROOT / "run/tls"))) / "ca.pem"
             ctx = ssl.create_default_context() if pub else (ssl.create_default_context(cafile=str(ca)) if ca.is_file() else ssl.create_default_context())
-            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=ctx))
-            req = urllib.request.Request(url, headers={"User-Agent": "SWEEP-Preflight/1"})
-            with opener.open(req, timeout=4 if pub else 2) as r:
+            with safehttp.fetch("GET", url, headers={"User-Agent": "SWEEP-Preflight/1"}, timeout=4 if pub else 2, context=ctx) as r:
                 out["reachable_from_this_mac"] = r.status == 200
         except Exception as e:  # noqa: BLE001
             out["error"] = e.__class__.__name__

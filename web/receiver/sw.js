@@ -1,7 +1,7 @@
 // SWEEP receiver service worker: versioned, atomic precache; cache-first offline.
 // Paths are relative to the worker's scope so the same receiver runs at https://<lan>:8445/receive
 // and embedded in the console at http://127.0.0.1:8091/phone/receive.
-const VERSION = 'sweep-receiver-v27';   // Role guidance for setup, signed scans and field reporting.
+const VERSION = 'sweep-receiver-v28';   // Role guidance for setup, signed scans and field reporting.
 const PRECACHE = [
   'receive', 'receiver.webmanifest', 'r/app.js', 'r/v4.js', 'r/v4.css', 'r/v5.css', 'r/worklet.js', 'r/receiver.css', 'r/icon.svg',
   'js/sweep-core.js', 'vendor/ggwave.js', 'vendor/jsQR.js', 'manifests/index.json', 'r/v10.js', 'r/floor.js', 'r/floor.css', 'r/rx-atlas.js', 'r/rx-atlas.css', 'r/fonts/barlow-condensed-bold.woff2', 'js/sweep-route.js', 'vendor/qrcode.js',
@@ -26,7 +26,9 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(caches.open(VERSION).then(async (c) => {
     const hit = await c.match(url.origin + url.pathname);
     if (hit) return hit;
-    try { return await fetch(e.request); } catch { return new Response('offline', { status: 503, headers: { 'Content-Type': 'text/plain' } }); }
+    try {                                                       // network only for this origin (checked above); same method and headers
+      return await fetch(url.href, { method: 'GET', headers: e.request.headers, credentials: 'same-origin', cache: e.request.cache === 'only-if-cached' ? 'default' : e.request.cache });
+    } catch { return new Response('offline', { status: 503, headers: { 'Content-Type': 'text/plain' } }); }
   }));
 });
 

@@ -11,13 +11,16 @@
 """
 from __future__ import annotations
 
+from . import safehttp
+
 import copy
 import json
 import os
 import re
 import time
 import urllib.error
-import urllib.request
+import urllib.error  # noqa: F401  (HTTPError raised by safehttp)
+import urllib.parse  # noqa: F401
 
 QWEN_URL = os.environ.get("SWEEP_QWEN_URL", "http://127.0.0.1:8092")
 MODE_LABEL = {"en": {"none": "NORMAL SWEEP", "fire": "FIRE & SMOKE", "earthquake": "EARTHQUAKE", "shelter": "AIR ALERT / SHELTER", "blackout": "BLACKOUT"},
@@ -139,7 +142,7 @@ def backend_state(use_model: bool) -> dict:
     q = {"engine": "rules/template", "state": "fallback", "detail": "deterministic templates over the committed state"}
     if use_model:
         try:
-            with urllib.request.urlopen(QWEN_URL + "/health", timeout=1.5) as r:
+            with safehttp.fetch("GET", QWEN_URL + "/health", timeout=1.5) as r:
                 ok = r.status == 200
         except (urllib.error.URLError, TimeoutError, OSError):
             ok = False
@@ -288,9 +291,9 @@ def _qwen(question: str, f: dict, lang: str, timeout: float = 8.0) -> str | None
               "Do not invent rooms, people or routes.")
     body = {"messages": [{"role": "system", "content": sysmsg}, {"role": "user", "content": "FACTS: " + json.dumps(compact, ensure_ascii=False) + "\nQUESTION: " + question}],
             "temperature": 0.15, "max_tokens": 160, "stream": False, "chat_template_kwargs": {"enable_thinking": False}}
-    req = urllib.request.Request(QWEN_URL + "/v1/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with safehttp.fetch("POST", QWEN_URL + "/v1/chat/completions", data=json.dumps(body).encode(),
+                            headers={"Content-Type": "application/json"}, timeout=timeout) as r:
             txt = json.loads(r.read().decode())["choices"][0]["message"]["content"].strip()
     except (urllib.error.URLError, TimeoutError, OSError, KeyError, ValueError):
         return None

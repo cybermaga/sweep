@@ -7,10 +7,12 @@ import math
 import re
 import time
 import urllib.error
-import urllib.request
+import urllib.error  # noqa: F401  (HTTPError raised by safehttp)
+import urllib.parse  # noqa: F401
 
 from . import lexicon as L
 from .pipeline import Phase, ReviewNeeded
+from . import safehttp
 
 BASE = os.environ.get("SWEEP_QWEN_URL", "http://127.0.0.1:8092")   # distil/prepare_and_eval.py points this at a fine-tuned GGUF
 CTX = 4096
@@ -124,14 +126,13 @@ def schema(slots: list[int]) -> dict:
 
 
 def _post(path: str, body: dict, timeout: float = TIMEOUT_S) -> dict:
-    req = urllib.request.Request(BASE + path, data=json.dumps(body).encode("utf-8"),
-                                 headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with safehttp.fetch("POST", BASE + path, data=json.dumps(body).encode("utf-8"),
+                        headers={"Content-Type": "application/json"}, timeout=timeout) as r:
         return json.loads(r.read().decode("utf-8"))
 
 
 def _get(path: str, timeout: float = 5) -> dict:
-    with urllib.request.urlopen(BASE + path, timeout=timeout) as r:
+    with safehttp.fetch("GET", BASE + path, timeout=timeout) as r:
         return json.loads(r.read().decode("utf-8"))
 
 

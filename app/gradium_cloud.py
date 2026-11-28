@@ -5,10 +5,13 @@ Without GRADIUM_API_KEY nothing leaves the machine. Any error/timeout -> caller 
 """
 from __future__ import annotations
 
+from . import safehttp
+
 import json
 import os
 import time
-import urllib.request
+import urllib.error  # noqa: F401  (HTTPError raised by safehttp)
+import urllib.parse  # noqa: F401
 
 DEFAULT_BASE = "https://api.gradium.ai/api"
 DEFAULT_VOICE = "Bla6SbVMczYnOhfK"     # example voice id from the Gradium API reference
@@ -41,11 +44,11 @@ class GradiumCloud:
             return None
         self.calls += 1
         body = json.dumps({"text": text, "voice_id": self.voice, "output_format": "wav", "only_audio": True}).encode()
-        req = urllib.request.Request(f"{self.base}/speech/tts", data=body, method="POST",
-                                     headers={"x-api-key": self.key, "Content-Type": "application/json"})
+        hdrs = {"x-api-key": self.key, "Content-Type": "application/json"}
         t0 = time.time()
         try:
-            with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
+            with safehttp.fetch("POST", f"{self.base}/speech/tts", data=body, headers=hdrs, timeout=TIMEOUT_S,
+                                allowed_hosts=[urllib.parse.urlsplit(self.base).hostname or ""]) as r:
                 data = r.read()
             if data[:4] != b"RIFF":
                 raise ValueError("response is not WAV")

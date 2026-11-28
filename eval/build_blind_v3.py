@@ -123,13 +123,16 @@ def main():
     if frozen.exists():
         raise SystemExit("blind v3 is frozen; refusing to rebuild (it is the final, measured-once set)")
     n = sum(len(e[3]) for e in EPISODES)
-    assert n == 60, n
-    assert len({e[0] for e in EPISODES}) == len(EPISODES)
+    if not (n == 60):
+        raise ValueError(n)
+    if not (len({e[0] for e in EPISODES}) == len(EPISODES)):
+        raise ValueError('check failed: len({e[0] for e in EPISODES}) == len(EPISODES)')
     for eid, man, _, msgs in EPISODES:
         for m in msgs:
             for ph in m["gold"]["phases"]:
                 for ch in ph["changes"]:
-                    assert 0 <= ch["slot"] < len(man["zones"]), (eid, ch)
+                    if not (0 <= ch["slot"] < len(man["zones"])):
+                        raise ValueError((eid, ch))
     lines = [json.dumps({"id": eid, "domain": man["site_id"].split("-")[1], "manifest": man["site_id"], "categories": cats,
                          "messages": msgs, "label_status": LABEL}, ensure_ascii=False) for eid, man, cats, msgs in EPISODES]
     data = ("\n".join(lines) + "\n").encode()
@@ -137,7 +140,8 @@ def main():
     sha = {"eval/blind_holdout_v3.jsonl": hashlib.sha256(data).hexdigest()}
     for m in VENUES:
         p = ROOT / "eval" / "manifests" / f"{m['site_id']}.json"
-        assert not p.exists(), f"{p} exists: v3 venues must be new"
+        if not (not p.exists()):
+            raise ValueError(f"{p} exists: v3 venues must be new")
         b = (json.dumps(m, ensure_ascii=False, indent=1) + "\n").encode()
         p.write_bytes(b)
         sha[f"eval/manifests/{m['site_id']}.json"] = hashlib.sha256(b).hexdigest()

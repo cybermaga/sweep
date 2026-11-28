@@ -1,6 +1,5 @@
 """Gemini drill review: the summary carries no audio, transcripts, callsigns, device IDs or incident UUID; the server endpoint
 refuses without explicit egress under LOCAL_ONLY; a response is schema-checked and rooms not on the floor are flagged."""
-import io
 import json
 
 import pytest
@@ -27,15 +26,13 @@ def test_analyze_validates_and_flags_unknown_rooms(monkeypatch):
     review = {"summary": "s", "bottlenecks": [{"room": "Babylon A.1", "issue": "locked", "evidence": "door LOCKED"},
                                               {"room": "Room 999", "issue": "x", "evidence": "y"}], "recommendations": [{"action": "a", "basis": "ASR A2.3 (escape routes, exercises)"}]}
     sent = {}
-    class R(io.BytesIO):
-        def __enter__(self): return self
-        def __exit__(self, *a): return False
-    def fake(req, timeout):
-        sent["url"], sent["body"] = req.full_url, json.loads(req.data)
-        return R(json.dumps({"candidates": [{"content": {"parts": [{"text": json.dumps(review)}]}}]}).encode())
-    monkeypatch.setattr(G.urllib.request, "urlopen", fake)
+    def fake(method, url, *, data=None, headers=None, timeout=None, allowed_hosts=None, **kw):
+        sent["url"], sent["body"], sent["hosts"] = url, json.loads(data), allowed_hosts
+        return G.safehttp.Response(200, {}, json.dumps({"candidates": [{"content": {"parts": [{"text": json.dumps(review)}]}}]}).encode())
+    monkeypatch.setattr(G.safehttp, "fetch", fake)
     out = G.analyze(summary, {"GEMINI_API_KEY": "k", "GEMINI_MODEL": "gemini-3-flash-preview"})
     assert "gemini-3-flash-preview:generateContent" in sent["url"] and sent["body"]["generationConfig"]["responseSchema"] == G.SCHEMA
+    assert sent["hosts"] == ["generativelanguage.googleapis.com"]
     assert [b["room_on_floor"] for b in out["review"]["bottlenecks"]] == [True, False]
     with pytest.raises(G.FP.PlanError):
         G.analyze(summary, {})

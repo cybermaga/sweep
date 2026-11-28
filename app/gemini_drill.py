@@ -9,9 +9,11 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
-import urllib.request
+import urllib.error  # noqa: F401  (HTTPError raised by safehttp)
+import urllib.parse  # noqa: F401
 
 from . import floorplan as FP
+from . import safehttp
 
 SCHEMA = {"type": "OBJECT", "required": ["summary", "bottlenecks", "recommendations"], "properties": {
     "summary": {"type": "STRING"},
@@ -62,10 +64,9 @@ def analyze(summary: dict, env=None) -> dict:
     model = env.get("GEMINI_MODEL") or FP.GEMINI_MODEL
     body = {"contents": [{"parts": [{"text": PROMPT + "\n\nDRILL LOG (JSON):\n" + json.dumps(summary, ensure_ascii=False)}]}],
             "generationConfig": {"responseMimeType": "application/json", "responseSchema": SCHEMA, "temperature": 0}}
-    req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                                 data=json.dumps(body).encode(), method="POST",
-                                 headers={"Content-Type": "application/json", "x-goog-api-key": key})
-    with urllib.request.urlopen(req, timeout=60) as r:
+    with safehttp.fetch("POST", f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                        data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": key},
+                        timeout=60, allowed_hosts=["generativelanguage.googleapis.com"]) as r:
         out = json.loads(r.read())
     text = out["candidates"][0]["content"]["parts"][0]["text"]
     review = json.loads(text)

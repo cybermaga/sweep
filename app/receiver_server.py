@@ -22,7 +22,8 @@ from app.manifest import PRESET_IDS, RECEIVER_IDS  # noqa: E402
 import threading  # noqa: E402
 import time  # noqa: E402
 import urllib.error  # noqa: E402
-import urllib.request  # noqa: E402
+import urllib.error  # noqa: E402
+from app import safehttp  # noqa: E402
 
 CONSOLE_PORT = int(os.environ.get("SWEEP_CONSOLE_PORT", "8091"))
 PROXY_GET = {"/api/venue-key", "/api/vapid-public-key", "/api/wallet-pass/status", "/api/wallet-pass", "/api/protocol"}
@@ -156,10 +157,9 @@ class Handler(BaseHTTPRequestHandler):
         if n > 4096:
             return self._send(413, b'{"error":"request too large"}', "application/json")
         data = self.rfile.read(n) if n else None
-        req = urllib.request.Request(f"http://127.0.0.1:{CONSOLE_PORT}{path}", data=data, method=method,
-                                     headers={"Content-Type": "application/json", "X-Sweep-Proxy": "receiver"})
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with safehttp.fetch(method, f"http://127.0.0.1:{CONSOLE_PORT}{path}", data=data, timeout=60,
+                                headers={"Content-Type": "application/json", "X-Sweep-Proxy": "receiver"}) as r:
                 return self._send(r.status, r.read(), "application/json")
         except urllib.error.HTTPError as e:
             return self._send(e.code, e.read(), "application/json")
@@ -203,10 +203,9 @@ class Handler(BaseHTTPRequestHandler):
                 if not token or len(token) > 80:
                     _field_budget("invalid:" + ip, consume=True)
                     return self._send(401, b'{"error":"field token required"}', "application/json")
-                preflight = urllib.request.Request(f"http://127.0.0.1:{CONSOLE_PORT}/api/field/admission", headers={"X-Field-Token": token})
                 try:
-                    with urllib.request.urlopen(preflight, timeout=5) as result:
-                        scope = json.load(result)["scope"]
+                    with safehttp.fetch("GET", f"http://127.0.0.1:{CONSOLE_PORT}/api/field/admission", headers={"X-Field-Token": token}, timeout=5) as result:
+                        scope = result.json()["scope"]
                 except urllib.error.HTTPError as e:
                     if e.code in (401, 403):
                         _field_budget("invalid:" + ip, consume=True)
@@ -227,9 +226,9 @@ class Handler(BaseHTTPRequestHandler):
         for h in ("X-Field-Token", "X-Idem-Key", "X-Field-Observed-Ms", "X-Plan-Token", "X-Filename", "X-Field-Room-Slot", "X-Field-Room-Source", "X-Field-Lang"):
             if self.headers.get(h):
                 hdrs[h] = self.headers[h][:120]
-        req = urllib.request.Request(f"http://127.0.0.1:{CONSOLE_PORT}{path}", data=data, method=method, headers=hdrs)
         try:
-            with urllib.request.urlopen(req, timeout=240 if path == "/api/plan/phone-upload" else 60) as r:
+            with safehttp.fetch(method, f"http://127.0.0.1:{CONSOLE_PORT}{path}", data=data, headers=hdrs,
+                                timeout=240 if path == "/api/plan/phone-upload" else 60) as r:
                 return self._send(r.status, r.read(), "application/json", cache="no-store")
         except urllib.error.HTTPError as e:
             if joining and e.code in (400, 401, 403, 422):
