@@ -21,8 +21,13 @@ def test_outbound_summary_is_an_allowlist_with_neutral_room_codes(svc):
         assert leaked not in blob, leaked
     assert out["site"] == "SITE" and out["rooms"] == 39 and out["reports"][0]["rooms"] == ["R24"]
     assert local_map["R24"] == "Maria Schmidt's office"                     # the map stays on this Mac
-    back = G.localise({"summary": "R24 was locked", "bottlenecks": [{"room": "R24", "issue": "locked", "evidence": "R24 door"}], "recommendations": []}, local_map)
-    assert back["summary"] == "Maria Schmidt's office was locked" and back["bottlenecks"][0]["room_on_floor"] is True
+    back = G.localise({"summary": "Drill at SITE: R24 was locked", "bottlenecks": [
+        {"room": "R24", "issue": "locked", "evidence": "R24 door"},
+        {"room": "R01, R24", "issue": "never reported", "evidence": "R01 and R24"},
+        {"room": "R01, Room 999", "issue": "mixed", "evidence": "x"},
+    ], "recommendations": []}, local_map)
+    assert back["summary"] == "Drill at Office of Dr. Maria Schmidt: Maria Schmidt's office was locked"
+    assert [b["room_on_floor"] for b in back["bottlenecks"]] == [True, True, False]
 
 
 def test_analyze_validates_and_flags_unknown_rooms(monkeypatch):

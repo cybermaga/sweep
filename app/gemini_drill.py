@@ -44,6 +44,8 @@ def build_summary(state: dict, items: list[dict]) -> tuple[dict, dict]:
     zones = state["manifest"]["zones"]
     code = {z["slot"]: f"R{i + 1:02d}" for i, z in enumerate(zones)}
     local_map = {code[z["slot"]]: z["name"] for z in zones}
+    if state["manifest"].get("name"):
+        local_map["SITE"] = str(state["manifest"]["name"])
     ins_ok = {"NO_REPORT", "REPORTED_CLEAR", "UNCONFIRMED", "PERSON_INSIDE"}
     door_ok = {"UNKNOWN", "ACCESSIBLE", "LOCKED"}
     t0 = min((t for t in (_t(i.get("received_at")) for i in items) if t), default=None)
@@ -70,13 +72,27 @@ def build_summary(state: dict, items: list[dict]) -> tuple[dict, dict]:
     return outbound, local_map
 
 
+def _room_on_floor(raw_room: str, local_map: dict) -> bool:
+    import re as _re
+    s = str(raw_room or "").strip()
+    if not s:
+        return False
+    if s in local_map:
+        return True
+    codes = _re.findall(r"\bR\d{2}\b", s)
+    if not codes or not all(c in local_map for c in codes):
+        return False
+    rest = _re.sub(r"\bR\d{2}\b", "", s)
+    return not _re.search(r"[A-Za-z0-9]", rest)
+
+
 def localise(review: dict, local_map: dict) -> dict:
     """Map the neutral room codes in Gemini's answer back to this floor's names, on this Mac only."""
     import re as _re
-    sub = lambda txt: _re.sub(r"\bR\d{2}\b", lambda m: local_map.get(m.group(0), m.group(0)), str(txt))
+    sub = lambda txt: _re.sub(r"\b(?:R\d{2}|SITE)\b", lambda m: local_map.get(m.group(0), m.group(0)), str(txt))
     out = {"summary": sub(review.get("summary", "")), "spoken_briefing": sub(review.get("spoken_briefing", "")),
            "bottlenecks": [{**b, "room": sub(b.get("room", "")), "issue": sub(b.get("issue", "")), "evidence": sub(b.get("evidence", "")),
-                            "room_on_floor": b.get("room") in local_map} for b in review.get("bottlenecks", [])],
+                            "room_on_floor": _room_on_floor(b.get("room", ""), local_map)} for b in review.get("bottlenecks", [])],
            "recommendations": [{**r, "action": sub(r.get("action", ""))} for r in review.get("recommendations", [])]}
     return out
 

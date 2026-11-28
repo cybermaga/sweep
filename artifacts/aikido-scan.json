@@ -4,7 +4,7 @@
   "repo_id": 3951371,
   "repository": "cybermaga/sweep",
   "branch": "main",
-  "source": "Aikido dashboard export supplied by the repository owner (grouped issues, before remediation)",
+  "source": "Aikido dashboard export supplied by the repository owner (grouped issues, before and after remediation)",
   "scans": [
     {
       "phase": "before_remediation",
@@ -110,8 +110,36 @@
           "file": "scripts/qa_visitor_burst.py",
           "sub_issues": 7
         }
+      ]
+    },
+    {
+      "phase": "after_remediation",
+      "scanned_at_unix": 1795878305,
+      "commit": "63d97c93b193a614482d1c50c667924ec643debe",
+      "branch": "main",
+      "source": "Aikido dashboard Start Scan result for commit 63d97c9",
+      "categories": [
+        "open_source",
+        "secrets",
+        "iac",
+        "malware",
+        "sast"
       ],
-      "fixed_after_scan_in": "next commit (QA scripts); a new scan is needed to confirm 0"
+      "category_open_groups": {
+        "open_source": 0,
+        "secrets": 0,
+        "iac": 0,
+        "malware": 0,
+        "sast": 0
+      },
+      "not_rescanned": {
+        "ai_pentest": {
+          "open_cards": 13,
+          "note": "initial automated review cards; not re-evaluated by the SAST Start Scan"
+        }
+      },
+      "grouped_issues_count": 0,
+      "groups": []
     }
   ],
   "remediation": {
@@ -127,5 +155,5 @@
       64437230
     ]
   },
-  "owner_reported_total_resolved": 179
+  "owner_reported_total_resolved": 189
 }
