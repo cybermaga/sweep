@@ -334,16 +334,16 @@ class Inbox:
             self._understand(rid)
         return self._ack(it)
 
-    def submit_drill(self, auth: dict, idem_key: str, audio: bytes | None, script: str) -> dict:
+    def submit_drill(self, auth: dict, idem_key: str, audio: bytes | None, script: str, room_hint: int | None = None, room_source: str | None = None) -> dict:
         """Drill only (session origin 'simulation'): a synthesized sample recording of a scripted phrase. Real Whisper transcribes it when
         available; otherwise the script is used as the transcript and labelled as such. Never used for live incidents."""
         s = self.svc._existing(auth["session_uuid"])
         if getattr(s, "origin", None) != "simulation":
             raise InboxError(409, "drill reports are only allowed in a simulation session")
         if audio is None:
-            ack = self.submit(auth, idem_key, None, script, via="drill (typed script; voice tools unavailable)")
+            ack = self.submit(auth, idem_key, None, script, via="drill (typed script; voice tools unavailable)", room_hint=room_hint, room_source=room_source)
             return ack
-        ack = self.submit(auth, idem_key, audio, None, via="drill (synthesized sample voice)")
+        ack = self.submit(auth, idem_key, audio, None, via="drill (synthesized sample voice)", room_hint=room_hint, room_source=room_source)
         it = self.items[ack["report_id"]]
         it["drill_script"] = script
         if getattr(self.svc, "transcribe_wav", None) is None:

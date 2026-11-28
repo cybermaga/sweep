@@ -1,7 +1,7 @@
 // SWEEP · Drill evidence / Документы учения — a routable, offline page. It shows what SWEEP can prepare for a German workplace
 // evacuation exercise, what still needs a person, a working example built from a recorded incident, a reviewable "Prepare drill record"
 // export (HTML print preview + machine-readable extract), and the technology/partner evidence for that run. Nothing here writes to an
-// incident. Legal references are reproduced as listed in the release brief (27 Nov 2026) and are not a legal opinion.
+// incident. Legal references are reproduced as listed in the release brief (28 Nov 2026) and are not a legal opinion.
 import { esc } from '/atlas/i18n.js';
 import { initInfoTips } from '/atlas/info-tips.js';
 
@@ -57,7 +57,7 @@ async function main() {
     <p class="lede">${esc(L('Prepare the records behind a German workplace evacuation exercise.', 'Подготовьте документы по учебной эвакуации на рабочем месте в Германии.'))}</p>
     <dl class="scope"><div><dt>${esc(L('Jurisdiction', 'Юрисдикция'))}</dt><dd>${esc(L('Germany / EU', 'Германия / ЕС'))}</dd></div>
       <div><dt>${esc(L('Scope', 'Охват'))}</dt><dd>${esc(L('Workplace evacuation drill only — other incident modes do not inherit a complete legal mapping', 'Только учебная эвакуация — другие режимы не получают полного правового соответствия автоматически'))}</dd></div>
-      <div><dt>${esc(L('Source edition', 'Редакция источников'))}</dt><dd>${esc(L('As listed and link-checked in the SWEEP release brief of 27 Nov 2026', 'Как указано и проверено в брифе выпуска SWEEP от 27.11.2026'))}</dd></div>
+      <div><dt>${esc(L('Source edition', 'Редакция источников'))}</dt><dd>${esc(L('As listed and link-checked in the SWEEP release brief of 28 Nov 2026', 'Как указано и проверено в брифе выпуска SWEEP от 28.11.2026'))}</dd></div>
       <div><dt>${esc(L('Legal review', 'Юридическая проверка'))}</dt><dd>${NR()} · ${esc(L('this page is not legal advice', 'это не юридическая консультация'))}</dd></div></dl></section>
   <section id="obligations"><h2>${esc(L('What applies, what SWEEP prepares, what is missing, who acts', 'Что применимо, что готовит SWEEP, чего не хватает, кто действует'))}</h2>
     <div class="tbl" role="table"><div class="tr th" role="row"><span role="columnheader">${esc(L('Applicable obligation', 'Обязанность'))}</span><span role="columnheader">${esc(L('Evidence SWEEP can prepare', 'Что SWEEP может подготовить'))}</span><span role="columnheader">${esc(L('Still missing', 'Чего не хватает'))}</span><span role="columnheader">${esc(L('Who owns the next action', 'Кто делает следующий шаг'))}</span></div>

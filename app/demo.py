@@ -78,15 +78,22 @@ class Demo:
         auth = inbox.auth(alpha["token"])
         # 3 · the Babylon door label supplies the room hint; the speaker holds, speaks the rehearsal clip, releases
         wav = DR.synth_wav(DR.PENDING, self.dir.parent / "drill")
-        if not wav:
-            raise DemoError(503, "the rehearsal voice clip is not available on this Mac")
-        ack = inbox.submit(auth, "demo-" + secrets.token_hex(8), wav, None, via="rehearsal (synthesized sample voice)", room_hint=bab["slot"], room_source="door")
+        no_ml = getattr(svc, "transcribe_wav", None) is None                    # SWEEP_NO_ML=1 (e.g. ./start.sh without a local model)
+        if no_ml:
+            # No speech recognition here: the rehearsal clip (when this computer can synthesise it) is stored as usual, and the
+            # rehearsal script is used as the transcript, labelled as such; the deterministic rule checker reads it.
+            ack = inbox.submit_drill(auth, "demo-" + secrets.token_hex(8), wav, DR.PENDING, room_hint=bab["slot"], room_source="door")
+        else:
+            if not wav:
+                raise DemoError(503, "the rehearsal voice clip is not available on this Mac")
+            ack = inbox.submit(auth, "demo-" + secrets.token_hex(8), wav, None, via="rehearsal (synthesized sample voice)",
+                               room_hint=bab["slot"], room_source="door")
         rid = ack["report_id"]
-        it = self._wait(rid)
+        it = self._wait(rid, script=no_ml and wav is not None)
         before = self._room(u, bab["slot"])
         prop = it.get("proposal") or {}
         if prop.get("status") != "READY_TO_APPLY":
-            raise DemoError(503, f"the rehearsal report was not understood ({prop.get('issue') or it['status']}); the demo needs the local model")
+            raise DemoError(503, f"the rehearsal report was not understood ({prop.get('issue') or it['status']})")
         # 4 · read-back on the phone: the scripted rehearsal answer is "Yes" to the exact sentence shown (recorded through the normal path)
         rb = (it.get("speaker") or {}).get("readback") or {}
         answered = None
@@ -113,7 +120,10 @@ class Demo:
               "entrance": {"kind": "shared visitor entrance (one code at the door of the building)", "entry_id": entry["entry_id"],
                            "identity": alpha["callsign"], "role": alpha["role"], "token": "withheld"},
               "location": {"source": (it.get("room_hint") or {}).get("via"), "room": bab["name"]},
-              "voice": {"report_id": rid, "callsign": it["callsign"], "audio_url": f"/api/inbox/{rid}/audio", "sample": "synthesized sample voice (macOS say), not a field recording",
+              "mode": ({"no_ml": True, "note": "SWEEP_NO_ML=1: no speech recognition on this computer — the transcript is the rehearsal script and the deterministic rule checker read it"}
+                       if no_ml else {"no_ml": False, "note": "local Whisper transcribed the rehearsal clip"}),
+              "voice": {"report_id": rid, "callsign": it["callsign"], "audio_url": f"/api/inbox/{rid}/audio" if wav else None,
+                        "sample": "synthesized sample voice (macOS say), not a field recording" if wav else "no voice clip on this computer (captions only)",
                         "transcript": it.get("transcript"), "engine": (it.get("transcription") or {}).get("engine"), "model": (it.get("transcription") or {}).get("model"),
                         "status": (it.get("transcription") or {}).get("status"), "latency_s": (it.get("transcription") or {}).get("latency_s"), "received_at": it["received_at"]},
               "proposal": {"proposal_id": prop.get("proposal_id"), "engine": prop.get("engine"), "quote": row.get("quote"), "quotes": row.get("quotes") or [row.get("quote")],
@@ -133,10 +143,12 @@ class Demo:
         self.latest = ev
         return ev
 
-    def _wait(self, rid: str, timeout: float = 90) -> dict:
+    def _wait(self, rid: str, timeout: float = 90, script: bool = False) -> dict:
         end = time.time() + timeout
         while time.time() < end:
             it = self.svc.inbox.items[rid]
+            if script and (it.get("transcription") or {}).get("status") != "SCRIPT":   # wait for the labelled script transcript
+                time.sleep(0.2); continue
             if it["status"] not in ("RECEIVED",) and (it.get("transcription") or {}).get("status") != "PENDING" and it.get("proposal") \
                     and (it.get("speaker") or {}).get("readback"):
                 return it

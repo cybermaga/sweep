@@ -225,7 +225,7 @@ export async function openDemo(ctx) {
       <div class="ph-head"><b>${esc(L('Radio → coordinator', 'Рация → координатору'))}</b><span>${esc(ev.entrance.identity)} · ${esc(L('own identity from the entrance code', 'своя личность от кода входа'))}</span></div>
       <ul class="ph-net"><li class="ok">${esc(L('Building Wi-Fi connected', 'Wi-Fi здания подключена'))}</li><li>${esc(L('Internet not required · local link active', 'Интернет не нужен · локальная связь'))}</li></ul>
       <p class="ph-room">${esc(L('Room', 'Комната'))}: <b>${esc(ev.room.name)}</b> <small>${esc(L('from the door label (scanned once)', 'с наклейки на двери (один скан)'))}</small></p>${body}
-      <p class="dm-src">${esc(L('Recorded drill · synthesized sample voice, not a field recording', 'Записанное учение · синтезированный голос, не запись с поля'))}</p>`);
+      <p class="dm-src">${esc(ev.mode && ev.mode.no_ml ? L('Recorded drill · SWEEP_NO_ML=1: no speech recognition here — the transcript is the rehearsal script, read by the deterministic rule checker', 'Записанное учение · SWEEP_NO_ML=1: распознавания речи здесь нет — расшифровка взята из сценария, разбор детерминированный') : L('Recorded drill · synthesized sample voice, not a field recording', 'Записанное учение · синтезированный голос, не запись с поля'))}</p>`);
   }
   function level(t) {
     const c = el.querySelector('#dmLvl'); if (!c || !state.peaks) return; const g = c.getContext('2d'), cue = state.audio.voice;
