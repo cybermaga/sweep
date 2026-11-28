@@ -1,0 +1,134 @@
+{
+ "schema_version": 1,
+ "site_id": "eval-depot-8",
+ "name": "Northgate Depot",
+ "floors": [
+  {
+   "id": "G",
+   "name": "Ground",
+   "level": 0
+  }
+ ],
+ "zones": [
+  {
+   "slot": 0,
+   "id": "z00_left_loading_bay",
+   "floor": "G",
+   "name": "Left Loading Bay",
+   "aliases": [
+    "dock one"
+   ],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 1,
+   "id": "z01_right_loading_bay",
+   "floor": "G",
+   "name": "Right Loading Bay",
+   "aliases": [
+    "dock two"
+   ],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 2,
+   "id": "z02_cold_store",
+   "floor": "G",
+   "name": "Cold Store",
+   "aliases": [
+    "freezer"
+   ],
+   "rect": [
+    12,
+    0,
+    4,
+    4
+   ]
+  },
+  {
+   "slot": 3,
+   "id": "z03_mezzanine_office",
+   "floor": "G",
+   "name": "Mezzanine Office",
+   "aliases": [
+    "mezz"
+   ],
+   "rect": [
+    0,
+    5,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 4,
+   "id": "z04_forklift_charging",
+   "floor": "G",
+   "name": "Forklift Charging",
+   "aliases": [
+    "charge bay"
+   ],
+   "rect": [
+    6,
+    5,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 5,
+   "id": "z05_parts_cage",
+   "floor": "G",
+   "name": "Parts Cage",
+   "aliases": [
+    "stores cage"
+   ],
+   "rect": [
+    12,
+    5,
+    4,
+    4
+   ]
+  },
+  {
+   "slot": 6,
+   "id": "z06_canteen",
+   "floor": "G",
+   "name": "Canteen",
+   "aliases": [
+    "mess room"
+   ],
+   "rect": [
+    0,
+    10,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 7,
+   "id": "z07_yard_gate",
+   "floor": "G",
+   "name": "Yard Gate",
+   "aliases": [
+    "gate house"
+   ],
+   "rect": [
+    6,
+    10,
+    5,
+    4
+   ]
+  }
+ ]
+}

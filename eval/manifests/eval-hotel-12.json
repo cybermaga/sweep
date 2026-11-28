@@ -1,0 +1,198 @@
+{
+ "schema_version": 1,
+ "site_id": "eval-hotel-12",
+ "name": "Hotel Spreeblick",
+ "floors": [
+  {
+   "id": "L",
+   "name": "Lobby Level",
+   "level": 0
+  },
+  {
+   "id": "S",
+   "name": "Spa Level",
+   "level": -1
+  },
+  {
+   "id": "R",
+   "name": "Roof",
+   "level": 8
+  }
+ ],
+ "zones": [
+  {
+   "slot": 0,
+   "id": "z00_reception",
+   "floor": "L",
+   "name": "Reception",
+   "aliases": [
+    "front desk"
+   ],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 1,
+   "id": "z01_ballroom",
+   "floor": "L",
+   "name": "Ballroom",
+   "aliases": [],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 2,
+   "id": "z02_kitchen",
+   "floor": "L",
+   "name": "Kitchen",
+   "aliases": [
+    "main kitchen"
+   ],
+   "rect": [
+    12,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 3,
+   "id": "z03_cold_store",
+   "floor": "L",
+   "name": "Cold Store",
+   "aliases": [
+    "walk-in fridge"
+   ],
+   "rect": [
+    18,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 4,
+   "id": "z04_luggage_room",
+   "floor": "L",
+   "name": "Luggage Room",
+   "aliases": [
+    "bell desk store"
+   ],
+   "rect": [
+    0,
+    5,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 5,
+   "id": "z05_sauna",
+   "floor": "S",
+   "name": "Sauna",
+   "aliases": [
+    "steam room"
+   ],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 6,
+   "id": "z06_pool_hall",
+   "floor": "S",
+   "name": "Pool Hall",
+   "aliases": [
+    "swimming pool"
+   ],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 7,
+   "id": "z07_north_changing_room",
+   "floor": "S",
+   "name": "North Changing Room",
+   "aliases": [],
+   "rect": [
+    12,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 8,
+   "id": "z08_south_changing_room",
+   "floor": "S",
+   "name": "South Changing Room",
+   "aliases": [],
+   "rect": [
+    18,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 9,
+   "id": "z09_treatment_room",
+   "floor": "S",
+   "name": "Treatment Room",
+   "aliases": [
+    "massage room"
+   ],
+   "rect": [
+    0,
+    5,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 10,
+   "id": "z10_sky_bar",
+   "floor": "R",
+   "name": "Sky Bar",
+   "aliases": [
+    "rooftop bar"
+   ],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 11,
+   "id": "z11_plant_deck",
+   "floor": "R",
+   "name": "Plant Deck",
+   "aliases": [
+    "ac plant"
+   ],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  }
+ ]
+}

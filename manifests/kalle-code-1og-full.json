@@ -1,0 +1,634 @@
+{
+  "schema_version": 1,
+  "site_id": "kalle-code-1og-full",
+  "name": "KALLE · CODE University 1. OG (Donaustr. 44) — all spaces",
+  "floors": [
+    {
+      "id": "OG1",
+      "name": "1. OG · CODE University (Donaustr. 44)",
+      "level": 1
+    }
+  ],
+  "zones": [
+    {
+      "slot": 0,
+      "id": "oxygen_terrace",
+      "floor": "OG1",
+      "name": "Oxygen Terrace",
+      "aliases": [
+        "oxygen",
+        "terrace"
+      ],
+      "rect": [
+        4,
+        1,
+        27,
+        7
+      ]
+    },
+    {
+      "slot": 1,
+      "id": "hydrogen",
+      "floor": "OG1",
+      "name": "Hydrogen",
+      "aliases": [
+        "hydrogen"
+      ],
+      "rect": [
+        1,
+        33,
+        10,
+        7
+      ]
+    },
+    {
+      "slot": 2,
+      "id": "cantina_kitchen",
+      "floor": "OG1",
+      "name": "Cantina Kitchen",
+      "aliases": [
+        "cantina",
+        "kitchen"
+      ],
+      "rect": [
+        9,
+        9,
+        24,
+        7
+      ]
+    },
+    {
+      "slot": 3,
+      "id": "houston_a14",
+      "floor": "OG1",
+      "name": "Houston A.14",
+      "aliases": [
+        "houston",
+        "a14"
+      ],
+      "rect": [
+        9,
+        16,
+        9,
+        16
+      ]
+    },
+    {
+      "slot": 4,
+      "id": "cape_canaveral_b15",
+      "floor": "OG1",
+      "name": "Cape Canaveral B.15",
+      "aliases": [
+        "cape canaveral",
+        "b15"
+      ],
+      "rect": [
+        24,
+        17,
+        5,
+        3
+      ]
+    },
+    {
+      "slot": 5,
+      "id": "otter_space_b16",
+      "floor": "OG1",
+      "name": "Otter Space B.16",
+      "aliases": [
+        "otter space",
+        "b16"
+      ],
+      "rect": [
+        29,
+        17,
+        5,
+        3
+      ]
+    },
+    {
+      "slot": 6,
+      "id": "dark_matter_b14",
+      "floor": "OG1",
+      "name": "Dark Matter B.14",
+      "aliases": [
+        "dark matter",
+        "b14"
+      ],
+      "rect": [
+        25,
+        21,
+        9,
+        10
+      ]
+    },
+    {
+      "slot": 7,
+      "id": "cosmos_community_space",
+      "floor": "OG1",
+      "name": "COSMOS Community Space",
+      "aliases": [
+        "cosmos",
+        "community space"
+      ],
+      "rect": [
+        11,
+        32,
+        24,
+        5
+      ]
+    },
+    {
+      "slot": 8,
+      "id": "alexandria_library",
+      "floor": "OG1",
+      "name": "Alexandria Library",
+      "aliases": [
+        "alexandria",
+        "library"
+      ],
+      "rect": [
+        25,
+        37,
+        19,
+        2
+      ]
+    },
+    {
+      "slot": 9,
+      "id": "mf_room_b10",
+      "floor": "OG1",
+      "name": "MF Room B.10",
+      "aliases": [
+        "mf room",
+        "b10"
+      ],
+      "rect": [
+        31,
+        40,
+        4,
+        2
+      ]
+    },
+    {
+      "slot": 10,
+      "id": "hans_zimmer_b12",
+      "floor": "OG1",
+      "name": "Han's Zimmer B.12",
+      "aliases": [
+        "hans zimmer",
+        "han's zimmer",
+        "b12"
+      ],
+      "rect": [
+        25,
+        40,
+        3,
+        2
+      ]
+    },
+    {
+      "slot": 11,
+      "id": "the_middle",
+      "floor": "OG1",
+      "name": "The Middle",
+      "aliases": [
+        "the middle"
+      ],
+      "rect": [
+        37,
+        40,
+        3,
+        2
+      ]
+    },
+    {
+      "slot": 12,
+      "id": "w_room_b7",
+      "floor": "OG1",
+      "name": "w(room) B.7",
+      "aliases": [
+        "w room",
+        "b7"
+      ],
+      "rect": [
+        44,
+        40,
+        4,
+        3
+      ]
+    },
+    {
+      "slot": 13,
+      "id": "b_after_b6",
+      "floor": "OG1",
+      "name": "B After B.6",
+      "aliases": [
+        "b after",
+        "b6"
+      ],
+      "rect": [
+        48,
+        40,
+        3,
+        3
+      ]
+    },
+    {
+      "slot": 14,
+      "id": "b_present_b5",
+      "floor": "OG1",
+      "name": "B Present B.5",
+      "aliases": [
+        "b present",
+        "b5"
+      ],
+      "rect": [
+        51,
+        40,
+        4,
+        3
+      ]
+    },
+    {
+      "slot": 15,
+      "id": "b4",
+      "floor": "OG1",
+      "name": "B.4",
+      "aliases": [
+        "b4"
+      ],
+      "rect": [
+        55,
+        40,
+        5,
+        2
+      ]
+    },
+    {
+      "slot": 16,
+      "id": "peace_b3",
+      "floor": "OG1",
+      "name": "Peace B.3",
+      "aliases": [
+        "peace",
+        "b3"
+      ],
+      "rect": [
+        60,
+        40,
+        5,
+        2
+      ]
+    },
+    {
+      "slot": 17,
+      "id": "aang_b2",
+      "floor": "OG1",
+      "name": "Aang B.2",
+      "aliases": [
+        "aang",
+        "b2"
+      ],
+      "rect": [
+        55,
+        36,
+        6,
+        3
+      ]
+    },
+    {
+      "slot": 18,
+      "id": "tet_ris_a11_a12",
+      "floor": "OG1",
+      "name": "Tet Ris A.11-A.12",
+      "aliases": [
+        "tet ris",
+        "tetris",
+        "a11",
+        "a12"
+      ],
+      "rect": [
+        12,
+        43,
+        14,
+        17
+      ]
+    },
+    {
+      "slot": 19,
+      "id": "muted_a6",
+      "floor": "OG1",
+      "name": "Muted A.6",
+      "aliases": [
+        "muted",
+        "a6"
+      ],
+      "rect": [
+        49,
+        46,
+        7,
+        14
+      ]
+    },
+    {
+      "slot": 20,
+      "id": "makers_space_a5",
+      "floor": "OG1",
+      "name": "Makers Space A.5",
+      "aliases": [
+        "makers space",
+        "makers",
+        "a5"
+      ],
+      "rect": [
+        57,
+        49,
+        5,
+        11
+      ]
+    },
+    {
+      "slot": 21,
+      "id": "hive_project_space_a3",
+      "floor": "OG1",
+      "name": "HIVE Project Space A.3",
+      "aliases": [
+        "hive",
+        "project space",
+        "a3"
+      ],
+      "rect": [
+        63,
+        43,
+        15,
+        16
+      ]
+    },
+    {
+      "slot": 22,
+      "id": "jungle_a2",
+      "floor": "OG1",
+      "name": "Jungle A.2",
+      "aliases": [
+        "jungle",
+        "a2"
+      ],
+      "rect": [
+        69,
+        31,
+        9,
+        11
+      ]
+    },
+    {
+      "slot": 23,
+      "id": "babylon_a1",
+      "floor": "OG1",
+      "name": "Babylon A.1",
+      "aliases": [
+        "babylon",
+        "a1"
+      ],
+      "rect": [
+        69,
+        24,
+        9,
+        6
+      ]
+    },
+    {
+      "slot": 24,
+      "id": "garden_main_entrance",
+      "floor": "OG1",
+      "name": "Garden Main Entrance",
+      "aliases": [
+        "garden",
+        "main entrance"
+      ],
+      "rect": [
+        55,
+        25,
+        13,
+        11
+      ]
+    },
+    {
+      "slot": 25,
+      "id": "b17",
+      "floor": "OG1",
+      "name": "B17",
+      "aliases": [
+        "b17"
+      ],
+      "rect": [
+        35,
+        17,
+        8,
+        5
+      ]
+    },
+    {
+      "slot": 26,
+      "id": "b18",
+      "floor": "OG1",
+      "name": "B18",
+      "aliases": [
+        "b18"
+      ],
+      "rect": [
+        43,
+        17,
+        6,
+        5
+      ]
+    },
+    {
+      "slot": 27,
+      "id": "b19",
+      "floor": "OG1",
+      "name": "B19",
+      "aliases": [
+        "b19"
+      ],
+      "rect": [
+        49,
+        17,
+        5,
+        5
+      ]
+    },
+    {
+      "slot": 28,
+      "id": "b20_silent_runner",
+      "floor": "OG1",
+      "name": "B20 Silent Runner",
+      "aliases": [
+        "silent runner",
+        "b20"
+      ],
+      "rect": [
+        54,
+        16,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 29,
+      "id": "b21",
+      "floor": "OG1",
+      "name": "B21",
+      "aliases": [
+        "b21"
+      ],
+      "rect": [
+        60,
+        16,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 30,
+      "id": "pluto_family_room_b23",
+      "floor": "OG1",
+      "name": "Pluto Family Room B.23",
+      "aliases": [
+        "pluto",
+        "b23"
+      ],
+      "rect": [
+        55,
+        20,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 31,
+      "id": "artemis_service_desk_b22",
+      "floor": "OG1",
+      "name": "Artemis Student Service Desk B.22",
+      "aliases": [
+        "artemis",
+        "student service desk",
+        "b22"
+      ],
+      "rect": [
+        60,
+        20,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 32,
+      "id": "a22_mrei",
+      "floor": "OG1",
+      "name": "A22 MREI",
+      "aliases": [
+        "a22"
+      ],
+      "rect": [
+        52,
+        9,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 33,
+      "id": "a23_cemetary",
+      "floor": "OG1",
+      "name": "A23 Cemetary",
+      "aliases": [
+        "cemetary",
+        "a23"
+      ],
+      "rect": [
+        52,
+        1,
+        14,
+        7
+      ]
+    },
+    {
+      "slot": 34,
+      "id": "a24_pandora",
+      "floor": "OG1",
+      "name": "A24 Pandora",
+      "aliases": [
+        "pandora",
+        "a24"
+      ],
+      "rect": [
+        66,
+        1,
+        12,
+        7
+      ]
+    },
+    {
+      "slot": 35,
+      "id": "a25_mrei",
+      "floor": "OG1",
+      "name": "A25 MREI",
+      "aliases": [
+        "a25"
+      ],
+      "rect": [
+        69,
+        9,
+        9,
+        6
+      ]
+    },
+    {
+      "slot": 36,
+      "id": "a26",
+      "floor": "OG1",
+      "name": "A26",
+      "aliases": [
+        "a26"
+      ],
+      "rect": [
+        69,
+        16,
+        9,
+        6
+      ]
+    },
+    {
+      "slot": 37,
+      "id": "restrooms_north",
+      "floor": "OG1",
+      "name": "Restrooms North",
+      "aliases": [
+        "north restrooms",
+        "restrooms north"
+      ],
+      "rect": [
+        33,
+        9,
+        12,
+        4
+      ]
+    },
+    {
+      "slot": 38,
+      "id": "restrooms_south",
+      "floor": "OG1",
+      "name": "Restrooms South",
+      "aliases": [
+        "south restrooms",
+        "restrooms south"
+      ],
+      "rect": [
+        34,
+        46,
+        11,
+        3
+      ]
+    }
+  ]
+}

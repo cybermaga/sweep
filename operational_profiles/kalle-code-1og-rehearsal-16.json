@@ -1,0 +1,410 @@
+{
+ "type": "SWEEP_OPERATIONAL_PROFILE",
+ "schema_version": 1,
+ "site_id": "kalle-code-1og-rehearsal-16",
+ "manifest_sha256": "fbf9455043bc7107b944efaf345ab05a03e12de100a690f4008053a21c829a1d",
+ "profile_version": "2026-11-27.kalle-2",
+ "policy_version": "sweep-policy-1",
+ "provenance": "DEMO_ASSUMPTION",
+ "units": "schematic",
+ "review": {
+  "status": "NOT_REVIEWED",
+  "reviewed_by": null,
+  "evidence": null
+ },
+ "source_evidence": {
+  "images": [
+   "IMG_3468.HEIC (CODE floor plan, room names)",
+   "IMG_3469.HEIC (posted Flucht- und Rettungsplan FuR_KAL_1OG-S3, KALLE Donaustr. 44, 1. OG, Stand 15.08.2024, BRANDschutz.imKONTEXT)"
+  ],
+  "method": "zones traced by eye from the CODE plan photograph; stair/lift positions cross-checked against the posted plan (rotated 90 deg); doors are drafted from rectangle proximity",
+  "confidence": "LOW-MEDIUM: photographed at an angle with glare; no survey; plan dates may differ",
+  "needs_manual_review": [
+   "Orientation between the two plans (Standort lift lobby = Garden Main Entrance) is inferred, not measured",
+   "Stair-core positions (two groups of triangle arrows on the CODE plan) matched to the two stair symbols on the posted plan by eye",
+   "Small rooms B.3-B.7 and Han's Zimmer B.12 are partly illegible in the photo",
+   "A22 and A25 are both labelled MREI; B.4 and the Garden/lift lobby extents are approximate",
+   "Corridor doors are NOT visible as doors on either plan; all connectors are demo topology"
+  ]
+ },
+ "authoring_note": "Traced from photographs of two wall plans. Not surveyed, not venue-reviewed, not an approved escape plan. Every connector and exit is a DEMO_ASSUMPTION.",
+ "architecture": [
+  {
+   "kind": "void",
+   "label": "Central courtyard (void)",
+   "rect": [
+    -12.7,
+    22.7,
+    19.0,
+    15.3
+   ],
+   "provenance": "IMAGE_DERIVED_UNVERIFIED"
+  },
+  {
+   "kind": "corridor_loop",
+   "label": "Main corridor ring (schematic)",
+   "rect": [
+    -15.0,
+    20.3,
+    23.7,
+    19.7
+   ],
+   "provenance": "IMAGE_DERIVED_UNVERIFIED"
+  },
+  {
+   "kind": "stair",
+   "label": "Stair (posted plan)",
+   "at": [
+    -5.0,
+    3.0
+   ],
+   "provenance": "IMAGE_DERIVED_UNVERIFIED"
+  },
+  {
+   "kind": "stair",
+   "label": "Stair (posted plan)",
+   "at": [
+    -4.3,
+    57.7
+   ],
+   "provenance": "IMAGE_DERIVED_UNVERIFIED"
+  },
+  {
+   "kind": "lift",
+   "label": "Lifts",
+   "rect": [
+    -15.2,
+    1.5,
+    3.5,
+    7.2
+   ],
+   "provenance": "IMAGE_DERIVED_UNVERIFIED"
+  },
+  {
+   "kind": "lift",
+   "label": "Lifts (Standort)",
+   "rect": [
+    9.0,
+    27.0,
+    3.1,
+    6.7
+   ],
+   "provenance": "IMAGE_DERIVED_UNVERIFIED"
+  },
+  {
+   "kind": "lift",
+   "label": "Lifts",
+   "rect": [
+    -14.0,
+    50.5,
+    3.3,
+    9.6
+   ],
+   "provenance": "IMAGE_DERIVED_UNVERIFIED"
+  }
+ ],
+ "architecture_note": "Image-derived from the two photographed plans; positions are schematic, dimensions and connections are NOT surveyed; none of these elements is a reportable room, an exit or a safe path.",
+ "zone_kinds": {
+  "5": "lift_lobby"
+ },
+ "exits": [
+  {
+   "id": "X1",
+   "label": "Stair exit SW (demo exit)",
+   "floor": "OG1",
+   "at": [
+    -4.3,
+    57.7
+   ],
+   "provenance": "DEMO_ASSUMPTION"
+  }
+ ],
+ "connectors": [
+  {
+   "id": "D1",
+   "kind": "door",
+   "a": 0,
+   "b": 1,
+   "floor": "OG1",
+   "at": [
+    25.5,
+    30.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D2",
+   "kind": "door",
+   "a": 0,
+   "b": 5,
+   "floor": "OG1",
+   "at": [
+    20.5,
+    27.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D3",
+   "kind": "door",
+   "a": 0,
+   "b": 13,
+   "floor": "OG1",
+   "at": [
+    25.5,
+    23.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D4",
+   "kind": "door",
+   "a": 1,
+   "b": 2,
+   "floor": "OG1",
+   "at": [
+    25.5,
+    42.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D5",
+   "kind": "door",
+   "a": 1,
+   "b": 5,
+   "floor": "OG1",
+   "at": [
+    20.5,
+    33.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D6",
+   "kind": "door",
+   "a": 2,
+   "b": 3,
+   "floor": "OG1",
+   "at": [
+    14.5,
+    54.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D7",
+   "kind": "door",
+   "a": 2,
+   "b": 7,
+   "floor": "OG1",
+   "at": [
+    16.0,
+    42.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D8",
+   "kind": "door",
+   "a": 3,
+   "b": 4,
+   "floor": "OG1",
+   "at": [
+    8.5,
+    54.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D9",
+   "kind": "door",
+   "a": 5,
+   "b": 6,
+   "floor": "OG1",
+   "at": [
+    10.0,
+    36.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D10",
+   "kind": "door",
+   "a": 5,
+   "b": 9,
+   "floor": "OG1",
+   "at": [
+    9.5,
+    24.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D11",
+   "kind": "door",
+   "a": 5,
+   "b": 10,
+   "floor": "OG1",
+   "at": [
+    14.5,
+    24.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D12",
+   "kind": "door",
+   "a": 6,
+   "b": 8,
+   "floor": "OG1",
+   "at": [
+    9.5,
+    39.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D13",
+   "kind": "door",
+   "a": 7,
+   "b": 8,
+   "floor": "OG1",
+   "at": [
+    12.0,
+    41.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D14",
+   "kind": "door",
+   "a": 9,
+   "b": 10,
+   "floor": "OG1",
+   "at": [
+    12.0,
+    22.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D15",
+   "kind": "door",
+   "a": 9,
+   "b": 11,
+   "floor": "OG1",
+   "at": [
+    9.0,
+    20.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D16",
+   "kind": "door",
+   "a": 10,
+   "b": 12,
+   "floor": "OG1",
+   "at": [
+    14.5,
+    20.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D17",
+   "kind": "door",
+   "a": 11,
+   "b": 12,
+   "floor": "OG1",
+   "at": [
+    11.5,
+    18.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D18",
+   "kind": "door",
+   "a": 13,
+   "b": 14,
+   "floor": "OG1",
+   "at": [
+    25.5,
+    15.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D19",
+   "kind": "door",
+   "a": 14,
+   "b": 15,
+   "floor": "OG1",
+   "at": [
+    25.5,
+    8.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "E1",
+   "kind": "exit_door",
+   "a": 4,
+   "b": "X1",
+   "floor": "OG1",
+   "at": [
+    -4.3,
+    57.7
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  }
+ ],
+ "shelter": {
+  "threat_profile": "blast_air_attack",
+  "designated": [],
+  "exposed": []
+ },
+ "earthquake": {
+  "caution": []
+ },
+ "blackout": {
+  "priority": [
+   {
+    "slot": 5,
+    "provenance": "DEMO_ASSUMPTION"
+   }
+  ]
+ },
+ "freshness": {
+  "route_max_observation_age_s": 900
+ },
+ "scenario_rooms": {
+  "smoke": 5,
+  "person": 3,
+  "clear": 2,
+  "lock": 0,
+  "provenance": "DEMO_ASSUMPTION"
+ }
+}

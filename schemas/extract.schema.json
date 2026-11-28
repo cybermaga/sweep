@@ -1,0 +1,55 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ops",
+    "review"
+  ],
+  "properties": {
+    "ops": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slot",
+          "inspection",
+          "door",
+          "quote"
+        ],
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 63
+          },
+          "inspection": {
+            "enum": [
+              "KEEP",
+              "REPORTED_CLEAR",
+              "UNCONFIRMED"
+            ]
+          },
+          "door": {
+            "enum": [
+              "KEEP",
+              "ACCESSIBLE",
+              "LOCKED"
+            ]
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "review": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

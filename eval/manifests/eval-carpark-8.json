@@ -1,0 +1,135 @@
+{
+ "schema_version": 1,
+ "site_id": "eval-carpark-8",
+ "name": "Ostbahnhof Car Park",
+ "floors": [
+  {
+   "id": "P1",
+   "name": "Level One",
+   "level": 0
+  },
+  {
+   "id": "P2",
+   "name": "Level Two",
+   "level": 1
+  }
+ ],
+ "zones": [
+  {
+   "slot": 0,
+   "id": "z00_north_ramp",
+   "floor": "P1",
+   "name": "North Ramp",
+   "aliases": [
+    "entry ramp"
+   ],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 1,
+   "id": "z01_south_ramp",
+   "floor": "P1",
+   "name": "South Ramp",
+   "aliases": [
+    "exit ramp"
+   ],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 2,
+   "id": "z02_pay_station",
+   "floor": "P1",
+   "name": "Pay Station",
+   "aliases": [
+    "ticket machines"
+   ],
+   "rect": [
+    12,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 3,
+   "id": "z03_north_deck",
+   "floor": "P2",
+   "name": "North Deck",
+   "aliases": [],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 4,
+   "id": "z04_south_deck",
+   "floor": "P2",
+   "name": "South Deck",
+   "aliases": [],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 5,
+   "id": "z05_stairwell_a",
+   "floor": "P2",
+   "name": "Stairwell A",
+   "aliases": [
+    "stair a"
+   ],
+   "rect": [
+    12,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 6,
+   "id": "z06_stairwell_b",
+   "floor": "P2",
+   "name": "Stairwell B",
+   "aliases": [
+    "stair b"
+   ],
+   "rect": [
+    18,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 7,
+   "id": "z07_electrical_room",
+   "floor": "P1",
+   "name": "Electrical Room",
+   "aliases": [
+    "switch room"
+   ],
+   "rect": [
+    18,
+    0,
+    5,
+    4
+   ]
+  }
+ ]
+}

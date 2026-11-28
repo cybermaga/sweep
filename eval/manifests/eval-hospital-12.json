@@ -1,0 +1,196 @@
+{
+ "schema_version": 1,
+ "site_id": "eval-hospital-12",
+ "name": "St. Aurelia Hospital",
+ "floors": [
+  {
+   "id": "G",
+   "name": "Ground",
+   "level": 0
+  },
+  {
+   "id": "B1",
+   "name": "Basement",
+   "level": -1
+  },
+  {
+   "id": "L2",
+   "name": "Level Two",
+   "level": 2
+  }
+ ],
+ "zones": [
+  {
+   "slot": 0,
+   "id": "z00_main_reception",
+   "floor": "G",
+   "name": "Main Reception",
+   "aliases": [
+    "front desk"
+   ],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 1,
+   "id": "z01_triage_bay",
+   "floor": "G",
+   "name": "Triage Bay",
+   "aliases": [
+    "triage"
+   ],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 2,
+   "id": "z02_east_washroom",
+   "floor": "G",
+   "name": "East Washroom",
+   "aliases": [],
+   "rect": [
+    12,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 3,
+   "id": "z03_west_washroom",
+   "floor": "G",
+   "name": "West Washroom",
+   "aliases": [],
+   "rect": [
+    18,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 4,
+   "id": "z04_pharmacy_store",
+   "floor": "G",
+   "name": "Pharmacy Store",
+   "aliases": [
+    "pharmacy"
+   ],
+   "rect": [
+    0,
+    5,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 5,
+   "id": "z05_linen_room",
+   "floor": "B1",
+   "name": "Linen Room",
+   "aliases": [
+    "laundry cage"
+   ],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 6,
+   "id": "z06_mortuary",
+   "floor": "B1",
+   "name": "Mortuary",
+   "aliases": [
+    "cold room"
+   ],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 7,
+   "id": "z07_oxygen_plant",
+   "floor": "B1",
+   "name": "Oxygen Plant",
+   "aliases": [
+    "o2 plant"
+   ],
+   "rect": [
+    12,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 8,
+   "id": "z08_east_washroom",
+   "floor": "L2",
+   "name": "East Washroom",
+   "aliases": [],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 9,
+   "id": "z09_west_washroom",
+   "floor": "L2",
+   "name": "West Washroom",
+   "aliases": [],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 10,
+   "id": "z10_ward_six",
+   "floor": "L2",
+   "name": "Ward Six",
+   "aliases": [
+    "ward 6"
+   ],
+   "rect": [
+    12,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 11,
+   "id": "z11_day_surgery",
+   "floor": "L2",
+   "name": "Day Surgery",
+   "aliases": [
+    "recovery lounge"
+   ],
+   "rect": [
+    18,
+    0,
+    5,
+    4
+   ]
+  }
+ ]
+}

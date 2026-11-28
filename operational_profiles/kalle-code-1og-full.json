@@ -1,0 +1,901 @@
+{
+ "type": "SWEEP_OPERATIONAL_PROFILE",
+ "schema_version": 1,
+ "site_id": "kalle-code-1og-full",
+ "manifest_sha256": "5b78962fe092a884757ace1aa3284887eba1ca5c7135158d51bd03d612c0a0b3",
+ "profile_version": "2026-11-27.kalle-2",
+ "policy_version": "sweep-policy-1",
+ "provenance": "DEMO_ASSUMPTION",
+ "units": "schematic",
+ "review": {
+  "status": "NOT_REVIEWED",
+  "reviewed_by": null,
+  "evidence": null
+ },
+ "source_evidence": {
+  "images": [
+   "IMG_3468.HEIC (CODE floor plan, room names)",
+   "IMG_3469.HEIC (posted Flucht- und Rettungsplan FuR_KAL_1OG-S3, KALLE Donaustr. 44, 1. OG, Stand 15.08.2024, BRANDschutz.imKONTEXT)"
+  ],
+  "method": "zones traced by eye from the CODE plan photograph; stair/lift positions cross-checked against the posted plan (rotated 90 deg); doors are drafted from rectangle proximity",
+  "confidence": "LOW-MEDIUM: photographed at an angle with glare; no survey; plan dates may differ",
+  "needs_manual_review": [
+   "Orientation between the two plans (Standort lift lobby = Garden Main Entrance) is inferred, not measured",
+   "Stair-core positions (two groups of triangle arrows on the CODE plan) matched to the two stair symbols on the posted plan by eye",
+   "Small rooms B.3-B.7 and Han's Zimmer B.12 are partly illegible in the photo",
+   "A22 and A25 are both labelled MREI; B.4 and the Garden/lift lobby extents are approximate",
+   "Corridor doors are NOT visible as doors on either plan; all connectors are demo topology"
+  ]
+ },
+ "authoring_note": "Traced from photographs of two wall plans. Not surveyed, not venue-reviewed, not an approved escape plan. Every connector and exit is a DEMO_ASSUMPTION.",
+ "architecture": [
+  {
+   "kind": "void",
+   "label": "Central courtyard (void)",
+   "rect": [
+    35.3,
+    22.7,
+    19.0,
+    15.3
+   ],
+   "provenance": "IMAGE_DERIVED_UNVERIFIED"
+  },
+  {
+   "kind": "corridor_loop",
+   "label": "Main corridor ring (schematic)",
+   "rect": [
+    33.0,
+    20.3,
+    23.7,
+    19.7
+   ],
+   "provenance": "IMAGE_DERIVED_UNVERIFIED"
+  },
+  {
+   "kind": "stair",
+   "label": "Stair (posted plan)",
+   "at": [
+    43.0,
+    3.0
+   ],
+   "provenance": "IMAGE_DERIVED_UNVERIFIED"
+  },
+  {
+   "kind": "stair",
+   "label": "Stair (posted plan)",
+   "at": [
+    43.7,
+    57.7
+   ],
+   "provenance": "IMAGE_DERIVED_UNVERIFIED"
+  },
+  {
+   "kind": "lift",
+   "label": "Lifts",
+   "rect": [
+    32.8,
+    1.5,
+    3.5,
+    7.2
+   ],
+   "provenance": "IMAGE_DERIVED_UNVERIFIED"
+  },
+  {
+   "kind": "lift",
+   "label": "Lifts (Standort)",
+   "rect": [
+    57.0,
+    27.0,
+    3.1,
+    6.7
+   ],
+   "provenance": "IMAGE_DERIVED_UNVERIFIED"
+  },
+  {
+   "kind": "lift",
+   "label": "Lifts",
+   "rect": [
+    34.0,
+    50.5,
+    3.3,
+    9.6
+   ],
+   "provenance": "IMAGE_DERIVED_UNVERIFIED"
+  }
+ ],
+ "architecture_note": "Image-derived from the two photographed plans; positions are schematic, dimensions and connections are NOT surveyed; none of these elements is a reportable room, an exit or a safe path.",
+ "zone_kinds": {
+  "24": "lift_lobby"
+ },
+ "exits": [
+  {
+   "id": "X1",
+   "label": "Stair exit N (demo exit)",
+   "floor": "OG1",
+   "at": [
+    43.0,
+    3.0
+   ],
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "X2",
+   "label": "Stair exit SW (demo exit)",
+   "floor": "OG1",
+   "at": [
+    43.7,
+    57.7
+   ],
+   "provenance": "DEMO_ASSUMPTION"
+  }
+ ],
+ "connectors": [
+  {
+   "id": "D1",
+   "kind": "door",
+   "a": 0,
+   "b": 2,
+   "floor": "OG1",
+   "at": [
+    20.0,
+    8.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D2",
+   "kind": "door",
+   "a": 1,
+   "b": 3,
+   "floor": "OG1",
+   "at": [
+    10.0,
+    32.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D3",
+   "kind": "door",
+   "a": 1,
+   "b": 7,
+   "floor": "OG1",
+   "at": [
+    11.0,
+    35.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D4",
+   "kind": "door",
+   "a": 2,
+   "b": 3,
+   "floor": "OG1",
+   "at": [
+    13.5,
+    16.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D5",
+   "kind": "door",
+   "a": 2,
+   "b": 4,
+   "floor": "OG1",
+   "at": [
+    26.5,
+    16.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D6",
+   "kind": "door",
+   "a": 2,
+   "b": 5,
+   "floor": "OG1",
+   "at": [
+    31.0,
+    16.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D7",
+   "kind": "door",
+   "a": 2,
+   "b": 37,
+   "floor": "OG1",
+   "at": [
+    33.0,
+    11.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D8",
+   "kind": "door",
+   "a": 3,
+   "b": 7,
+   "floor": "OG1",
+   "at": [
+    14.5,
+    32.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D9",
+   "kind": "door",
+   "a": 4,
+   "b": 5,
+   "floor": "OG1",
+   "at": [
+    29.0,
+    18.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D10",
+   "kind": "door",
+   "a": 4,
+   "b": 6,
+   "floor": "OG1",
+   "at": [
+    27.0,
+    20.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D11",
+   "kind": "door",
+   "a": 5,
+   "b": 6,
+   "floor": "OG1",
+   "at": [
+    31.5,
+    20.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D12",
+   "kind": "door",
+   "a": 5,
+   "b": 25,
+   "floor": "OG1",
+   "at": [
+    34.5,
+    18.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D13",
+   "kind": "door",
+   "a": 6,
+   "b": 7,
+   "floor": "OG1",
+   "at": [
+    29.5,
+    31.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D14",
+   "kind": "door",
+   "a": 7,
+   "b": 8,
+   "floor": "OG1",
+   "at": [
+    30.0,
+    37.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D15",
+   "kind": "door",
+   "a": 7,
+   "b": 9,
+   "floor": "OG1",
+   "at": [
+    33.0,
+    38.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D16",
+   "kind": "door",
+   "a": 7,
+   "b": 10,
+   "floor": "OG1",
+   "at": [
+    26.5,
+    38.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D17",
+   "kind": "door",
+   "a": 8,
+   "b": 9,
+   "floor": "OG1",
+   "at": [
+    33.0,
+    39.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D18",
+   "kind": "door",
+   "a": 8,
+   "b": 10,
+   "floor": "OG1",
+   "at": [
+    26.5,
+    39.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D19",
+   "kind": "door",
+   "a": 8,
+   "b": 11,
+   "floor": "OG1",
+   "at": [
+    38.5,
+    39.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D20",
+   "kind": "door",
+   "a": 9,
+   "b": 10,
+   "floor": "OG1",
+   "at": [
+    29.5,
+    41.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D21",
+   "kind": "door",
+   "a": 9,
+   "b": 11,
+   "floor": "OG1",
+   "at": [
+    36.0,
+    41.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D22",
+   "kind": "door",
+   "a": 10,
+   "b": 18,
+   "floor": "OG1",
+   "at": [
+    25.5,
+    42.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D23",
+   "kind": "door",
+   "a": 11,
+   "b": 38,
+   "floor": "OG1",
+   "at": [
+    38.5,
+    44.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D24",
+   "kind": "door",
+   "a": 12,
+   "b": 13,
+   "floor": "OG1",
+   "at": [
+    48.0,
+    41.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D25",
+   "kind": "door",
+   "a": 12,
+   "b": 14,
+   "floor": "OG1",
+   "at": [
+    49.5,
+    41.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D26",
+   "kind": "door",
+   "a": 13,
+   "b": 14,
+   "floor": "OG1",
+   "at": [
+    51.0,
+    41.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D27",
+   "kind": "door",
+   "a": 13,
+   "b": 19,
+   "floor": "OG1",
+   "at": [
+    50.0,
+    44.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D28",
+   "kind": "door",
+   "a": 14,
+   "b": 15,
+   "floor": "OG1",
+   "at": [
+    55.0,
+    41.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D29",
+   "kind": "door",
+   "a": 14,
+   "b": 19,
+   "floor": "OG1",
+   "at": [
+    53.0,
+    44.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D30",
+   "kind": "door",
+   "a": 15,
+   "b": 16,
+   "floor": "OG1",
+   "at": [
+    60.0,
+    41.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D31",
+   "kind": "door",
+   "a": 15,
+   "b": 17,
+   "floor": "OG1",
+   "at": [
+    57.5,
+    39.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D32",
+   "kind": "door",
+   "a": 16,
+   "b": 21,
+   "floor": "OG1",
+   "at": [
+    64.0,
+    42.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D33",
+   "kind": "door",
+   "a": 17,
+   "b": 24,
+   "floor": "OG1",
+   "at": [
+    58.0,
+    36.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D34",
+   "kind": "door",
+   "a": 19,
+   "b": 20,
+   "floor": "OG1",
+   "at": [
+    56.5,
+    54.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D35",
+   "kind": "door",
+   "a": 20,
+   "b": 21,
+   "floor": "OG1",
+   "at": [
+    62.5,
+    54.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D36",
+   "kind": "door",
+   "a": 21,
+   "b": 22,
+   "floor": "OG1",
+   "at": [
+    73.5,
+    42.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D37",
+   "kind": "door",
+   "a": 22,
+   "b": 23,
+   "floor": "OG1",
+   "at": [
+    73.5,
+    30.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D38",
+   "kind": "door",
+   "a": 22,
+   "b": 24,
+   "floor": "OG1",
+   "at": [
+    68.5,
+    33.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D39",
+   "kind": "door",
+   "a": 23,
+   "b": 24,
+   "floor": "OG1",
+   "at": [
+    68.5,
+    27.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D40",
+   "kind": "door",
+   "a": 23,
+   "b": 36,
+   "floor": "OG1",
+   "at": [
+    73.5,
+    23.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D41",
+   "kind": "door",
+   "a": 24,
+   "b": 30,
+   "floor": "OG1",
+   "at": [
+    57.5,
+    24.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D42",
+   "kind": "door",
+   "a": 24,
+   "b": 31,
+   "floor": "OG1",
+   "at": [
+    62.5,
+    24.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D43",
+   "kind": "door",
+   "a": 25,
+   "b": 26,
+   "floor": "OG1",
+   "at": [
+    43.0,
+    19.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D44",
+   "kind": "door",
+   "a": 26,
+   "b": 27,
+   "floor": "OG1",
+   "at": [
+    49.0,
+    19.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D45",
+   "kind": "door",
+   "a": 27,
+   "b": 28,
+   "floor": "OG1",
+   "at": [
+    54.0,
+    18.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D46",
+   "kind": "door",
+   "a": 27,
+   "b": 30,
+   "floor": "OG1",
+   "at": [
+    54.5,
+    21.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D47",
+   "kind": "door",
+   "a": 28,
+   "b": 29,
+   "floor": "OG1",
+   "at": [
+    59.5,
+    18.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D48",
+   "kind": "door",
+   "a": 28,
+   "b": 30,
+   "floor": "OG1",
+   "at": [
+    57.0,
+    20.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D49",
+   "kind": "door",
+   "a": 28,
+   "b": 32,
+   "floor": "OG1",
+   "at": [
+    55.5,
+    14.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D50",
+   "kind": "door",
+   "a": 29,
+   "b": 31,
+   "floor": "OG1",
+   "at": [
+    62.5,
+    20.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D51",
+   "kind": "door",
+   "a": 30,
+   "b": 31,
+   "floor": "OG1",
+   "at": [
+    60.0,
+    22.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D52",
+   "kind": "door",
+   "a": 32,
+   "b": 33,
+   "floor": "OG1",
+   "at": [
+    54.5,
+    8.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D53",
+   "kind": "door",
+   "a": 33,
+   "b": 34,
+   "floor": "OG1",
+   "at": [
+    66.0,
+    4.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D54",
+   "kind": "door",
+   "a": 34,
+   "b": 35,
+   "floor": "OG1",
+   "at": [
+    73.5,
+    8.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D55",
+   "kind": "door",
+   "a": 35,
+   "b": 36,
+   "floor": "OG1",
+   "at": [
+    73.5,
+    15.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "E1",
+   "kind": "exit_door",
+   "a": 37,
+   "b": "X1",
+   "floor": "OG1",
+   "at": [
+    43.0,
+    3.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "E2",
+   "kind": "exit_door",
+   "a": 19,
+   "b": "X2",
+   "floor": "OG1",
+   "at": [
+    43.7,
+    57.7
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  }
+ ],
+ "shelter": {
+  "threat_profile": "blast_air_attack",
+  "designated": [],
+  "exposed": []
+ },
+ "earthquake": {
+  "caution": []
+ },
+ "blackout": {
+  "priority": [
+   {
+    "slot": 24,
+    "provenance": "DEMO_ASSUMPTION"
+   }
+  ]
+ },
+ "freshness": {
+  "route_max_observation_age_s": 900
+ },
+ "scenario_rooms": {
+  "smoke": 24,
+  "person": 20,
+  "clear": 21,
+  "lock": 23,
+  "provenance": "DEMO_ASSUMPTION"
+ }
+}

@@ -1,0 +1,196 @@
+{
+ "schema_version": 1,
+ "site_id": "eval-ferry-12",
+ "name": "MV Nordlys Cargo Ferry",
+ "floors": [
+  {
+   "id": "M",
+   "name": "Main Deck",
+   "level": 1
+  },
+  {
+   "id": "C",
+   "name": "Car Deck",
+   "level": 0
+  },
+  {
+   "id": "E",
+   "name": "Engine Flat",
+   "level": -1
+  }
+ ],
+ "zones": [
+  {
+   "slot": 0,
+   "id": "z00_port_galley",
+   "floor": "M",
+   "name": "Port Galley",
+   "aliases": [],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 1,
+   "id": "z01_starboard_galley",
+   "floor": "M",
+   "name": "Starboard Galley",
+   "aliases": [],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 2,
+   "id": "z02_bridge",
+   "floor": "M",
+   "name": "Bridge",
+   "aliases": [
+    "wheelhouse"
+   ],
+   "rect": [
+    12,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 3,
+   "id": "z03_crew_mess",
+   "floor": "M",
+   "name": "Crew Mess",
+   "aliases": [
+    "mess"
+   ],
+   "rect": [
+    18,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 4,
+   "id": "z04_port_lane",
+   "floor": "C",
+   "name": "Port Lane",
+   "aliases": [
+    "lane one"
+   ],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 5,
+   "id": "z05_starboard_lane",
+   "floor": "C",
+   "name": "Starboard Lane",
+   "aliases": [
+    "lane four"
+   ],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 6,
+   "id": "z06_reefer_bay",
+   "floor": "C",
+   "name": "Reefer Bay",
+   "aliases": [
+    "reefer plugs"
+   ],
+   "rect": [
+    12,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 7,
+   "id": "z07_bow_ramp_store",
+   "floor": "C",
+   "name": "Bow Ramp Store",
+   "aliases": [
+    "bow store"
+   ],
+   "rect": [
+    18,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 8,
+   "id": "z08_engine_control_room",
+   "floor": "E",
+   "name": "Engine Control Room",
+   "aliases": [
+    "ecr"
+   ],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 9,
+   "id": "z09_port_shaft_tunnel",
+   "floor": "E",
+   "name": "Port Shaft Tunnel",
+   "aliases": [],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 10,
+   "id": "z10_starboard_shaft_tunnel",
+   "floor": "E",
+   "name": "Starboard Shaft Tunnel",
+   "aliases": [],
+   "rect": [
+    12,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 11,
+   "id": "z11_steering_gear_room",
+   "floor": "E",
+   "name": "Steering Gear Room",
+   "aliases": [
+    "steering flat"
+   ],
+   "rect": [
+    18,
+    0,
+    5,
+    4
+   ]
+  }
+ ]
+}

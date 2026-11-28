@@ -1,0 +1,211 @@
+{
+ "type": "SWEEP_OPERATIONAL_PROFILE",
+ "schema_version": 1,
+ "site_id": "kalle-code-1og-groups-16",
+ "manifest_sha256": "e10846cff9115972f7742a26c71f301a06ce7c41f09993d5c81cb47ff5890d2f",
+ "profile_version": "2026-11-27.groups-1",
+ "policy_version": "sweep-policy-1",
+ "provenance": "DEMO_ASSUMPTION",
+ "units": "schematic",
+ "review": {
+  "status": "NOT_REVIEWED",
+  "reviewed_by": null,
+  "evidence": null
+ },
+ "authoring_note": "Rehearsal abstraction: 16 logical zones over the 39 photographed KALLE spaces. Compact status only; no doors, exits or routes are defined here.",
+ "source_manifest_sha256": "5b78962fe092a884757ace1aa3284887eba1ca5c7135158d51bd03d612c0a0b3",
+ "mapping_sha256": "add6b3838425a9cf4110387985b1358ca54b498ecccb213a95954b19f1504d46",
+ "mapping": {
+  "type": "SWEEP_GROUP_MAPPING",
+  "version": 1,
+  "source_site": "kalle-code-1og-full",
+  "group_site": "kalle-code-1og-groups-16",
+  "status": "REHEARSAL_ABSTRACTION · NOT_REVIEWED",
+  "groups": [
+   {
+    "index": 0,
+    "id": "g01_oxygen",
+    "name": "Oxygen Terrace",
+    "members": [
+     "oxygen_terrace"
+    ],
+    "review": "exterior terrace named on the plan"
+   },
+   {
+    "index": 1,
+    "id": "g02_cantina_houston",
+    "name": "Cantina & Houston",
+    "members": [
+     "cantina_kitchen",
+     "houston_a14"
+    ],
+    "review": "west side, adjacent on the plan"
+   },
+   {
+    "index": 2,
+    "id": "g03_dark_matter_block",
+    "name": "Dark Matter · B.15 · B.16",
+    "members": [
+     "dark_matter_b14",
+     "cape_canaveral_b15",
+     "otter_space_b16"
+    ],
+    "review": "three distinct rooms drawn together; never synonyms"
+   },
+   {
+    "index": 3,
+    "id": "g04_cosmos_hydrogen",
+    "name": "COSMOS & Hydrogen",
+    "members": [
+     "cosmos_community_space",
+     "hydrogen"
+    ],
+    "review": "COSMOS open space and the adjacent Hydrogen box; distinct rooms"
+   },
+   {
+    "index": 4,
+    "id": "g05_alexandria_row",
+    "name": "Alexandria row",
+    "members": [
+     "alexandria_library",
+     "mf_room_b10",
+     "hans_zimmer_b12",
+     "the_middle"
+    ],
+    "review": "library strip with MF Room, Han's Zimmer, The Middle; distinct rooms"
+   },
+   {
+    "index": 5,
+    "id": "g06_tet_ris",
+    "name": "Tet Ris",
+    "members": [
+     "tet_ris_a11_a12"
+    ],
+    "review": "large south-west room"
+   },
+   {
+    "index": 6,
+    "id": "g07_b2_b7_row",
+    "name": "B.2–B.7 small rooms",
+    "members": [
+     "w_room_b7",
+     "b_after_b6",
+     "b_present_b5",
+     "b4",
+     "peace_b3",
+     "aang_b2"
+    ],
+    "review": "partly illegible labels in the photo: review"
+   },
+   {
+    "index": 7,
+    "id": "g08_muted_makers",
+    "name": "Muted · Makers · South restrooms",
+    "members": [
+     "muted_a6",
+     "makers_space_a5",
+     "restrooms_south"
+    ],
+    "review": "south edge; restrooms assigned by proximity (review)"
+   },
+   {
+    "index": 8,
+    "id": "g09_hive",
+    "name": "HIVE",
+    "members": [
+     "hive_project_space_a3"
+    ],
+    "review": "south-east corner room"
+   },
+   {
+    "index": 9,
+    "id": "g10_jungle",
+    "name": "Jungle",
+    "members": [
+     "jungle_a2"
+    ],
+    "review": "east side"
+   },
+   {
+    "index": 10,
+    "id": "g11_babylon",
+    "name": "Babylon",
+    "members": [
+     "babylon_a1"
+    ],
+    "review": "east side"
+   },
+   {
+    "index": 11,
+    "id": "g12_garden",
+    "name": "Garden Main Entrance",
+    "members": [
+     "garden_main_entrance"
+    ],
+    "review": "east side; lift lobby on the plan"
+   },
+   {
+    "index": 12,
+    "id": "g13_b17_b19",
+    "name": "B17–B19 · North restrooms",
+    "members": [
+     "b17",
+     "b18",
+     "b19",
+     "restrooms_north"
+    ],
+    "review": "along the central void; north restrooms by proximity (review)"
+   },
+   {
+    "index": 13,
+    "id": "g14_b20_b23",
+    "name": "B20–B23",
+    "members": [
+     "b20_silent_runner",
+     "b21",
+     "pluto_family_room_b23",
+     "artemis_service_desk_b22"
+    ],
+    "review": "east of the central void"
+   },
+   {
+    "index": 14,
+    "id": "g15_a22_a23",
+    "name": "A22 · A23",
+    "members": [
+     "a22_mrei",
+     "a23_cemetary"
+    ],
+    "review": "north-east block"
+   },
+   {
+    "index": 15,
+    "id": "g16_a24_a26",
+    "name": "A24 · A25 · A26",
+    "members": [
+     "a24_pandora",
+     "a25_mrei",
+     "a26"
+    ],
+    "review": "north-east / east block"
+   }
+  ]
+ },
+ "zone_kinds": {},
+ "exits": [],
+ "connectors": [],
+ "shelter": {
+  "threat_profile": "blast_air_attack",
+  "designated": [],
+  "exposed": []
+ },
+ "earthquake": {
+  "caution": []
+ },
+ "blackout": {
+  "priority": []
+ },
+ "freshness": {
+  "route_max_observation_age_s": 900
+ }
+}

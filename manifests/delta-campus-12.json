@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "site_id": "delta-campus-12",
+  "name": "The Delta Campus · Donaustrasse 44",
+  "floors": [
+    { "id": "F1", "name": "Floor 1 · Delta Campus", "level": 0 }
+  ],
+  "zones": [
+    { "slot": 0, "id": "coworking_lounge", "floor": "F1", "name": "Coworking Lounge", "aliases": ["west lounge", "couch area"], "rect": [2, 10, 12, 11] },
+    { "slot": 1, "id": "main_reception", "floor": "F1", "name": "Main Reception", "aliases": ["reception", "front desk"], "rect": [15, 10, 8, 8] },
+    { "slot": 2, "id": "elevator_lobby", "floor": "F1", "name": "Elevator Lobby", "aliases": ["elevators", "main lobby", "central exit"], "rect": [15, 19, 8, 6] },
+    { "slot": 3, "id": "the_assembly", "floor": "F1", "name": "The Assembly", "aliases": ["assembly", "assembly exit", "north exit"], "rect": [24, 4, 13, 21] },
+    { "slot": 4, "id": "coworking_desks", "floor": "F1", "name": "Coworking Desks", "aliases": ["hot desks", "open workspace"], "rect": [2, 22, 12, 10] },
+    { "slot": 5, "id": "shared_kitchen", "floor": "F1", "name": "Shared Kitchen", "aliases": ["barista kitchen", "community kitchen", "kitchen"], "rect": [2, 33, 11, 9] },
+    { "slot": 6, "id": "call_booths", "floor": "F1", "name": "Call Booths", "aliases": ["phone booths", "call pods"], "rect": [14, 26, 9, 8] },
+    { "slot": 7, "id": "podcast_studio", "floor": "F1", "name": "Podcast Studio", "aliases": ["recording studio", "media booth"], "rect": [14, 35, 9, 7] },
+    { "slot": 8, "id": "atrium_stage", "floor": "F1", "name": "The Atrium Stage", "aliases": ["the atrium", "atrium", "pink runway", "main stage"], "rect": [24, 26, 13, 16] },
+    { "slot": 9, "id": "earth_room", "floor": "F1", "name": "Earth Room", "aliases": ["room earth", "earth"], "rect": [14, 43, 7, 6] },
+    { "slot": 10, "id": "mars_room", "floor": "F1", "name": "Mars Room", "aliases": ["room mars", "mars"], "rect": [22, 43, 7, 6] },
+    { "slot": 11, "id": "jupiter_room", "floor": "F1", "name": "Jupiter Room", "aliases": ["room jupiter", "jupiter"], "rect": [30, 43, 7, 6] }
+  ]
+}

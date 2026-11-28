@@ -1,0 +1,199 @@
+{
+ "schema_version": 1,
+ "site_id": "eval-arena-12",
+ "name": "Riverside Arena",
+ "floors": [
+  {
+   "id": "C0",
+   "name": "Concourse",
+   "level": 0
+  },
+  {
+   "id": "U2",
+   "name": "Upper Ring",
+   "level": 2
+  }
+ ],
+ "zones": [
+  {
+   "slot": 0,
+   "id": "z00_north_gate_hall",
+   "floor": "C0",
+   "name": "North Gate Hall",
+   "aliases": [
+    "gate a hall"
+   ],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 1,
+   "id": "z01_south_gate_hall",
+   "floor": "C0",
+   "name": "South Gate Hall",
+   "aliases": [
+    "gate b hall"
+   ],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 2,
+   "id": "z02_steward_base",
+   "floor": "C0",
+   "name": "Steward Base",
+   "aliases": [
+    "ops booth"
+   ],
+   "rect": [
+    12,
+    0,
+    4,
+    4
+   ]
+  },
+  {
+   "slot": 3,
+   "id": "z03_east_washrooms",
+   "floor": "C0",
+   "name": "East Washrooms",
+   "aliases": [
+    "east loos"
+   ],
+   "rect": [
+    0,
+    5,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 4,
+   "id": "z04_west_washrooms",
+   "floor": "C0",
+   "name": "West Washrooms",
+   "aliases": [
+    "west loos"
+   ],
+   "rect": [
+    6,
+    5,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 5,
+   "id": "z05_merch_store",
+   "floor": "C0",
+   "name": "Merch Store",
+   "aliases": [
+    "kit shop"
+   ],
+   "rect": [
+    12,
+    5,
+    4,
+    4
+   ]
+  },
+  {
+   "slot": 6,
+   "id": "z06_east_washrooms",
+   "floor": "U2",
+   "name": "East Washrooms",
+   "aliases": [
+    "east loos"
+   ],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 7,
+   "id": "z07_west_washrooms",
+   "floor": "U2",
+   "name": "West Washrooms",
+   "aliases": [
+    "west loos"
+   ],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 8,
+   "id": "z08_press_box",
+   "floor": "U2",
+   "name": "Press Box",
+   "aliases": [
+    "media box"
+   ],
+   "rect": [
+    12,
+    0,
+    4,
+    4
+   ]
+  },
+  {
+   "slot": 9,
+   "id": "z09_hospitality_suite",
+   "floor": "U2",
+   "name": "Hospitality Suite",
+   "aliases": [
+    "vip lounge"
+   ],
+   "rect": [
+    0,
+    5,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 10,
+   "id": "z10_plant_deck",
+   "floor": "U2",
+   "name": "Plant Deck",
+   "aliases": [
+    "roof plant"
+   ],
+   "rect": [
+    6,
+    5,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 11,
+   "id": "z11_camera_gantry",
+   "floor": "U2",
+   "name": "Camera Gantry",
+   "aliases": [
+    "tv gantry"
+   ],
+   "rect": [
+    12,
+    5,
+    4,
+    4
+   ]
+  }
+ ]
+}

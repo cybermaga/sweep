@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "site_id": "campus-12",
+  "name": "Campus 12",
+  "floors": [
+    {
+      "id": "G",
+      "name": "Ground",
+      "level": 0
+    },
+    {
+      "id": "B2",
+      "name": "Basement B2",
+      "level": -2
+    }
+  ],
+  "zones": [
+    {
+      "slot": 0,
+      "id": "meeting",
+      "floor": "G",
+      "name": "Glass Meeting Room",
+      "aliases": [
+        "fishbowl"
+      ],
+      "rect": [
+        0,
+        0,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 1,
+      "id": "pantry",
+      "floor": "G",
+      "name": "Service Pantry",
+      "aliases": [
+        "back pantry"
+      ],
+      "rect": [
+        6,
+        0,
+        4,
+        4
+      ]
+    },
+    {
+      "slot": 2,
+      "id": "lobby",
+      "floor": "G",
+      "name": "Lobby",
+      "aliases": [
+        "front desk"
+      ],
+      "rect": [
+        11,
+        0,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 3,
+      "id": "studio",
+      "floor": "G",
+      "name": "Studio",
+      "aliases": [
+        "workshop"
+      ],
+      "rect": [
+        0,
+        5,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 4,
+      "id": "office",
+      "floor": "G",
+      "name": "Office",
+      "aliases": [
+        "admin"
+      ],
+      "rect": [
+        6,
+        5,
+        4,
+        4
+      ]
+    },
+    {
+      "slot": 5,
+      "id": "store",
+      "floor": "G",
+      "name": "Store Room",
+      "aliases": [
+        "supply closet"
+      ],
+      "rect": [
+        11,
+        5,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 6,
+      "id": "wc_e",
+      "floor": "B2",
+      "name": "East Restrooms",
+      "aliases": [
+        "east toilets",
+        "east restroom"
+      ],
+      "rect": [
+        0,
+        0,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 7,
+      "id": "wc_w",
+      "floor": "B2",
+      "name": "West Restrooms",
+      "aliases": [
+        "west toilets",
+        "west restroom"
+      ],
+      "rect": [
+        6,
+        0,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 8,
+      "id": "plant",
+      "floor": "B2",
+      "name": "Plant Room",
+      "aliases": [
+        "mechanical"
+      ],
+      "rect": [
+        12,
+        0,
+        4,
+        4
+      ]
+    },
+    {
+      "slot": 9,
+      "id": "archive",
+      "floor": "B2",
+      "name": "Archive",
+      "aliases": [
+        "records"
+      ],
+      "rect": [
+        0,
+        5,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 10,
+      "id": "laundry",
+      "floor": "B2",
+      "name": "Laundry",
+      "aliases": [
+        "wash room"
+      ],
+      "rect": [
+        6,
+        5,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 11,
+      "id": "loading",
+      "floor": "B2",
+      "name": "Loading Bay",
+      "aliases": [
+        "loading dock"
+      ],
+      "rect": [
+        12,
+        5,
+        4,
+        4
+      ]
+    }
+  ]
+}

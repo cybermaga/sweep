@@ -1,0 +1,1016 @@
+[
+{
+"site": "delta-campus-12",
+"mode": "fire",
+"facts": {},
+"routes": {
+"0": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+0,
+1
+],
+"connectors": [
+"D1",
+"E1"
+],
+"end": "X1"
+},
+"1": {
+"status": "SIMULATED_PATH",
+"zones": [
+1
+],
+"connectors": [
+"E1"
+],
+"end": "X1"
+},
+"2": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+2,
+1
+],
+"connectors": [
+"D3",
+"E1"
+],
+"end": "X1"
+},
+"3": {
+"status": "SIMULATED_PATH",
+"zones": [
+3
+],
+"connectors": [
+"E2"
+],
+"end": "X2"
+},
+"4": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+4,
+0,
+1
+],
+"connectors": [
+"D2",
+"D1",
+"E1"
+],
+"end": "X1"
+},
+"5": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+5,
+4,
+2,
+1
+],
+"connectors": [
+"D9",
+"D6",
+"D3",
+"E1"
+],
+"end": "X1"
+},
+"6": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+6,
+2,
+1
+],
+"connectors": [
+"D7",
+"D3",
+"E1"
+],
+"end": "X1"
+},
+"7": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+7,
+6,
+2,
+1
+],
+"connectors": [
+"D12",
+"D7",
+"D3",
+"E1"
+],
+"end": "X1"
+},
+"8": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+8,
+3,
+1
+],
+"connectors": [
+"D8",
+"D4",
+"E1"
+],
+"end": "X1"
+},
+"9": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+9,
+7,
+6,
+2,
+1
+],
+"connectors": [
+"D15",
+"D12",
+"D7",
+"D3",
+"E1"
+],
+"end": "X1"
+},
+"10": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+10,
+8,
+6,
+2,
+1
+],
+"connectors": [
+"D16",
+"D13",
+"D7",
+"D3",
+"E1"
+],
+"end": "X1"
+},
+"11": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+11,
+8,
+3,
+1
+],
+"connectors": [
+"D17",
+"D8",
+"D4",
+"E1"
+],
+"end": "X1"
+}
+}
+},
+{
+"site": "delta-campus-12",
+"mode": "fire",
+"facts": {
+"2": {
+"smoke": true
+},
+"7": {
+"door": "LOCKED"
+}
+},
+"routes": {
+"0": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+0,
+1
+],
+"connectors": [
+"D1",
+"E1"
+],
+"end": "X1"
+},
+"1": {
+"status": "SIMULATED_PATH",
+"zones": [
+1
+],
+"connectors": [
+"E1"
+],
+"end": "X1"
+},
+"2": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+2,
+1
+],
+"connectors": [
+"D3",
+"E1"
+],
+"end": "X1"
+},
+"3": {
+"status": "SIMULATED_PATH",
+"zones": [
+3
+],
+"connectors": [
+"E2"
+],
+"end": "X2"
+},
+"4": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+4,
+0,
+1
+],
+"connectors": [
+"D2",
+"D1",
+"E1"
+],
+"end": "X1"
+},
+"5": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+5,
+4,
+0,
+1
+],
+"connectors": [
+"D9",
+"D2",
+"D1",
+"E1"
+],
+"end": "X1"
+},
+"6": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+6,
+4,
+0,
+1
+],
+"connectors": [
+"D10",
+"D2",
+"D1",
+"E1"
+],
+"end": "X1"
+},
+"7": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+7,
+6,
+4,
+0,
+1
+],
+"connectors": [
+"D12",
+"D10",
+"D2",
+"D1",
+"E1"
+],
+"end": "X1"
+},
+"8": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+8,
+3,
+1
+],
+"connectors": [
+"D8",
+"D4",
+"E1"
+],
+"end": "X1"
+},
+"9": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+9,
+10,
+8,
+3,
+1
+],
+"connectors": [
+"D18",
+"D16",
+"D8",
+"D4",
+"E1"
+],
+"end": "X1"
+},
+"10": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+10,
+8,
+3,
+1
+],
+"connectors": [
+"D16",
+"D8",
+"D4",
+"E1"
+],
+"end": "X1"
+},
+"11": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+11,
+8,
+3,
+1
+],
+"connectors": [
+"D17",
+"D8",
+"D4",
+"E1"
+],
+"end": "X1"
+}
+}
+},
+{
+"site": "delta-campus-12",
+"mode": "shelter",
+"facts": {
+"6": {
+"door": "LOCKED"
+}
+},
+"routes": {
+"0": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+0,
+4,
+5,
+7,
+9,
+10,
+11
+],
+"connectors": [
+"D2",
+"D9",
+"D11",
+"D15",
+"D18",
+"D19"
+],
+"end": 11
+},
+"1": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+1,
+2,
+4,
+5,
+7,
+9,
+10,
+11
+],
+"connectors": [
+"D3",
+"D6",
+"D9",
+"D11",
+"D15",
+"D18",
+"D19"
+],
+"end": 11
+},
+"2": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+2,
+4,
+5,
+7,
+9,
+10,
+11
+],
+"connectors": [
+"D6",
+"D9",
+"D11",
+"D15",
+"D18",
+"D19"
+],
+"end": 11
+},
+"3": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+3,
+8,
+11
+],
+"connectors": [
+"D8",
+"D17"
+],
+"end": 11
+},
+"4": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+4,
+5,
+7,
+9,
+10,
+11
+],
+"connectors": [
+"D9",
+"D11",
+"D15",
+"D18",
+"D19"
+],
+"end": 11
+},
+"5": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+5,
+7,
+9,
+10,
+11
+],
+"connectors": [
+"D11",
+"D15",
+"D18",
+"D19"
+],
+"end": 11
+},
+"6": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+6,
+7,
+9,
+10,
+11
+],
+"connectors": [
+"D12",
+"D15",
+"D18",
+"D19"
+],
+"end": 11
+},
+"7": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+7,
+9,
+10,
+11
+],
+"connectors": [
+"D15",
+"D18",
+"D19"
+],
+"end": 11
+},
+"8": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+8,
+11
+],
+"connectors": [
+"D17"
+],
+"end": 11
+},
+"9": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+9,
+10,
+11
+],
+"connectors": [
+"D18",
+"D19"
+],
+"end": 11
+},
+"10": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+10,
+11
+],
+"connectors": [
+"D19"
+],
+"end": 11
+},
+"11": {
+"status": "AT_TARGET",
+"zones": null,
+"connectors": null,
+"end": 11
+}
+}
+},
+{
+"site": "campus-12",
+"mode": "fire",
+"facts": {
+"1": {
+"smoke": true
+}
+},
+"routes": {
+"0": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+0,
+3,
+4,
+5,
+2
+],
+"connectors": [
+"D2",
+"D6",
+"D7",
+"D5",
+"E1"
+],
+"end": "X1"
+},
+"1": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+1,
+2,
+11
+],
+"connectors": [
+"D3",
+"S1",
+"E2"
+],
+"end": "X2"
+},
+"2": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+2,
+11
+],
+"connectors": [
+"S1",
+"E2"
+],
+"end": "X2"
+},
+"3": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+3,
+4,
+5,
+2
+],
+"connectors": [
+"D6",
+"D7",
+"D5",
+"E1"
+],
+"end": "X1"
+},
+"4": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+4,
+5,
+2
+],
+"connectors": [
+"D7",
+"D5",
+"E1"
+],
+"end": "X1"
+},
+"5": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+5,
+2
+],
+"connectors": [
+"D5",
+"E1"
+],
+"end": "X1"
+},
+"6": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+6,
+7,
+10,
+11
+],
+"connectors": [
+"D8",
+"D11",
+"D14",
+"E2"
+],
+"end": "X2"
+},
+"7": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+7,
+8,
+11
+],
+"connectors": [
+"D10",
+"D12",
+"E2"
+],
+"end": "X2"
+},
+"8": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+8,
+11
+],
+"connectors": [
+"D12",
+"E2"
+],
+"end": "X2"
+},
+"9": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+9,
+10,
+11
+],
+"connectors": [
+"D13",
+"D14",
+"E2"
+],
+"end": "X2"
+},
+"10": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+10,
+11
+],
+"connectors": [
+"D14",
+"E2"
+],
+"end": "X2"
+},
+"11": {
+"status": "SIMULATED_PATH",
+"zones": [
+11
+],
+"connectors": [
+"E2"
+],
+"end": "X2"
+}
+}
+},
+{
+"site": "hotel-12",
+"mode": "fire",
+"facts": {
+"3": {
+"smoke": true
+}
+},
+"routes": {
+"0": {
+"status": "SIMULATED_PATH",
+"zones": [
+0
+],
+"connectors": [
+"E1"
+],
+"end": "X1"
+},
+"1": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+1,
+0
+],
+"connectors": [
+"D1",
+"E1"
+],
+"end": "X1"
+},
+"2": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+2,
+6,
+7,
+11
+],
+"connectors": [
+"D6",
+"D12",
+"D14",
+"E2"
+],
+"end": "X2"
+},
+"3": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+3,
+7,
+11
+],
+"connectors": [
+"D7",
+"D14",
+"E2"
+],
+"end": "X2"
+},
+"4": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+4,
+0
+],
+"connectors": [
+"D2",
+"E1"
+],
+"end": "X1"
+},
+"5": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+5,
+4,
+0
+],
+"connectors": [
+"D8",
+"D2",
+"E1"
+],
+"end": "X1"
+},
+"6": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+6,
+7,
+11
+],
+"connectors": [
+"D12",
+"D14",
+"E2"
+],
+"end": "X2"
+},
+"7": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+7,
+11
+],
+"connectors": [
+"D14",
+"E2"
+],
+"end": "X2"
+},
+"8": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+8,
+4,
+0
+],
+"connectors": [
+"D9",
+"D2",
+"E1"
+],
+"end": "X1"
+},
+"9": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+9,
+5,
+4,
+0
+],
+"connectors": [
+"D11",
+"D8",
+"D2",
+"E1"
+],
+"end": "X1"
+},
+"10": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+10,
+11
+],
+"connectors": [
+"D17",
+"E2"
+],
+"end": "X2"
+},
+"11": {
+"status": "SIMULATED_PATH",
+"zones": [
+11
+],
+"connectors": [
+"E2"
+],
+"end": "X2"
+}
+}
+},
+{
+"site": "training-8",
+"mode": "fire",
+"facts": {},
+"routes": {
+"0": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+0,
+1,
+5,
+6
+],
+"connectors": [
+"D1",
+"D4",
+"D9",
+"E1"
+],
+"end": "X1"
+},
+"1": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+1,
+5,
+6
+],
+"connectors": [
+"D4",
+"D9",
+"E1"
+],
+"end": "X1"
+},
+"2": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+2,
+6
+],
+"connectors": [
+"D6",
+"E1"
+],
+"end": "X1"
+},
+"3": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+3,
+7,
+6
+],
+"connectors": [
+"D7",
+"D10",
+"E1"
+],
+"end": "X1"
+},
+"4": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+4,
+5,
+6
+],
+"connectors": [
+"D8",
+"D9",
+"E1"
+],
+"end": "X1"
+},
+"5": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+5,
+6
+],
+"connectors": [
+"D9",
+"E1"
+],
+"end": "X1"
+},
+"6": {
+"status": "SIMULATED_PATH",
+"zones": [
+6
+],
+"connectors": [
+"E1"
+],
+"end": "X1"
+},
+"7": {
+"status": "CONDITIONAL_PATH",
+"zones": [
+7,
+6
+],
+"connectors": [
+"D10",
+"E1"
+],
+"end": "X1"
+}
+}
+}
+]

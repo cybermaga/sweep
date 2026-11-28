@@ -1,0 +1,195 @@
+{
+ "schema_version": 1,
+ "site_id": "eval-refinery-12",
+ "name": "Elbe Refinery Unit 4",
+ "floors": [
+  {
+   "id": "P",
+   "name": "Process Deck",
+   "level": 0
+  },
+  {
+   "id": "CB",
+   "name": "Control Building",
+   "level": 1
+  }
+ ],
+ "zones": [
+  {
+   "slot": 0,
+   "id": "z00_crude_pump_house",
+   "floor": "P",
+   "name": "Crude Pump House",
+   "aliases": [
+    "pump house"
+   ],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 1,
+   "id": "z01_east_heater_bay",
+   "floor": "P",
+   "name": "East Heater Bay",
+   "aliases": [],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 2,
+   "id": "z02_west_heater_bay",
+   "floor": "P",
+   "name": "West Heater Bay",
+   "aliases": [],
+   "rect": [
+    12,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 3,
+   "id": "z03_compressor_shelter",
+   "floor": "P",
+   "name": "Compressor Shelter",
+   "aliases": [
+    "compressor house"
+   ],
+   "rect": [
+    18,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 4,
+   "id": "z04_flare_knockout_drum",
+   "floor": "P",
+   "name": "Flare Knockout Drum",
+   "aliases": [
+    "knockout drum"
+   ],
+   "rect": [
+    0,
+    5,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 5,
+   "id": "z05_sample_station",
+   "floor": "P",
+   "name": "Sample Station",
+   "aliases": [
+    "sampling point"
+   ],
+   "rect": [
+    6,
+    5,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 6,
+   "id": "z06_tank_farm_valve_pit",
+   "floor": "P",
+   "name": "Tank Farm Valve Pit",
+   "aliases": [
+    "valve pit"
+   ],
+   "rect": [
+    12,
+    5,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 7,
+   "id": "z07_control_room",
+   "floor": "CB",
+   "name": "Control Room",
+   "aliases": [
+    "ccr"
+   ],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 8,
+   "id": "z08_rack_room",
+   "floor": "CB",
+   "name": "Rack Room",
+   "aliases": [
+    "ier"
+   ],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 9,
+   "id": "z09_lab",
+   "floor": "CB",
+   "name": "Lab",
+   "aliases": [
+    "quality lab"
+   ],
+   "rect": [
+    12,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 10,
+   "id": "z10_locker_room",
+   "floor": "CB",
+   "name": "Locker Room",
+   "aliases": [
+    "changing room"
+   ],
+   "rect": [
+    18,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 11,
+   "id": "z11_foam_store",
+   "floor": "CB",
+   "name": "Foam Store",
+   "aliases": [
+    "foam house"
+   ],
+   "rect": [
+    0,
+    5,
+    5,
+    4
+   ]
+  }
+ ]
+}

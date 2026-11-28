@@ -1,0 +1,327 @@
+{
+ "type": "SWEEP_OPERATIONAL_PROFILE",
+ "schema_version": 1,
+ "site_id": "hotel-12",
+ "manifest_sha256": "c51140ed3ace50737d63eaf6f51267f04ef772fba592cab29d58900cf3961500",
+ "profile_version": "2026-11-26.demo-1",
+ "policy_version": "sweep-policy-1",
+ "provenance": "DEMO_ASSUMPTION",
+ "units": "schematic",
+ "review": {
+  "status": "NOT_REVIEWED",
+  "reviewed_by": null,
+  "evidence": null
+ },
+ "authoring_note": "Drafted by scripts/draft_profile.py: doors where two same-floor rooms share >= 2 plan units of wall; exits, stairs, zone kinds, targets and exposure are human authoring decisions for the rehearsal. Simulated; not surveyed; not venue-reviewed.",
+ "zone_kinds": {
+  "0": "stair",
+  "3": "lift_lobby",
+  "11": "stair"
+ },
+ "exits": [
+  {
+   "id": "X1",
+   "label": "Stair Exit A (demo)",
+   "floor": "F3",
+   "at": [
+    0,
+    2.5
+   ],
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "X2",
+   "label": "Stair Exit B (demo)",
+   "floor": "F3",
+   "at": [
+    27,
+    14.5
+   ],
+   "provenance": "DEMO_ASSUMPTION"
+  }
+ ],
+ "connectors": [
+  {
+   "id": "D1",
+   "kind": "door",
+   "a": 0,
+   "b": 1,
+   "floor": "F3",
+   "at": [
+    6.5,
+    2.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D2",
+   "kind": "door",
+   "a": 0,
+   "b": 4,
+   "floor": "F3",
+   "at": [
+    3.0,
+    5.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D3",
+   "kind": "door",
+   "a": 1,
+   "b": 2,
+   "floor": "F3",
+   "at": [
+    13.5,
+    2.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D4",
+   "kind": "door",
+   "a": 1,
+   "b": 5,
+   "floor": "F3",
+   "at": [
+    10.0,
+    5.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D5",
+   "kind": "door",
+   "a": 2,
+   "b": 3,
+   "floor": "F3",
+   "at": [
+    20.5,
+    2.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D6",
+   "kind": "door",
+   "a": 2,
+   "b": 6,
+   "floor": "F3",
+   "at": [
+    17.0,
+    5.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D7",
+   "kind": "door",
+   "a": 3,
+   "b": 7,
+   "floor": "F3",
+   "at": [
+    24.0,
+    5.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D8",
+   "kind": "door",
+   "a": 4,
+   "b": 5,
+   "floor": "F3",
+   "at": [
+    6.5,
+    8.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D9",
+   "kind": "door",
+   "a": 4,
+   "b": 8,
+   "floor": "F3",
+   "at": [
+    3.0,
+    11.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D10",
+   "kind": "door",
+   "a": 5,
+   "b": 6,
+   "floor": "F3",
+   "at": [
+    13.5,
+    8.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D11",
+   "kind": "door",
+   "a": 5,
+   "b": 9,
+   "floor": "F3",
+   "at": [
+    10.0,
+    11.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D12",
+   "kind": "door",
+   "a": 6,
+   "b": 7,
+   "floor": "F3",
+   "at": [
+    20.5,
+    8.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D13",
+   "kind": "door",
+   "a": 6,
+   "b": 10,
+   "floor": "F3",
+   "at": [
+    17.0,
+    11.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D14",
+   "kind": "door",
+   "a": 7,
+   "b": 11,
+   "floor": "F3",
+   "at": [
+    24.0,
+    11.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D15",
+   "kind": "door",
+   "a": 8,
+   "b": 9,
+   "floor": "F3",
+   "at": [
+    6.5,
+    14.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D16",
+   "kind": "door",
+   "a": 9,
+   "b": 10,
+   "floor": "F3",
+   "at": [
+    13.5,
+    14.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D17",
+   "kind": "door",
+   "a": 10,
+   "b": 11,
+   "floor": "F3",
+   "at": [
+    20.5,
+    14.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "E1",
+   "kind": "exit_door",
+   "a": 0,
+   "b": "X1",
+   "floor": "F3",
+   "at": [
+    0,
+    2.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "E2",
+   "kind": "exit_door",
+   "a": 11,
+   "b": "X2",
+   "floor": "F3",
+   "at": [
+    27,
+    14.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  }
+ ],
+ "shelter": {
+  "threat_profile": "blast_air_attack",
+  "designated": [
+   {
+    "slot": 5,
+    "provenance": "DEMO_ASSUMPTION"
+   },
+   {
+    "slot": 9,
+    "provenance": "DEMO_ASSUMPTION"
+   }
+  ],
+  "exposed": []
+ },
+ "earthquake": {
+  "caution": []
+ },
+ "blackout": {
+  "priority": [
+   {
+    "slot": 3,
+    "provenance": "DEMO_ASSUMPTION"
+   }
+  ]
+ },
+ "freshness": {
+  "route_max_observation_age_s": 900
+ },
+ "scenario_rooms": {
+  "clear": 1,
+  "lock": 2,
+  "smoke": 6,
+  "person": 9,
+  "provenance": "DEMO_ASSUMPTION"
+ }
+}

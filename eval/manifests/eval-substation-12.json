@@ -1,0 +1,199 @@
+{
+ "schema_version": 1,
+ "site_id": "eval-substation-12",
+ "name": "Harbour Substation",
+ "floors": [
+  {
+   "id": "YD",
+   "name": "Switchyard",
+   "level": 0
+  },
+  {
+   "id": "CB",
+   "name": "Cable Basement",
+   "level": -1
+  }
+ ],
+ "zones": [
+  {
+   "slot": 0,
+   "id": "z00_north_transformer",
+   "floor": "YD",
+   "name": "North Transformer",
+   "aliases": [
+    "t1"
+   ],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 1,
+   "id": "z01_south_transformer",
+   "floor": "YD",
+   "name": "South Transformer",
+   "aliases": [
+    "t2"
+   ],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 2,
+   "id": "z02_capacitor_bank",
+   "floor": "YD",
+   "name": "Capacitor Bank",
+   "aliases": [
+    "cap bank"
+   ],
+   "rect": [
+    12,
+    0,
+    4,
+    4
+   ]
+  },
+  {
+   "slot": 3,
+   "id": "z03_control_house",
+   "floor": "YD",
+   "name": "Control House",
+   "aliases": [
+    "relay house"
+   ],
+   "rect": [
+    0,
+    5,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 4,
+   "id": "z04_battery_shed",
+   "floor": "YD",
+   "name": "Battery Shed",
+   "aliases": [
+    "dc shed"
+   ],
+   "rect": [
+    6,
+    5,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 5,
+   "id": "z05_diesel_skid",
+   "floor": "YD",
+   "name": "Diesel Skid",
+   "aliases": [
+    "genset"
+   ],
+   "rect": [
+    12,
+    5,
+    4,
+    4
+   ]
+  },
+  {
+   "slot": 6,
+   "id": "z06_east_cable_gallery",
+   "floor": "CB",
+   "name": "East Cable Gallery",
+   "aliases": [
+    "east gallery"
+   ],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 7,
+   "id": "z07_west_cable_gallery",
+   "floor": "CB",
+   "name": "West Cable Gallery",
+   "aliases": [
+    "west gallery"
+   ],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 8,
+   "id": "z08_sump_pit",
+   "floor": "CB",
+   "name": "Sump Pit",
+   "aliases": [
+    "drain pit"
+   ],
+   "rect": [
+    12,
+    0,
+    4,
+    4
+   ]
+  },
+  {
+   "slot": 9,
+   "id": "z09_cable_spreading_room",
+   "floor": "CB",
+   "name": "Cable Spreading Room",
+   "aliases": [
+    "spreader room"
+   ],
+   "rect": [
+    0,
+    5,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 10,
+   "id": "z10_fire_pump_room",
+   "floor": "CB",
+   "name": "Fire Pump Room",
+   "aliases": [
+    "pump room"
+   ],
+   "rect": [
+    6,
+    5,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 11,
+   "id": "z11_marshalling_kiosk",
+   "floor": "CB",
+   "name": "Marshalling Kiosk",
+   "aliases": [
+    "marshalling box"
+   ],
+   "rect": [
+    12,
+    5,
+    4,
+    4
+   ]
+  }
+ ]
+}

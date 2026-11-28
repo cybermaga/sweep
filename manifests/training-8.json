@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "site_id": "training-8",
+  "name": "Training 8",
+  "floors": [
+    {"id": "B2", "name": "Training Floor B2", "level": -2}
+  ],
+  "zones": [
+    {"slot": 0, "id": "wc_east", "floor": "B2", "name": "East Restrooms", "aliases": ["east toilets", "east restroom"], "rect": [0, 0, 5, 4]},
+    {"slot": 1, "id": "wc_west", "floor": "B2", "name": "West Restrooms", "aliases": ["west toilets", "west restroom"], "rect": [6, 0, 5, 4]},
+    {"slot": 2, "id": "glass_room", "floor": "B2", "name": "Glass Briefing Room", "aliases": ["fishbowl"], "rect": [12, 0, 5, 4]},
+    {"slot": 3, "id": "pantry", "floor": "B2", "name": "Rear Pantry", "aliases": ["back pantry"], "rect": [18, 0, 4, 4]},
+    {"slot": 4, "id": "drill_hall", "floor": "B2", "name": "Drill Hall", "aliases": ["big hall"], "rect": [0, 5, 7, 5]},
+    {"slot": 5, "id": "kit_store", "floor": "B2", "name": "Kit Store", "aliases": ["equipment cage"], "rect": [8, 5, 4, 5]},
+    {"slot": 6, "id": "stairwell", "floor": "B2", "name": "North Stairwell", "aliases": ["stair core"], "rect": [13, 5, 3, 5]},
+    {"slot": 7, "id": "boiler", "floor": "B2", "name": "Boiler Room", "aliases": ["heating plant"], "rect": [17, 5, 5, 5]}
+  ]
+}

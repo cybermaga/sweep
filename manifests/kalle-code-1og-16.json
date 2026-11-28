@@ -1,0 +1,292 @@
+{
+  "schema_version": 1,
+  "site_id": "kalle-code-1og-16",
+  "name": "KALLE · CODE University 1. OG (Donaustr. 44)",
+  "floors": [
+    {
+      "id": "OG1",
+      "name": "1. OG · CODE University (Donaustr. 44)",
+      "level": 1
+    }
+  ],
+  "zones": [
+    {
+      "slot": 0,
+      "id": "garden_entrance",
+      "floor": "OG1",
+      "name": "Garden Main Entrance",
+      "aliases": [
+        "garden",
+        "main entrance",
+        "garden elevators",
+        "central elevators"
+      ],
+      "rect": [
+        34,
+        14,
+        10,
+        12
+      ]
+    },
+    {
+      "slot": 1,
+      "id": "babylon_a1",
+      "floor": "OG1",
+      "name": "Babylon A.1",
+      "aliases": [
+        "babylon",
+        "a1",
+        "room a1"
+      ],
+      "rect": [
+        44,
+        18,
+        10,
+        8
+      ]
+    },
+    {
+      "slot": 2,
+      "id": "jungle_a2",
+      "floor": "OG1",
+      "name": "Jungle A.2",
+      "aliases": [
+        "jungle",
+        "a2",
+        "room a2"
+      ],
+      "rect": [
+        36,
+        26,
+        10,
+        8
+      ]
+    },
+    {
+      "slot": 3,
+      "id": "hive_a3",
+      "floor": "OG1",
+      "name": "HIVE Project Space",
+      "aliases": [
+        "hive",
+        "project space",
+        "a3"
+      ],
+      "rect": [
+        24,
+        26,
+        12,
+        8
+      ]
+    },
+    {
+      "slot": 4,
+      "id": "makers_space_a5",
+      "floor": "OG1",
+      "name": "Makers Space A.5",
+      "aliases": [
+        "makers space",
+        "makers",
+        "a5"
+      ],
+      "rect": [
+        14,
+        26,
+        10,
+        8
+      ]
+    },
+    {
+      "slot": 5,
+      "id": "muted_a6",
+      "floor": "OG1",
+      "name": "Muted A.6",
+      "aliases": [
+        "muted",
+        "a6"
+      ],
+      "rect": [
+        0,
+        26,
+        14,
+        8
+      ]
+    },
+    {
+      "slot": 6,
+      "id": "alexandria_middle",
+      "floor": "OG1",
+      "name": "Alexandria Library",
+      "aliases": [
+        "alexandria",
+        "library",
+        "the middle",
+        "mf room"
+      ],
+      "rect": [
+        10,
+        20,
+        10,
+        6
+      ]
+    },
+    {
+      "slot": 7,
+      "id": "tetris_a11",
+      "floor": "OG1",
+      "name": "Tet Ris A.11-A.12",
+      "aliases": [
+        "tet ris",
+        "tetris",
+        "a11",
+        "a12"
+      ],
+      "rect": [
+        0,
+        14,
+        10,
+        12
+      ]
+    },
+    {
+      "slot": 8,
+      "id": "cosmos_space",
+      "floor": "OG1",
+      "name": "COSMOS Community Space",
+      "aliases": [
+        "cosmos",
+        "community space",
+        "hydrogen"
+      ],
+      "rect": [
+        10,
+        10,
+        10,
+        10
+      ]
+    },
+    {
+      "slot": 9,
+      "id": "houston_a14",
+      "floor": "OG1",
+      "name": "Houston A.14",
+      "aliases": [
+        "houston",
+        "a14"
+      ],
+      "rect": [
+        10,
+        0,
+        10,
+        10
+      ]
+    },
+    {
+      "slot": 10,
+      "id": "dark_matter_b14",
+      "floor": "OG1",
+      "name": "Dark Matter B.14",
+      "aliases": [
+        "dark matter",
+        "b14",
+        "cape canaveral",
+        "otter space"
+      ],
+      "rect": [
+        20,
+        8,
+        12,
+        6
+      ]
+    },
+    {
+      "slot": 11,
+      "id": "cantina_kitchen",
+      "floor": "OG1",
+      "name": "CANTINA Kitchen",
+      "aliases": [
+        "cantina",
+        "kitchen"
+      ],
+      "rect": [
+        20,
+        0,
+        12,
+        8
+      ]
+    },
+    {
+      "slot": 12,
+      "id": "oxygen_terrace",
+      "floor": "OG1",
+      "name": "Oxygen Terrace",
+      "aliases": [
+        "oxygen",
+        "terrace"
+      ],
+      "rect": [
+        32,
+        0,
+        14,
+        8
+      ]
+    },
+    {
+      "slot": 13,
+      "id": "meeting_north_b",
+      "floor": "OG1",
+      "name": "North Rooms B17-B23",
+      "aliases": [
+        "pluto",
+        "artemis",
+        "b17",
+        "b18",
+        "b19",
+        "b20"
+      ],
+      "rect": [
+        32,
+        8,
+        12,
+        6
+      ]
+    },
+    {
+      "slot": 14,
+      "id": "pandora_mrei",
+      "floor": "OG1",
+      "name": "Pandora & MREI A22-A26",
+      "aliases": [
+        "pandora",
+        "cemetary",
+        "mrei",
+        "a23",
+        "a24",
+        "a25"
+      ],
+      "rect": [
+        44,
+        6,
+        10,
+        12
+      ]
+    },
+    {
+      "slot": 15,
+      "id": "escape_stairs_west",
+      "floor": "OG1",
+      "name": "West Escape Stairwell",
+      "aliases": [
+        "west stairs",
+        "treppenraum west",
+        "emergency stairs"
+      ],
+      "rect": [
+        0,
+        6,
+        10,
+        8
+      ]
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "site_id": "hotel-12",
+  "name": "Hotel · Floor 3",
+  "floors": [
+    {
+      "id": "F3",
+      "name": "Floor 3 · Guest Rooms",
+      "level": 3
+    }
+  ],
+  "zones": [
+    {
+      "slot": 0,
+      "id": "stair_exit_a",
+      "floor": "F3",
+      "name": "Stair Exit A",
+      "aliases": [
+        "west stairs",
+        "exit a"
+      ],
+      "rect": [
+        0,
+        0,
+        6,
+        5
+      ]
+    },
+    {
+      "slot": 1,
+      "id": "room_301",
+      "floor": "F3",
+      "name": "Room 301",
+      "aliases": [
+        "three oh one"
+      ],
+      "rect": [
+        7,
+        0,
+        6,
+        5
+      ]
+    },
+    {
+      "slot": 2,
+      "id": "room_302",
+      "floor": "F3",
+      "name": "Room 302",
+      "aliases": [
+        "three oh two"
+      ],
+      "rect": [
+        14,
+        0,
+        6,
+        5
+      ]
+    },
+    {
+      "slot": 3,
+      "id": "elevator_landing",
+      "floor": "F3",
+      "name": "Elevator Landing",
+      "aliases": [
+        "elevators",
+        "lifts"
+      ],
+      "rect": [
+        21,
+        0,
+        6,
+        5
+      ]
+    },
+    {
+      "slot": 4,
+      "id": "room_303",
+      "floor": "F3",
+      "name": "Room 303",
+      "aliases": [
+        "three oh three"
+      ],
+      "rect": [
+        0,
+        6,
+        6,
+        5
+      ]
+    },
+    {
+      "slot": 5,
+      "id": "room_304",
+      "floor": "F3",
+      "name": "Room 304",
+      "aliases": [
+        "three oh four"
+      ],
+      "rect": [
+        7,
+        6,
+        6,
+        5
+      ]
+    },
+    {
+      "slot": 6,
+      "id": "floor_pantry",
+      "floor": "F3",
+      "name": "Floor Pantry",
+      "aliases": [
+        "pantry",
+        "service kitchen"
+      ],
+      "rect": [
+        14,
+        6,
+        6,
+        5
+      ]
+    },
+    {
+      "slot": 7,
+      "id": "linen_store",
+      "floor": "F3",
+      "name": "Linen Store",
+      "aliases": [
+        "linen room"
+      ],
+      "rect": [
+        21,
+        6,
+        6,
+        5
+      ]
+    },
+    {
+      "slot": 8,
+      "id": "room_305",
+      "floor": "F3",
+      "name": "Room 305",
+      "aliases": [
+        "three oh five"
+      ],
+      "rect": [
+        0,
+        12,
+        6,
+        5
+      ]
+    },
+    {
+      "slot": 9,
+      "id": "room_306",
+      "floor": "F3",
+      "name": "Room 306",
+      "aliases": [
+        "three oh six"
+      ],
+      "rect": [
+        7,
+        12,
+        6,
+        5
+      ]
+    },
+    {
+      "slot": 10,
+      "id": "server_closet",
+      "floor": "F3",
+      "name": "Server Closet",
+      "aliases": [
+        "it closet"
+      ],
+      "rect": [
+        14,
+        12,
+        6,
+        5
+      ]
+    },
+    {
+      "slot": 11,
+      "id": "stair_exit_b",
+      "floor": "F3",
+      "name": "Stair Exit B",
+      "aliases": [
+        "east stairs",
+        "exit b"
+      ],
+      "rect": [
+        21,
+        12,
+        6,
+        5
+      ]
+    }
+  ]
+}

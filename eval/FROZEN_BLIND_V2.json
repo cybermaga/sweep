@@ -1,0 +1,19 @@
+{
+  "frozen_at_utc": "2026-11-25T14:40:11Z",
+  "episodes": 48,
+  "messages": 60,
+  "venues": [
+    "eval-hospital-12",
+    "eval-ferry-12",
+    "eval-datacenter-12",
+    "eval-metro-8"
+  ],
+  "note": "Gold frozen before any engine output was produced. Author knows the system (not third-party blind); no lexicon/prompt/verifier change was made for this set. author-labelled synthetic \u00b7 blind v2 (frozen before first run) \u00b7 human review pending",
+  "sha256": {
+    "eval/blind_holdout_v2.jsonl": "73911baa05ac633a1b7ccb3c29d49cfebad980a98c21b4da0e990397e7090eee",
+    "eval/manifests/eval-hospital-12.json": "910e2b4b49735e26e97c84ea393f8047c09caf95146fa5cc0b6a02c58f7f88bf",
+    "eval/manifests/eval-ferry-12.json": "29b0cfc035a3cfaad699939652e94c587d963d841809b5cc600229b1c9570638",
+    "eval/manifests/eval-datacenter-12.json": "fb5e2b86a0cf68e59a3bd9266e24b5b6a2bd93a1f0e32b75cbaa2e7da6737f00",
+    "eval/manifests/eval-metro-8.json": "a08256e05f687a5b4748dae6f4f285dffe975311934d1f586d6bca384a1ef1e1"
+  }
+}

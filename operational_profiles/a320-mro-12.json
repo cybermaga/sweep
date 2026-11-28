@@ -1,0 +1,224 @@
+{
+ "type": "SWEEP_OPERATIONAL_PROFILE",
+ "schema_version": 1,
+ "site_id": "a320-mro-12",
+ "manifest_sha256": "b156720ebf32569036dac6f9bc58d3d5e28ed8a4103852678293bd67cb9074a5",
+ "profile_version": "2026-11-26.demo-1",
+ "policy_version": "sweep-policy-1",
+ "provenance": "DEMO_ASSUMPTION",
+ "units": "schematic",
+ "review": {
+  "status": "NOT_REVIEWED",
+  "reviewed_by": null,
+  "evidence": null
+ },
+ "authoring_note": "Drafted by scripts/draft_profile.py: doors where two same-floor rooms share >= 2 plan units of wall; exits, stairs, zone kinds, targets and exposure are human authoring decisions for the rehearsal. Simulated; not surveyed; not venue-reviewed.",
+ "zone_kinds": {},
+ "exits": [
+  {
+   "id": "X1",
+   "label": "Forward door · airstair (demo)",
+   "floor": "AIR",
+   "at": [
+    7,
+    6.0
+   ],
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "X2",
+   "label": "Hangar floor · nose gear (demo)",
+   "floor": "BAY",
+   "at": [
+    7,
+    2.5
+   ],
+   "provenance": "DEMO_ASSUMPTION"
+  }
+ ],
+ "connectors": [
+  {
+   "id": "D1",
+   "kind": "door",
+   "a": 0,
+   "b": 1,
+   "floor": "AIR",
+   "at": [
+    9.0,
+    3.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D2",
+   "kind": "door",
+   "a": 1,
+   "b": 3,
+   "floor": "AIR",
+   "at": [
+    9.0,
+    8.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D3",
+   "kind": "door",
+   "a": 2,
+   "b": 3,
+   "floor": "AIR",
+   "at": [
+    6.5,
+    10.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D4",
+   "kind": "door",
+   "a": 3,
+   "b": 4,
+   "floor": "AIR",
+   "at": [
+    11.5,
+    10.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D5",
+   "kind": "door",
+   "a": 3,
+   "b": 5,
+   "floor": "AIR",
+   "at": [
+    9.0,
+    14.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D6",
+   "kind": "door",
+   "a": 6,
+   "b": 9,
+   "floor": "BAY",
+   "at": [
+    4.5,
+    10.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D7",
+   "kind": "door",
+   "a": 7,
+   "b": 10,
+   "floor": "BAY",
+   "at": [
+    13.5,
+    10.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D8",
+   "kind": "door",
+   "a": 9,
+   "b": 11,
+   "floor": "BAY",
+   "at": [
+    6.5,
+    13.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "D9",
+   "kind": "door",
+   "a": 10,
+   "b": 11,
+   "floor": "BAY",
+   "at": [
+    11.5,
+    13.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "E1",
+   "kind": "exit_door",
+   "a": 1,
+   "b": "X1",
+   "floor": "AIR",
+   "at": [
+    7,
+    6.0
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "E2",
+   "kind": "exit_door",
+   "a": 8,
+   "b": "X2",
+   "floor": "BAY",
+   "at": [
+    7,
+    2.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  },
+  {
+   "id": "S1",
+   "kind": "stair",
+   "a": 1,
+   "b": 8,
+   "floor": "AIR",
+   "floor_b": "BAY",
+   "label": "Airstair · cabin door ↔ hangar floor (demo)",
+   "at": [
+    9.0,
+    6.0
+   ],
+   "at_b": [
+    9.0,
+    2.5
+   ],
+   "powered": false,
+   "provenance": "DEMO_ASSUMPTION"
+  }
+ ],
+ "shelter": {
+  "threat_profile": "blast_air_attack",
+  "designated": [],
+  "exposed": []
+ },
+ "earthquake": {
+  "caution": []
+ },
+ "blackout": {
+  "priority": []
+ },
+ "freshness": {
+  "route_max_observation_age_s": 900
+ },
+ "scenario_rooms": {
+  "clear": 0,
+  "lock": 1,
+  "smoke": 3,
+  "person": 11,
+  "provenance": "DEMO_ASSUMPTION"
+ }
+}

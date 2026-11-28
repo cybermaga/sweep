@@ -1,0 +1,199 @@
+{
+ "schema_version": 1,
+ "site_id": "eval-b777f-12",
+ "name": "777 Freighter Walkround",
+ "floors": [
+  {
+   "id": "MD",
+   "name": "Main Deck",
+   "level": 0
+  },
+  {
+   "id": "LD",
+   "name": "Lower Deck",
+   "level": -1
+  }
+ ],
+ "zones": [
+  {
+   "slot": 0,
+   "id": "z00_flight_deck",
+   "floor": "MD",
+   "name": "Flight Deck",
+   "aliases": [
+    "cockpit"
+   ],
+   "rect": [
+    6,
+    0,
+    4,
+    3
+   ]
+  },
+  {
+   "slot": 1,
+   "id": "z01_courier_area",
+   "floor": "MD",
+   "name": "Courier Area",
+   "aliases": [
+    "supernumerary seats"
+   ],
+   "rect": [
+    6,
+    3,
+    4,
+    3
+   ]
+  },
+  {
+   "slot": 2,
+   "id": "z02_main_deck_forward",
+   "floor": "MD",
+   "name": "Main Deck Forward",
+   "aliases": [
+    "md forward"
+   ],
+   "rect": [
+    6,
+    6,
+    4,
+    5
+   ]
+  },
+  {
+   "slot": 3,
+   "id": "z03_main_deck_aft",
+   "floor": "MD",
+   "name": "Main Deck Aft",
+   "aliases": [
+    "md aft"
+   ],
+   "rect": [
+    6,
+    11,
+    4,
+    5
+   ]
+  },
+  {
+   "slot": 4,
+   "id": "z04_left_wing_root",
+   "floor": "MD",
+   "name": "Left Wing Root",
+   "aliases": [
+    "port wing root"
+   ],
+   "rect": [
+    0,
+    8,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 5,
+   "id": "z05_right_wing_root",
+   "floor": "MD",
+   "name": "Right Wing Root",
+   "aliases": [
+    "starboard wing root"
+   ],
+   "rect": [
+    11,
+    8,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 6,
+   "id": "z06_forward_cargo_hold",
+   "floor": "LD",
+   "name": "Forward Cargo Hold",
+   "aliases": [
+    "fwd hold"
+   ],
+   "rect": [
+    6,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "slot": 7,
+   "id": "z07_aft_cargo_hold",
+   "floor": "LD",
+   "name": "Aft Cargo Hold",
+   "aliases": [
+    "aft hold"
+   ],
+   "rect": [
+    6,
+    10,
+    4,
+    4
+   ]
+  },
+  {
+   "slot": 8,
+   "id": "z08_bulk_cargo",
+   "floor": "LD",
+   "name": "Bulk Cargo",
+   "aliases": [
+    "bulk bay"
+   ],
+   "rect": [
+    6,
+    14,
+    4,
+    3
+   ]
+  },
+  {
+   "slot": 9,
+   "id": "z09_left_main_gear_well",
+   "floor": "LD",
+   "name": "Left Main Gear Well",
+   "aliases": [
+    "port gear well"
+   ],
+   "rect": [
+    2,
+    9,
+    3,
+    3
+   ]
+  },
+  {
+   "slot": 10,
+   "id": "z10_right_main_gear_well",
+   "floor": "LD",
+   "name": "Right Main Gear Well",
+   "aliases": [
+    "starboard gear well"
+   ],
+   "rect": [
+    11,
+    9,
+    3,
+    3
+   ]
+  },
+  {
+   "slot": 11,
+   "id": "z11_nose_gear_well",
+   "floor": "LD",
+   "name": "Nose Gear Well",
+   "aliases": [
+    "nose well"
+   ],
+   "rect": [
+    6,
+    0,
+    4,
+    3
+   ]
+  }
+ ]
+}

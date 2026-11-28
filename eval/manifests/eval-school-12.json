@@ -1,0 +1,196 @@
+{
+ "schema_version": 1,
+ "site_id": "eval-school-12",
+ "name": "Lindenhof Gesamtschule",
+ "floors": [
+  {
+   "id": "G",
+   "name": "Ground",
+   "level": 0
+  },
+  {
+   "id": "F1",
+   "name": "First Floor",
+   "level": 1
+  },
+  {
+   "id": "B",
+   "name": "Basement",
+   "level": -1
+  }
+ ],
+ "zones": [
+  {
+   "slot": 0,
+   "id": "z00_main_hall",
+   "floor": "G",
+   "name": "Main Hall",
+   "aliases": [
+    "assembly hall"
+   ],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 1,
+   "id": "z01_canteen",
+   "floor": "G",
+   "name": "Canteen",
+   "aliases": [
+    "dining room"
+   ],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 2,
+   "id": "z02_east_toilets",
+   "floor": "G",
+   "name": "East Toilets",
+   "aliases": [],
+   "rect": [
+    12,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 3,
+   "id": "z03_west_toilets",
+   "floor": "G",
+   "name": "West Toilets",
+   "aliases": [],
+   "rect": [
+    18,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 4,
+   "id": "z04_sports_hall",
+   "floor": "G",
+   "name": "Sports Hall",
+   "aliases": [
+    "gym"
+   ],
+   "rect": [
+    0,
+    5,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 5,
+   "id": "z05_chemistry_lab",
+   "floor": "F1",
+   "name": "Chemistry Lab",
+   "aliases": [
+    "science lab"
+   ],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 6,
+   "id": "z06_library",
+   "floor": "F1",
+   "name": "Library",
+   "aliases": [
+    "reading room"
+   ],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 7,
+   "id": "z07_east_toilets",
+   "floor": "F1",
+   "name": "East Toilets",
+   "aliases": [],
+   "rect": [
+    12,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 8,
+   "id": "z08_west_toilets",
+   "floor": "F1",
+   "name": "West Toilets",
+   "aliases": [],
+   "rect": [
+    18,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 9,
+   "id": "z09_staff_room",
+   "floor": "F1",
+   "name": "Staff Room",
+   "aliases": [
+    "teachers' lounge"
+   ],
+   "rect": [
+    0,
+    5,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 10,
+   "id": "z10_boiler_house",
+   "floor": "B",
+   "name": "Boiler House",
+   "aliases": [
+    "heating room"
+   ],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 11,
+   "id": "z11_music_store",
+   "floor": "B",
+   "name": "Music Store",
+   "aliases": [
+    "instrument store"
+   ],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  }
+ ]
+}

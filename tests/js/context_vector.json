@@ -1,0 +1,25 @@
+{
+"public_key_hex": "26abdd638d44397acd07bd2466c8c91a07900db856774a20e66fb4153fcdd44d",
+"status": "BaMLBJ32PQABawqyKgAAAQCAAQDU24gVn0hftZxaWSelr2P22iO24hXtWYUEFUD4EeTzn8BRdkDoK7OxLFHYiME7fstSX01DMsDTJcJ-khvNIkkC",
+"context": "U0MB6rEBcd3jTp6Xeu2a184TIwSd9j0AAQYWLn71adGc5mwBOoW9OdSARvFnW1FMZWnKEPDmRHC0owv7gg5W0FbV4TeG08iDzb028SukMI92ejhAaAV-dFLna9yBu-f_m49Mk_DWNyxEx6X1tqoqhDnyrPHoSjdBOEGobyHA3n5NHoDY4kyhv2vx7IQyomXsZyCndVR4qhOyAQAMAAAFAAAAAAAAAEAA_v4A_v7-_v7-_gD-awqyKmsKta4dMn9SlRxWWBzzVr-Pp-LZ_C4kPtblzJpa8pZ2dSGXgeJ2suQblz0hbvfZ6uKIlytgQq3giEMW4n8RKoO4_OY3EEpyrKfHVQg",
+"frame_sha256": "06162e7ef569d19ce66c013a85bd39d48046f1675b514c6569ca10f0e64470b4",
+"manifest_sha256": "a30bfb820e56d056d5e13786d3c883cdbd36f12ba4308f767a384068057e7452",
+"profile_sha256": "e76bdc81bbe7ff9b8f4c93f0d6372c44c7a5f5b6aa2a8439f2acf1e84a374138",
+"incident": "eab10171-dde3-4e9e-977a-ed9ad7ce1323",
+"op_rev": 1,
+"mode": "fire",
+"flags": [
+0,
+0,
+5,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+64,
+0
+]
+}

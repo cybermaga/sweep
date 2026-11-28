@@ -1,0 +1,29 @@
+{
+  "frozen_at_utc": "2026-11-25T19:04:42Z",
+  "episodes": 47,
+  "messages": 60,
+  "person_inside_gold_changes": 15,
+  "venues": [
+    "eval-school-12",
+    "eval-hotel-12",
+    "eval-refinery-12",
+    "eval-carpark-8"
+  ],
+  "person_inside_labels": true,
+  "note": "FINAL blind set: gold frozen after the Round 10 code was finished and before any engine output on it; measured once. Author knows the system (author-blind, not third-party blind). author-labelled synthetic \u00b7 FINAL blind v3 (frozen before first run, measured once) \u00b7 human review pending",
+  "sha256": {
+    "eval/blind_holdout_v3.jsonl": "9ae3e130c418154b8b94e0e397e2ff0b553c4bb8133f5cc1b9fe6059a7a9d539",
+    "eval/manifests/eval-school-12.json": "1da1d0bbd27dcbe1c5a302442b2738141028887a9a0ebd90772f85c95669013b",
+    "eval/manifests/eval-hotel-12.json": "dcce14027b4d148b7bf07a007de9865e8a2094c526c89bee1bbf711e3a8d06f3",
+    "eval/manifests/eval-refinery-12.json": "93bd313643cbf68eddf9b9fb9d8e0acd8a91eebe6a4611666fc54db03ca01ba3",
+    "eval/manifests/eval-carpark-8.json": "fd4b37ab633de8ea1be17aa63231715acf48064cdd7c4e70a266af37f457bea4"
+  },
+  "engine_code_sha256_at_freeze": {
+    "app/pipeline.py": "599fd99430e61be217ed1e1c053af6cfb1bb929f1c5d295272e3491b308ecfcf",
+    "app/lexicon.py": "8d79cecdab54c019ad868c6f5adf631d4f8292fa8a01bfbdd80d2d2434fdc30a",
+    "app/qwen.py": "eb44913e1e835b853e2aae9e28e646db7e1a68b7ef54fcb2c3654714176244aa",
+    "app/service.py": "64092a76591efd907d0f38c5ebb6c579a80dfdcf649c9c14accd62bb4d370992",
+    "app/codec.py": "f970c5f8a580cf58d53fddbb204bfb2ab72c355217dd3e513db2b503af301111",
+    "scripts/start-llama.sh": "5bf22c9445475f836761e3f9e02d6cb17afaa2671784fcd3af5cce0331b6f03a"
+  }
+}

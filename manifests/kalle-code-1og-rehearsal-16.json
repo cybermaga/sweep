@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "site_id": "kalle-code-1og-rehearsal-16",
+  "name": "KALLE · CODE 1. OG — 16-room rehearsal subset (not the whole floor)",
+  "floors": [
+    {
+      "id": "OG1",
+      "name": "1. OG · 16-room rehearsal subset",
+      "level": 1
+    }
+  ],
+  "zones": [
+    {
+      "slot": 0,
+      "id": "babylon_a1",
+      "floor": "OG1",
+      "name": "Babylon A.1",
+      "aliases": [
+        "babylon",
+        "a1"
+      ],
+      "rect": [
+        21,
+        24,
+        9,
+        6
+      ]
+    },
+    {
+      "slot": 1,
+      "id": "jungle_a2",
+      "floor": "OG1",
+      "name": "Jungle A.2",
+      "aliases": [
+        "jungle",
+        "a2"
+      ],
+      "rect": [
+        21,
+        31,
+        9,
+        11
+      ]
+    },
+    {
+      "slot": 2,
+      "id": "hive_project_space_a3",
+      "floor": "OG1",
+      "name": "HIVE Project Space A.3",
+      "aliases": [
+        "hive",
+        "project space",
+        "a3"
+      ],
+      "rect": [
+        15,
+        43,
+        15,
+        16
+      ]
+    },
+    {
+      "slot": 3,
+      "id": "makers_space_a5",
+      "floor": "OG1",
+      "name": "Makers Space A.5",
+      "aliases": [
+        "makers space",
+        "makers",
+        "a5"
+      ],
+      "rect": [
+        9,
+        49,
+        5,
+        11
+      ]
+    },
+    {
+      "slot": 4,
+      "id": "muted_a6",
+      "floor": "OG1",
+      "name": "Muted A.6",
+      "aliases": [
+        "muted",
+        "a6"
+      ],
+      "rect": [
+        1,
+        46,
+        7,
+        14
+      ]
+    },
+    {
+      "slot": 5,
+      "id": "garden_main_entrance",
+      "floor": "OG1",
+      "name": "Garden Main Entrance",
+      "aliases": [
+        "garden",
+        "main entrance"
+      ],
+      "rect": [
+        7,
+        25,
+        13,
+        11
+      ]
+    },
+    {
+      "slot": 6,
+      "id": "aang_b2",
+      "floor": "OG1",
+      "name": "Aang B.2",
+      "aliases": [
+        "aang",
+        "b2"
+      ],
+      "rect": [
+        7,
+        36,
+        6,
+        3
+      ]
+    },
+    {
+      "slot": 7,
+      "id": "peace_b3",
+      "floor": "OG1",
+      "name": "Peace B.3",
+      "aliases": [
+        "peace",
+        "b3"
+      ],
+      "rect": [
+        12,
+        40,
+        5,
+        2
+      ]
+    },
+    {
+      "slot": 8,
+      "id": "b4",
+      "floor": "OG1",
+      "name": "B.4",
+      "aliases": [
+        "b4"
+      ],
+      "rect": [
+        7,
+        40,
+        5,
+        2
+      ]
+    },
+    {
+      "slot": 9,
+      "id": "pluto_family_room_b23",
+      "floor": "OG1",
+      "name": "Pluto Family Room B.23",
+      "aliases": [
+        "pluto",
+        "b23"
+      ],
+      "rect": [
+        7,
+        20,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 10,
+      "id": "artemis_service_desk_b22",
+      "floor": "OG1",
+      "name": "Artemis Student Service Desk B.22",
+      "aliases": [
+        "artemis",
+        "student service desk",
+        "b22"
+      ],
+      "rect": [
+        12,
+        20,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 11,
+      "id": "b20_silent_runner",
+      "floor": "OG1",
+      "name": "B20 Silent Runner",
+      "aliases": [
+        "silent runner",
+        "b20"
+      ],
+      "rect": [
+        6,
+        16,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 12,
+      "id": "b21",
+      "floor": "OG1",
+      "name": "B21",
+      "aliases": [
+        "b21"
+      ],
+      "rect": [
+        12,
+        16,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 13,
+      "id": "a26",
+      "floor": "OG1",
+      "name": "A26",
+      "aliases": [
+        "a26"
+      ],
+      "rect": [
+        21,
+        16,
+        9,
+        6
+      ]
+    },
+    {
+      "slot": 14,
+      "id": "a25_mrei",
+      "floor": "OG1",
+      "name": "A25 MREI",
+      "aliases": [
+        "a25"
+      ],
+      "rect": [
+        21,
+        9,
+        9,
+        6
+      ]
+    },
+    {
+      "slot": 15,
+      "id": "a24_pandora",
+      "floor": "OG1",
+      "name": "A24 Pandora",
+      "aliases": [
+        "pandora",
+        "a24"
+      ],
+      "rect": [
+        18,
+        1,
+        12,
+        7
+      ]
+    }
+  ]
+}

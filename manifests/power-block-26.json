@@ -1,0 +1,433 @@
+{
+  "schema_version": 1,
+  "site_id": "power-block-26",
+  "name": "Power Block 26",
+  "floors": [
+    {
+      "id": "TH",
+      "name": "Turbine Hall",
+      "level": 0
+    },
+    {
+      "id": "SV",
+      "name": "Switchgear Vault B1",
+      "level": -2
+    }
+  ],
+  "zones": [
+    {
+      "slot": 0,
+      "id": "turb_1",
+      "floor": "TH",
+      "name": "Turbine Unit 1",
+      "aliases": [
+        "unit one",
+        "north turbine"
+      ],
+      "rect": [
+        0,
+        0,
+        4,
+        4
+      ]
+    },
+    {
+      "slot": 1,
+      "id": "turb_2",
+      "floor": "TH",
+      "name": "Turbine Unit 2",
+      "aliases": [
+        "unit two",
+        "south turbine"
+      ],
+      "rect": [
+        5,
+        0,
+        4,
+        4
+      ]
+    },
+    {
+      "slot": 2,
+      "id": "gen_exc",
+      "floor": "TH",
+      "name": "Generator Exciter",
+      "aliases": [
+        "exciter",
+        "brush gear"
+      ],
+      "rect": [
+        10,
+        0,
+        4,
+        4
+      ]
+    },
+    {
+      "slot": 3,
+      "id": "lube_skid",
+      "floor": "TH",
+      "name": "Lube Oil Skid",
+      "aliases": [
+        "oil skid",
+        "lube pump"
+      ],
+      "rect": [
+        15,
+        0,
+        4,
+        4
+      ]
+    },
+    {
+      "slot": 4,
+      "id": "condenser",
+      "floor": "TH",
+      "name": "Main Condenser",
+      "aliases": [
+        "condenser bay"
+      ],
+      "rect": [
+        20,
+        0,
+        4,
+        4
+      ]
+    },
+    {
+      "slot": 5,
+      "id": "feed_pump_a",
+      "floor": "TH",
+      "name": "East Feedwater Pump",
+      "aliases": [
+        "east pump",
+        "feed pump a"
+      ],
+      "rect": [
+        0,
+        5,
+        4,
+        4
+      ]
+    },
+    {
+      "slot": 6,
+      "id": "feed_pump_b",
+      "floor": "TH",
+      "name": "West Feedwater Pump",
+      "aliases": [
+        "west pump",
+        "feed pump b"
+      ],
+      "rect": [
+        5,
+        5,
+        4,
+        4
+      ]
+    },
+    {
+      "slot": 7,
+      "id": "steam_hdr",
+      "floor": "TH",
+      "name": "Steam Header Gallery",
+      "aliases": [
+        "steam valve",
+        "main header"
+      ],
+      "rect": [
+        10,
+        5,
+        4,
+        4
+      ]
+    },
+    {
+      "slot": 8,
+      "id": "cool_loop",
+      "floor": "TH",
+      "name": "Cooling Water Intake",
+      "aliases": [
+        "cooling loop",
+        "strainer bay"
+      ],
+      "rect": [
+        15,
+        5,
+        4,
+        4
+      ]
+    },
+    {
+      "slot": 9,
+      "id": "ctrl_alcove",
+      "floor": "TH",
+      "name": "Local Gauge Alcove",
+      "aliases": [
+        "gauge board",
+        "instrument bay"
+      ],
+      "rect": [
+        20,
+        5,
+        4,
+        4
+      ]
+    },
+    {
+      "slot": 10,
+      "id": "crane_bay",
+      "floor": "TH",
+      "name": "Gantry Laydown Bay",
+      "aliases": [
+        "laydown",
+        "crane bay"
+      ],
+      "rect": [
+        0,
+        10,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 11,
+      "id": "h2_manifold",
+      "floor": "TH",
+      "name": "Hydrogen Seal Skid",
+      "aliases": [
+        "seal gas",
+        "gas manifold"
+      ],
+      "rect": [
+        6,
+        10,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 12,
+      "id": "air_comp",
+      "floor": "TH",
+      "name": "Instrument Air Room",
+      "aliases": [
+        "compressor room"
+      ],
+      "rect": [
+        12,
+        10,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 13,
+      "id": "fire_riser",
+      "floor": "TH",
+      "name": "Deluge Riser Closet",
+      "aliases": [
+        "fire valve",
+        "riser closet"
+      ],
+      "rect": [
+        18,
+        10,
+        6,
+        4
+      ]
+    },
+    {
+      "slot": 14,
+      "id": "xfmr_e",
+      "floor": "SV",
+      "name": "East Transformer Bay",
+      "aliases": [
+        "east transformer",
+        "step-up east"
+      ],
+      "rect": [
+        0,
+        0,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 15,
+      "id": "xfmr_w",
+      "floor": "SV",
+      "name": "West Transformer Bay",
+      "aliases": [
+        "west transformer",
+        "step-up west"
+      ],
+      "rect": [
+        6,
+        0,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 16,
+      "id": "hv_bus_a",
+      "floor": "SV",
+      "name": "HV Busbar Section A",
+      "aliases": [
+        "bus a",
+        "north busbar"
+      ],
+      "rect": [
+        12,
+        0,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 17,
+      "id": "hv_bus_b",
+      "floor": "SV",
+      "name": "HV Busbar Section B",
+      "aliases": [
+        "bus b",
+        "south busbar"
+      ],
+      "rect": [
+        18,
+        0,
+        6,
+        4
+      ]
+    },
+    {
+      "slot": 18,
+      "id": "breaker_110",
+      "floor": "SV",
+      "name": "110kV Breaker Cell",
+      "aliases": [
+        "breaker cell",
+        "main breaker"
+      ],
+      "rect": [
+        0,
+        5,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 19,
+      "id": "relay_cage",
+      "floor": "SV",
+      "name": "Protection Relay Room",
+      "aliases": [
+        "relay cage",
+        "scada cabinet"
+      ],
+      "rect": [
+        6,
+        5,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 20,
+      "id": "dc_batt",
+      "floor": "SV",
+      "name": "DC Battery Room",
+      "aliases": [
+        "battery bank",
+        "ups room"
+      ],
+      "rect": [
+        12,
+        5,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 21,
+      "id": "cable_tunnel",
+      "floor": "SV",
+      "name": "Cable Riser Vault",
+      "aliases": [
+        "cable vault",
+        "tray shaft"
+      ],
+      "rect": [
+        18,
+        5,
+        6,
+        4
+      ]
+    },
+    {
+      "slot": 22,
+      "id": "diesel_gen",
+      "floor": "SV",
+      "name": "Black-Start Diesel Bay",
+      "aliases": [
+        "diesel bay",
+        "backup gen"
+      ],
+      "rect": [
+        0,
+        10,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 23,
+      "id": "day_tank",
+      "floor": "SV",
+      "name": "Fuel Day-Tank Closet",
+      "aliases": [
+        "fuel closet",
+        "day tank"
+      ],
+      "rect": [
+        6,
+        10,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 24,
+      "id": "ground_sw",
+      "floor": "SV",
+      "name": "Earthing Switch Cell",
+      "aliases": [
+        "grounding cell",
+        "earth switch"
+      ],
+      "rect": [
+        12,
+        10,
+        5,
+        4
+      ]
+    },
+    {
+      "slot": 25,
+      "id": "vent_plenum",
+      "floor": "SV",
+      "name": "Exhaust Damper Room",
+      "aliases": [
+        "vent room",
+        "damper bay"
+      ],
+      "rect": [
+        18,
+        10,
+        6,
+        4
+      ]
+    }
+  ]
+}

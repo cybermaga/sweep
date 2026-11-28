@@ -1,0 +1,12 @@
+{
+  "frozen_at_utc": "2026-11-24T22:30:53Z",
+  "note": "Gold frozen before any model output was produced. author-labelled synthetic \u00b7 human review pending.",
+  "sha256": {
+    "eval/holdout.jsonl": "b8ddcfbc10465f7bf6e219d64c56f5cb8aac995bb01174ad85e3cc67e322f5ac",
+    "eval/dev.jsonl": "7cfe953544e5130e215c9936302bb638db5b1d7a681ff0034f46b0e5d71e33b6",
+    "eval/manifests/eval-arena-12.json": "db13711dcb6efb1cfd7ff125bdde9c65780a6876d9bfb5d9b091aa0170841759",
+    "eval/manifests/eval-b777f-12.json": "b91d11d0e3629dc5b07f2a2a6d0fd820dcde060a6b58897df018dd828115baf7",
+    "eval/manifests/eval-depot-8.json": "dfb9ac77899a994500a71264ddd56dba638914b52be43887b6b9111f6b70441b",
+    "eval/manifests/eval-substation-12.json": "0481823b517f67b02a79736312157c6809a2a76b9afd44c8e295a08dcf1f8335"
+  }
+}

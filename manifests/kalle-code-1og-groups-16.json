@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "site_id": "kalle-code-1og-groups-16",
+  "name": "KALLE · CODE 1. OG — 16 logical zones (rehearsal abstraction of the 39 spaces)",
+  "floors": [
+    {
+      "id": "OG1",
+      "name": "1. OG · 16 logical zones (rehearsal abstraction)",
+      "level": 1
+    }
+  ],
+  "zones": [
+    {
+      "slot": 0,
+      "id": "g01_oxygen",
+      "floor": "OG1",
+      "name": "Oxygen Terrace",
+      "aliases": [],
+      "rect": [
+        4,
+        1,
+        27,
+        7
+      ]
+    },
+    {
+      "slot": 1,
+      "id": "g02_cantina_houston",
+      "floor": "OG1",
+      "name": "Cantina & Houston",
+      "aliases": [],
+      "rect": [
+        9,
+        9,
+        24,
+        23
+      ]
+    },
+    {
+      "slot": 2,
+      "id": "g03_dark_matter_block",
+      "floor": "OG1",
+      "name": "Dark Matter · B.15 · B.16",
+      "aliases": [],
+      "rect": [
+        24,
+        17,
+        10,
+        14
+      ]
+    },
+    {
+      "slot": 3,
+      "id": "g04_cosmos_hydrogen",
+      "floor": "OG1",
+      "name": "COSMOS & Hydrogen",
+      "aliases": [],
+      "rect": [
+        1,
+        32,
+        34,
+        8
+      ]
+    },
+    {
+      "slot": 4,
+      "id": "g05_alexandria_row",
+      "floor": "OG1",
+      "name": "Alexandria row",
+      "aliases": [],
+      "rect": [
+        25,
+        37,
+        19,
+        5
+      ]
+    },
+    {
+      "slot": 5,
+      "id": "g06_tet_ris",
+      "floor": "OG1",
+      "name": "Tet Ris",
+      "aliases": [],
+      "rect": [
+        12,
+        43,
+        14,
+        17
+      ]
+    },
+    {
+      "slot": 6,
+      "id": "g07_b2_b7_row",
+      "floor": "OG1",
+      "name": "B.2–B.7 small rooms",
+      "aliases": [],
+      "rect": [
+        44,
+        36,
+        21,
+        7
+      ]
+    },
+    {
+      "slot": 7,
+      "id": "g08_muted_makers",
+      "floor": "OG1",
+      "name": "Muted · Makers · South restrooms",
+      "aliases": [],
+      "rect": [
+        34,
+        46,
+        28,
+        14
+      ]
+    },
+    {
+      "slot": 8,
+      "id": "g09_hive",
+      "floor": "OG1",
+      "name": "HIVE",
+      "aliases": [],
+      "rect": [
+        63,
+        43,
+        15,
+        16
+      ]
+    },
+    {
+      "slot": 9,
+      "id": "g10_jungle",
+      "floor": "OG1",
+      "name": "Jungle",
+      "aliases": [],
+      "rect": [
+        69,
+        31,
+        9,
+        11
+      ]
+    },
+    {
+      "slot": 10,
+      "id": "g11_babylon",
+      "floor": "OG1",
+      "name": "Babylon",
+      "aliases": [],
+      "rect": [
+        69,
+        24,
+        9,
+        6
+      ]
+    },
+    {
+      "slot": 11,
+      "id": "g12_garden",
+      "floor": "OG1",
+      "name": "Garden Main Entrance",
+      "aliases": [],
+      "rect": [
+        55,
+        25,
+        13,
+        11
+      ]
+    },
+    {
+      "slot": 12,
+      "id": "g13_b17_b19",
+      "floor": "OG1",
+      "name": "B17–B19 · North restrooms",
+      "aliases": [],
+      "rect": [
+        33,
+        9,
+        21,
+        13
+      ]
+    },
+    {
+      "slot": 13,
+      "id": "g14_b20_b23",
+      "floor": "OG1",
+      "name": "B20–B23",
+      "aliases": [],
+      "rect": [
+        54,
+        16,
+        11,
+        8
+      ]
+    },
+    {
+      "slot": 14,
+      "id": "g15_a22_a23",
+      "floor": "OG1",
+      "name": "A22 · A23",
+      "aliases": [],
+      "rect": [
+        52,
+        1,
+        14,
+        12
+      ]
+    },
+    {
+      "slot": 15,
+      "id": "g16_a24_a26",
+      "floor": "OG1",
+      "name": "A24 · A25 · A26",
+      "aliases": [],
+      "rect": [
+        66,
+        1,
+        12,
+        21
+      ]
+    }
+  ]
+}

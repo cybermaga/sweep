@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sweep/report-result.schema.json",
+  "title": "POST /api/reports result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "outcome",
+    "report_id",
+    "engine",
+    "frames",
+    "latest_revision",
+    "no_report",
+    "summary_text",
+    "tts_url",
+    "issue",
+    "duplicate"
+  ],
+  "properties": {
+    "outcome": {
+      "enum": [
+        "ACCEPTED",
+        "NO_CHANGE",
+        "NEEDS_REVIEW"
+      ]
+    },
+    "report_id": {
+      "type": "string"
+    },
+    "engine": {
+      "enum": [
+        "qwen",
+        "rules"
+      ]
+    },
+    "frames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "revision",
+          "revision_seq",
+          "session_id",
+          "zones",
+          "changes",
+          "no_report"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer"
+          },
+          "revision_seq": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "session_id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "slot",
+                "inspection_status",
+                "door_access"
+              ],
+              "properties": {
+                "slot": {
+                  "type": "integer"
+                },
+                "inspection_status": {
+                  "enum": [
+                    "NO_REPORT",
+                    "REPORTED_CLEAR",
+                    "UNCONFIRMED"
+                  ]
+                },
+                "door_access": {
+                  "enum": [
+                    "UNKNOWN",
+                    "ACCESSIBLE",
+                    "LOCKED"
+                  ]
+                }
+              }
+            }
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "slot",
+                "before",
+                "after",
+                "quote",
+                "start_cp",
+                "end_cp",
+                "reason"
+              ],
+              "properties": {
+                "slot": {
+                  "type": "integer"
+                },
+                "before": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "inspection_status",
+                    "door_access"
+                  ],
+                  "properties": {
+                    "inspection_status": {
+                      "enum": [
+                        "NO_REPORT",
+                        "REPORTED_CLEAR",
+                        "UNCONFIRMED"
+                      ]
+                    },
+                    "door_access": {
+                      "enum": [
+                        "UNKNOWN",
+                        "ACCESSIBLE",
+                        "LOCKED"
+                      ]
+                    }
+                  }
+                },
+                "after": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "inspection_status",
+                    "door_access"
+                  ],
+                  "properties": {
+                    "inspection_status": {
+                      "enum": [
+                        "NO_REPORT",
+                        "REPORTED_CLEAR",
+                        "UNCONFIRMED"
+                      ]
+                    },
+                    "door_access": {
+                      "enum": [
+                        "UNKNOWN",
+                        "ACCESSIBLE",
+                        "LOCKED"
+                      ]
+                    }
+                  }
+                },
+                "quote": {
+                  "type": "string"
+                },
+                "start_cp": {
+                  "type": "integer"
+                },
+                "end_cp": {
+                  "type": "integer"
+                },
+                "reason": {
+                  "enum": [
+                    "REPORTED_CLEAR",
+                    "REAFFIRMED",
+                    "REVOKED",
+                    "REVOKED_LOCKED",
+                    "LOCKED",
+                    "UNLOCKED",
+                    "UNCONFIRMED",
+                    "CLEARED_AFTER_ACCESS",
+                    "CROSS_STEWARD_CONFLICT"
+                  ]
+                },
+                "prev_revision": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "context_ref": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                },
+                "callsign": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "confidence": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "description": "token-logprob calibration of the extractor (Qwen only): tokens, min_prob, mean_prob, min_margin"
+                },
+                "conflict": {
+                  "type": "object",
+                  "description": "cross-steward conflict: first/second callsign, label 'ALPHA ⊥ BRAVO', prior_reason"
+                }
+              }
+            }
+          },
+          "no_report": {
+            "type": "integer"
+          },
+          "delta": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            }
+          },
+          "topology": {
+            "type": "object",
+            "description": "topological risk diffusion: adjacency, clearance_stability (0.81..1.0), diffusion edges, next_optimal_slot, route"
+          }
+        }
+      }
+    },
+    "latest_revision": {
+      "type": "integer"
+    },
+    "no_report": {
+      "type": "integer"
+    },
+    "summary_text": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tts_url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "issue": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "duplicate": {
+      "type": "boolean"
+    }
+  }
+}

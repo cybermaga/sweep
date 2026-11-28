@@ -1,0 +1,135 @@
+{
+ "schema_version": 1,
+ "site_id": "eval-metro-8",
+ "name": "Westpark Metro Depot",
+ "floors": [
+  {
+   "id": "G",
+   "name": "Depot Floor",
+   "level": 0
+  },
+  {
+   "id": "P",
+   "name": "Pit Level",
+   "level": -1
+  }
+ ],
+ "zones": [
+  {
+   "slot": 0,
+   "id": "z00_stabling_road_one",
+   "floor": "G",
+   "name": "Stabling Road One",
+   "aliases": [
+    "road one"
+   ],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 1,
+   "id": "z01_stabling_road_two",
+   "floor": "G",
+   "name": "Stabling Road Two",
+   "aliases": [
+    "road two"
+   ],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 2,
+   "id": "z02_wash_plant",
+   "floor": "G",
+   "name": "Wash Plant",
+   "aliases": [
+    "train wash"
+   ],
+   "rect": [
+    12,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 3,
+   "id": "z03_sand_tower",
+   "floor": "G",
+   "name": "Sand Tower",
+   "aliases": [],
+   "rect": [
+    18,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 4,
+   "id": "z04_inspection_pit_north",
+   "floor": "P",
+   "name": "Inspection Pit North",
+   "aliases": [
+    "north pit"
+   ],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 5,
+   "id": "z05_inspection_pit_south",
+   "floor": "P",
+   "name": "Inspection Pit South",
+   "aliases": [
+    "south pit"
+   ],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 6,
+   "id": "z06_traction_substation",
+   "floor": "G",
+   "name": "Traction Substation",
+   "aliases": [
+    "tss"
+   ],
+   "rect": [
+    0,
+    5,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 7,
+   "id": "z07_crew_room",
+   "floor": "G",
+   "name": "Crew Room",
+   "aliases": [],
+   "rect": [
+    6,
+    5,
+    5,
+    4
+   ]
+  }
+ ]
+}

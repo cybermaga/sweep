@@ -1,0 +1,202 @@
+{
+ "schema_version": 1,
+ "site_id": "eval-datacenter-12",
+ "name": "Frankfurt DC-3",
+ "floors": [
+  {
+   "id": "H",
+   "name": "Hall Floor",
+   "level": 0
+  },
+  {
+   "id": "B",
+   "name": "Basement",
+   "level": -1
+  },
+  {
+   "id": "R",
+   "name": "Roof",
+   "level": 1
+  }
+ ],
+ "zones": [
+  {
+   "slot": 0,
+   "id": "z00_data_hall_a",
+   "floor": "H",
+   "name": "Data Hall A",
+   "aliases": [
+    "hall a"
+   ],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 1,
+   "id": "z01_data_hall_b",
+   "floor": "H",
+   "name": "Data Hall B",
+   "aliases": [
+    "hall b"
+   ],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 2,
+   "id": "z02_meet_me_room",
+   "floor": "H",
+   "name": "Meet-Me Room",
+   "aliases": [
+    "mmr"
+   ],
+   "rect": [
+    12,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 3,
+   "id": "z03_noc",
+   "floor": "H",
+   "name": "NOC",
+   "aliases": [
+    "network ops"
+   ],
+   "rect": [
+    18,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 4,
+   "id": "z04_loading_dock",
+   "floor": "H",
+   "name": "Loading Dock",
+   "aliases": [],
+   "rect": [
+    0,
+    5,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 5,
+   "id": "z05_north_ups_room",
+   "floor": "B",
+   "name": "North UPS Room",
+   "aliases": [
+    "ups north"
+   ],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 6,
+   "id": "z06_south_ups_room",
+   "floor": "B",
+   "name": "South UPS Room",
+   "aliases": [
+    "ups south"
+   ],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 7,
+   "id": "z07_battery_room",
+   "floor": "B",
+   "name": "Battery Room",
+   "aliases": [
+    "battery string room"
+   ],
+   "rect": [
+    12,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 8,
+   "id": "z08_chiller_plant",
+   "floor": "R",
+   "name": "Chiller Plant",
+   "aliases": [
+    "chillers"
+   ],
+   "rect": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 9,
+   "id": "z09_cooling_tower_deck",
+   "floor": "R",
+   "name": "Cooling Tower Deck",
+   "aliases": [
+    "tower deck"
+   ],
+   "rect": [
+    6,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 10,
+   "id": "z10_fire_suppression_room",
+   "floor": "B",
+   "name": "Fire Suppression Room",
+   "aliases": [
+    "gas room"
+   ],
+   "rect": [
+    18,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "slot": 11,
+   "id": "z11_fuel_tank_vault",
+   "floor": "B",
+   "name": "Fuel Tank Vault",
+   "aliases": [
+    "day tank"
+   ],
+   "rect": [
+    0,
+    5,
+    5,
+    4
+   ]
+  }
+ ]
+}

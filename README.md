@@ -1,0 +1,104 @@
+# SWEEP
+
+**Offline building-sweep coordination by voice.** During an evacuation or a drill, floor wardens report by speaking into
+a phone ("Babylon A1 is clear", "Correction, Babylon A1 is locked"). SWEEP turns each report into a room status on a live
+building map. Before the map changes, it reads the report back to the speaker and waits for a yes. Everything runs on one
+laptop inside the building's Wi-Fi. No cloud service and no internet connection are needed.
+
+> Repository status: the code is published in blocks during the hackathon, each block only after it passed its checks.
+> Block 1 (this commit) holds the core: the server, speech and language understanding, the read-back rules, the evidence
+> journal, building data and the Python test suite. The iPhone receiver (block 2), the 3D coordinator console (block 3)
+> and the 60-second recorded demo (block 4) follow.
+
+## What it does
+
+| Step | What happens | Where |
+|---|---|---|
+| 1. Join | The warden scans a QR code and opens the radio page on their phone. No app to install. | receiver `:8445` (TLS) |
+| 2. Speak | Hold to talk, release to send. Audio stays on the local network. | phone, then laptop |
+| 3. Understand | Local speech-to-text, then a local language model pulls out room, status and corrections. | `app/audio.py`, `app/qwen.py`, `app/inbox.py` |
+| 4. Read back | The phone shows "Heard: Babylon A1 locked. Correct?" A "No" blocks the map update for that proposal. | `app/readback.py`, `app/inbox.py` |
+| 5. Apply | The coordinator applies the confirmed proposal. Every room keeps a quote of the report it came from. | `app/service.py`, `app/opstate.py` |
+| 6. Prove | Reports are journalled with Ed25519 signatures. Retracted statements are kept but never cited as current. | `app/audit.py`, `app/assistant.py` |
+
+## Architecture
+
+```
+ iPhone (Safari)                 Laptop (macOS, Apple Silicon)
+ ───────────────                 ──────────────────────────────────────────────
+ radio page  ──HTTPS:8445──▶  app.receiver_server   (TLS, local CA, rate limits)
+                                   │ forwards to
+                                   ▼
+ coordinator ◀──HTTP:8091──   app.server  ── app.service / app.inbox / app.opstate
+ console (browser)                 │            │
+                                   │            ├─ mlx-whisper  (speech → text)
+                                   │            ├─ llama-server :8092, Qwen3.5-4B (text → proposal)
+                                   │            ├─ Phonon 31M   (text → speech)
+                                   │            └─ chDB journal + Ed25519 record
+```
+
+* **Offline by design.** `SWEEP_LOCAL_ONLY_INCIDENT=1` is the default. Cloud adapters (`app/gradium_cloud.py`,
+  `app/clickhouse_cloud.py`) exist but are off unless configured.
+* **No certificate bypass.** The phone trusts a local CA that you install once (`scripts/prepare-tls.sh`). The leaf
+  certificate is reissued when the laptop's Wi-Fi address changes; the CA is kept.
+* **Read-back gate.** The speaker's answer is bound to a `proposal_id`. A "No" marks the proposal disputed, and both
+  `inbox.apply` and `service.commit_report` refuse it (HTTP 409).
+* **Evidence lineage.** When a speaker corrects themselves, the earlier span is kept with `role: "superseded"` and
+  `superseded_by`. The assistant cites only current spans.
+
+## Technology and partner roles (honest status)
+
+| Partner / technology | Role in SWEEP | Status |
+|---|---|---|
+| **Gradium** — Phonon 31M | Local text-to-speech for spoken confirmations (`ptts`, `hf://gradium/phonon-31m-en`, q8) | Used, on device |
+| **ClickHouse** — chDB | Embedded analytical journal and session roll-ups | Used, on device; ClickHouse Cloud off |
+| **Distil Labs** | Small task-specific student model for report understanding | Dataset prepared; training and measured comparison planned, not yet run |
+| **Aikido Security** | Repository security scan | Planned once the repository is public; no Aikido report yet |
+| MLX Whisper (`whisper-large-v3-turbo`) | Speech-to-text | Used, on device |
+| Qwen3.5-4B (GGUF, `llama-server`) | Report understanding | Used, on device |
+| Ed25519 (`cryptography`) | Signed records | Used |
+
+The project's own static checks (`scripts/security-check.py`) are not a substitute for an external scan.
+
+## Requirements
+
+* macOS on Apple Silicon (MLX), Python 3.11+.
+* `pip install -r requirements.txt`.
+* For live speech and understanding: `llama-server` (llama.cpp) serving a Qwen3.5-4B GGUF on `127.0.0.1:8092`.
+  Models are not included in this repository; they are downloaded once to the local cache.
+* `swiftc` (Xcode command-line tools) for on-device plan import (`scripts/sweep_vision.swift`).
+
+## Run the tests
+
+```bash
+python3 -m pytest -q            # core suite; live-ML tests are marked `ml`
+python3 -m pytest -q -m "not ml"  # without the local models
+```
+
+## Configuration
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `SWEEP_DATA` | project `data/` | incident store |
+| `SWEEP_CONSOLE_PORT` | `8091` | coordinator console |
+| `SWEEP_RECEIVER_PORT` | `8445` | phone receiver (TLS) |
+| `SWEEP_TLS_DIR` | `run/tls` | local CA and leaf |
+| `SWEEP_QWEN_URL` | `http://127.0.0.1:8092` | local language model |
+| `SWEEP_NO_ML` | unset | `1` runs without the local models |
+| `SWEEP_WARDEN_PIN` | demo value | set your own for any real use |
+
+## Repository layout
+
+```
+app/                    server, receiver, understanding, read-back, journal
+manifests/, operational_profiles/, schemas/   building and site data
+eval/                   frozen evaluation sets and scorer
+fixtures/drill/         recorded drill audio
+tests/                  Python test suite (+ shared JS vectors)
+scripts/                TLS setup, security check, plan import helper
+```
+
+## Safety note
+
+SWEEP supports wardens; it does not replace the building's alarm, evacuation plan or the fire service. Statuses come
+from people's reports, so the map shows what was reported, by whom and when, rather than a guarantee.
