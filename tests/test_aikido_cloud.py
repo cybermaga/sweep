@@ -33,6 +33,11 @@ class Stub(BaseHTTPRequestHandler):
         pass
 
 
+@pytest.fixture(autouse=True)
+def isolated_root(tmp_path_factory, monkeypatch):
+    monkeypatch.setattr(A, "ROOT", tmp_path_factory.mktemp("root"))     # the repository's own receipt must not leak into these tests
+
+
 @pytest.fixture
 def stub(monkeypatch):
     srv = HTTPServer(("127.0.0.1", 0), Stub); threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -98,3 +103,23 @@ def test_envfile_loads_without_overriding_and_ignores_junk(tmp_path):
     assert envfile.load(f, env) == ["GEMINI_API_KEY", "GEMINI_MODEL"]
     assert env == {"PATH": "/usr/bin", "GEMINI_API_KEY": "abc", "GEMINI_MODEL": "gemini-3-flash-preview"}
     assert envfile.load(tmp_path / "missing", env) == []
+
+
+def test_scan_receipt_before_after_drives_the_status(tmp_path, monkeypatch):
+    groups = [{"id": i, "name": f"g{i}", "type": "sast", "priority": 10, "sub_issues": 2} for i in range(7)]
+    rec = {"provider": "Aikido Security", "repo_id": 3951371, "repository": "cybermaga/sweep",
+           "scans": [{"phase": "before_remediation", "scanned_at_unix": 1, "grouped_issues_count": 7, "groups": groups}],
+           "remediation": {"commit": "1eb6d1e6b301a2dffb98d731d0013aaf4af221fc"}}
+    (tmp_path / "artifacts").mkdir()
+    f = tmp_path / "artifacts" / "aikido-scan.json"
+    monkeypatch.setattr(A, "ROOT", tmp_path)
+    f.write_text(json.dumps(rec))
+    st = A.AikidoCloud({}, evidence_dir=tmp_path, downloads=tmp_path).status()
+    assert st["state"] == "remediated" and st["before"] == {"groups": 7, "findings": 14} and "awaiting Aikido re-scan" in st["detail"]
+    rec["scans"].append({"phase": "after_remediation", "scanned_at_unix": 2, "grouped_issues_count": 0, "groups": []})
+    f.write_text(json.dumps(rec))
+    st = A.AikidoCloud({}, evidence_dir=tmp_path, downloads=tmp_path).status()
+    assert st["state"] == "verified" and st["open_issues"] == 0
+    rec["scans"][1]["grouped_issues_count"] = 3                         # count must match the listed groups
+    f.write_text(json.dumps(rec))
+    assert A.AikidoCloud({}, evidence_dir=tmp_path, downloads=tmp_path).status()["state"] == "pending"

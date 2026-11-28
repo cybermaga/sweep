@@ -1,0 +1,81 @@
+{
+  "provider": "Aikido Security",
+  "workspace": "cybermaga",
+  "repo_id": 3951371,
+  "repository": "cybermaga/sweep",
+  "branch": "main",
+  "source": "Aikido dashboard export supplied by the repository owner (grouped issues, before remediation)",
+  "scans": [
+    {
+      "phase": "before_remediation",
+      "scanned_at_unix": 1795868077,
+      "commit": null,
+      "grouped_issues_count": 7,
+      "groups": [
+        {
+          "id": 64437212,
+          "name": "pillow",
+          "type": "open_source",
+          "priority": 99,
+          "sub_issues": 7
+        },
+        {
+          "id": 64437234,
+          "name": "Using document write methods can lead to XSS attacks",
+          "type": "sast",
+          "priority": 80,
+          "sub_issues": 2
+        },
+        {
+          "id": 64437231,
+          "name": "Using blacklisted XML parsing function is dangerous",
+          "type": "sast",
+          "priority": 65,
+          "sub_issues": 1
+        },
+        {
+          "id": 64437228,
+          "name": "Potential user input in HTTP request may allow SSRF attack",
+          "type": "sast",
+          "priority": 60,
+          "sub_issues": 4
+        },
+        {
+          "id": 64437215,
+          "name": "numpy",
+          "type": "open_source",
+          "priority": 59,
+          "sub_issues": 3
+        },
+        {
+          "id": 64437233,
+          "name": "HTTP request might enable SSRF attack",
+          "type": "sast",
+          "priority": 20,
+          "sub_issues": 4
+        },
+        {
+          "id": 64437230,
+          "name": "Dangerous use of assert",
+          "type": "sast",
+          "priority": 20,
+          "sub_issues": 13
+        }
+      ],
+      "note": "commit of the scanned main branch not recorded in the export; the scan ran after block 3 (25e968e) was pushed"
+    }
+  ],
+  "remediation": {
+    "commit": "1eb6d1e6b301a2dffb98d731d0013aaf4af221fc",
+    "message": "Fix all 7 security issue groups identified by Aikido Security",
+    "groups_addressed": [
+      64437212,
+      64437234,
+      64437231,
+      64437228,
+      64437215,
+      64437233,
+      64437230
+    ]
+  }
+}

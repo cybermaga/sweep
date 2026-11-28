@@ -104,6 +104,22 @@ class AikidoCloud:
         return bool(self.client_id and self.client_secret)
 
     # ---------- stored evidence ----------
+    def scan_receipt(self) -> dict | None:
+        """artifacts/aikido-scan.json: Aikido's grouped scan results (before/after remediation) for one repository."""
+        try:
+            r = json.loads((ROOT / "artifacts" / "aikido-scan.json").read_text())
+        except (OSError, ValueError):
+            return None
+        scans = r.get("scans") if isinstance(r, dict) else None
+        if r.get("provider") != "Aikido Security" or not isinstance(r.get("repo_id"), int) or not isinstance(scans, list) or not scans:
+            return None
+        for sc in scans:
+            if sc.get("phase") not in ("before_remediation", "after_remediation") or not isinstance(sc.get("groups"), list):
+                return None
+            if sc.get("grouped_issues_count") != len(sc["groups"]):
+                return None
+        return r
+
     def receipt(self) -> dict | None:
         p = self.evidence / "aikido-scan.json"
         try:
@@ -118,6 +134,21 @@ class AikidoCloud:
         return r
 
     def status(self) -> dict:
+        sr = self.scan_receipt()
+        if sr:
+            scans = sorted(sr["scans"], key=lambda x: x.get("scanned_at_unix", 0))
+            last, first = scans[-1], scans[0]
+            findings = lambda sc: sum(int(g.get("sub_issues", 0)) for g in sc["groups"])
+            rem = sr.get("remediation") or {}
+            if last["phase"] == "after_remediation":
+                return {"state": "verified", "open_issues": last["grouped_issues_count"], "repo": sr.get("repository"), "repo_id": sr["repo_id"],
+                        "commit": last.get("commit"), "before": {"groups": first["grouped_issues_count"], "findings": findings(first)},
+                        "detail": f"Aikido re-scan of {sr.get('repository')}: {last['grouped_issues_count']} open issue groups "
+                                  f"(before: {first['grouped_issues_count']} groups / {findings(first)} findings)"}
+            return {"state": "remediated" if rem.get("commit") else "scanned", "open_issues": last["grouped_issues_count"], "repo": sr.get("repository"),
+                    "repo_id": sr["repo_id"], "commit": rem.get("commit"), "before": {"groups": first["grouped_issues_count"], "findings": findings(first)},
+                    "detail": f"Aikido scan of {sr.get('repository')}: {first['grouped_issues_count']} groups / {findings(first)} findings"
+                              + (f"; fixes in commit {rem['commit'][:10]}, awaiting Aikido re-scan" if rem.get("commit") else "")}
         r = self.receipt()
         if r:
             sev = r["by_severity"]

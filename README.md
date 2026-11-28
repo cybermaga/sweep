@@ -63,7 +63,7 @@ laptop inside the building's Wi-Fi. No cloud service and no internet connection 
 | **Google DeepMind** — Gemini (`gemini-3-flash-preview`) | Day 0: photo of a posted plan → validated venue manifest ("Scan with Gemini Vision"). After the drill: anonymised revision summary → structured bottleneck review ("Analyze Drill with Gemini") | Used outside incidents only, with an explicit egress confirmation; never during an incident |
 | **F13** | Vector floor sheet (.svg) of the applied revision after the drill; optional F13 API enrichment and Day-0 plan SVG | Local SVG renderer used; F13 API optional and not yet verified by a real response |
 | **Distil Labs** | Small task-specific student model for report understanding | Dataset prepared; training and measured comparison in progress, not yet in this build |
-| **Aikido Security** | Repository security scan | Adapter ready (`app/aikido_cloud.py`: PDF report or public-API receipt with SHA-256); status shows "pending" until a real Aikido result is on the Mac |
+| **Aikido Security** | Repository security scan (repo `cybermaga/sweep`, id 3951371) | First scan: 7 issue groups / 34 findings; all 7 groups fixed in commit `1eb6d1e` ("Fix all 7 security issue groups identified by Aikido Security"); receipt in `artifacts/aikido-scan.json`; the console shows green only after Aikido's re-scan result is recorded |
 | MLX Whisper (`whisper-large-v3-turbo`) | Speech-to-text | Used, on device |
 | Qwen3.5-4B (GGUF, `llama-server`) | Report understanding | Used, on device |
 | Ed25519 (`cryptography`) | Signed records | Used |
@@ -89,7 +89,7 @@ Voice capture needs a secure origin, so the voice radio itself runs on the recei
 ## Requirements
 
 * macOS on Apple Silicon (MLX), Python 3.11+.
-* `pip install -r requirements.txt` and `npm ci` (QR, 3D and browser-test dependencies).
+* `pip install -r requirements.txt` (minimums follow the Aikido scan: Pillow ≥ 13, numpy ≥ 2.5.3, defusedxml) and `npm ci` (QR, 3D and browser-test dependencies).
 * For live speech and understanding: `llama-server` (llama.cpp) serving a Qwen3.5-4B GGUF on `127.0.0.1:8092`.
   Models are not included in this repository; they are downloaded once to the local cache.
 * `swiftc` (Xcode command-line tools) for on-device plan import (`scripts/sweep_vision.swift`).
