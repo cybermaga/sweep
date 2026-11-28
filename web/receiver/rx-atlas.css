@@ -1,0 +1,92 @@
+/* SWEEP receiver · atlas step layer (ivory / charcoal / signal red). */
+@font-face { font-family: "Atlas Display"; src: url("fonts/barlow-condensed-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+#rxSteps { margin: 4px 16px 14px; padding: 12px 14px 14px; border-radius: 20px; background: #f8f5ed; border: 1px solid #cfc7b8; color: #211e1a; }
+.rx-top { display: flex; justify-content: flex-end; } .rx-pill { font: 700 11px/1 ui-monospace, Menlo, monospace; padding: 6px 10px; border-radius: 999px; border: 1px solid #cfc7b8; background: #fff; }
+.rx-pill.off { color: #c81231; border-color: #e7a7b1; } .rx-pill.on { color: #635e54; }
+.rx-step { font: 700 13px/1 ui-monospace, Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; color: #211e1a; margin-top: 2px; } .rx-step b { color: #c81231; } .rx-step i { font-style: normal; color: #635e54; font-weight: 500; }
+.rx-h { font: 700 clamp(38px, 12vw, 56px)/.88 'Atlas Display', 'AvenirNextCondensed-Bold', 'Arial Narrow', sans-serif; text-transform: uppercase; margin: 6px 0 10px; letter-spacing: -.01em; }
+.rx-list { list-style: none; padding: 0; margin: 0; } .rx-list li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #ddd5c6; font-size: 18px; font-weight: 600; }
+.rx-list span { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid #c81231; color: #c81231; border-radius: 8px; font: 700 18px/1 ui-monospace, monospace; flex: none; }
+.rx-list li.ok span { background: #23824f; border-color: #23824f; color: #fff; } .rx-list li.bad span { background: #c81231; color: #fff; }
+.rx-note { font-size: 15px; margin: 10px 0; }
+.rx-acts { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+.rx-big { min-height: 58px; border: 0; border-radius: 16px; background: linear-gradient(160deg, #e3243f, #b10b25); color: #fff; font: 700 28px/1 'Atlas Display', 'Arial Narrow', sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+.rx-ghost { min-height: 48px; border-radius: 14px; border: 2px solid #211e1a; background: #fff; font-weight: 700; font-size: 16px; }
+.rx-wait { margin-top: 10px; padding: 10px; border-radius: 12px; background: #fbecd2; color: #7a420c; font: 700 14px/1 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .06em; }
+.rx-ver { display: flex; flex-direction: column; gap: 4px; font-size: 14px; } .rx-seal { align-self: flex-start; background: #fde8ea; color: #a50e28; padding: 6px 10px; border-radius: 999px; font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+.rx-cnt { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; align-items: baseline; } .rx-cnt span { font: 700 15px/1 ui-monospace, monospace; padding: 6px 8px; border-radius: 8px; border: 1.5px solid #8c8478; background: #fff; }
+.rx-cnt .p { border-color: #c81231; color: #c81231; } .rx-cnt .r { border-color: #b6620f; color: #7a420c; } .rx-cnt .c { border-color: #23824f; color: #1c6a40; } .rx-cnt small { color: #635e54; }
+.rx-warn { background: #fbecd2; padding: 10px 12px; border-radius: 12px; font-weight: 700; font-size: 14px; color: #5a3108; }
+
+/* before any accepted snapshot, do not paint a building the phone has not received a status for */
+body.rx-nosnap #map, body.rx-nosnap #plan2d, body.rx-nosnap #zones { display: none; }
+body.rx-nosnap .big #noReport { visibility: hidden; }
+
+/* Setup QR field card and compact, reopenable operating instructions. */
+#rxSteps { max-width: 42rem; margin: 10px auto 16px; padding: clamp(14px,4vw,24px); background: #fffcf6; border: 1px solid #d9d0c2; border-top: 3px solid #c81231; border-radius: 8px; }
+#rxSteps .rx-top { justify-content: space-between; align-items: center; margin: 0 0 14px; gap: 8px; }
+.rx-top > b { font: 600 14px/1.2 ui-monospace,monospace; letter-spacing: .02em; }
+.rx-locales { display: inline-flex; border: 1px solid #cfc7b8; border-radius: 7px; overflow: hidden; }
+.rx-locales button { min-width: 44px; min-height: 44px; padding: 0 7px; border: 0; background: transparent; color: #28231c; font: 700 13px/1 system-ui,sans-serif; }
+.rx-locales button[aria-pressed="true"] { background: #24201b; color: white; }
+#rxSteps .rx-h { line-height: 1.01; overflow-wrap: anywhere; margin: 9px 0 12px; }
+#rxSteps:lang(ru) .rx-h { font: 750 clamp(24px,7.5vw,42px)/1.08 system-ui,sans-serif; text-transform:none; }
+#rxSteps .rx-note { color: #352f28; font: 17px/1.42 Georgia,'Times New Roman',serif; }
+#rxSteps .rx-ver { padding: 8px 10px; margin: 8px 0; border-inline-start: 3px solid #3d5141; background: #f0efe8; }
+.rx-tour, .rx-map-guide { margin:14px 0 0; padding: 0 10px 6px; border:1px solid #d8cfbf; border-radius:6px; color:#27231c; background:#f7f3ea; }
+.rx-tour summary, .rx-map-guide summary { cursor:pointer; min-height:44px; padding:12px 0 8px; font:700 15px/1.3 system-ui,sans-serif; }
+.rx-tour ol { margin:0; padding-inline-start:26px; }
+.rx-tour li { margin:5px 0 10px; padding-inline-start:2px; }
+.rx-tour li b,.rx-tour li p,.rx-map-guide p { font:15px/1.43 system-ui,sans-serif; margin:0; }
+.rx-tour li b { font-weight:700; }
+.rx-tour [data-rx-done], .rx-map-guide button { cursor:pointer; min-height:44px; border:1px solid #9f9688; border-radius:6px; padding:7px 14px; margin:4px 0; background:#fffdf7; color:#28241d; font:700 15px/1.3 system-ui,sans-serif; }
+.rx-map-guide { margin:6px 0; }
+body.rx-nosnap .big, body.rx-nosnap #waiting, body.rx-nosnap .venue { display:none; }
+@media (max-width: 48rem) { #rxSteps { margin:6px 8px 12px; } }
+#rxSteps .rx-mission { margin:8px 0; font:600 16px/1.4 system-ui,sans-serif; }
+
+/* The field brief uses the same quiet type hierarchy as the coordinator desk. */
+#rxSteps {border:1px solid #ded8cc; border-top:2px solid #3e3831; background:#fffcf6; border-radius:12px;}
+#rxSteps .rx-h, #rxSteps:lang(ru) .rx-h {font:500 clamp(32px,9vw,52px)/1.03 Georgia,serif; text-transform:none; letter-spacing:-.035em;}
+#rxSteps .rx-note {font:16px/1.48 system-ui,sans-serif;}
+.rx-big {background:#292722; border-radius:9px; font:650 18px/1.2 system-ui,sans-serif; text-transform:none; letter-spacing:0;}
+.rx-ghost {border:1px solid #bcb6ab; background:transparent; border-radius:9px;}
+.rx-methods {max-width:42rem; margin:0 auto 12px; padding:0 16px;}
+.rx-methods summary {min-height:44px; padding:12px 0; font:600 14px/1.35 system-ui,sans-serif; cursor:pointer;}
+.rx-tour, .rx-map-guide {background:transparent; border-width:1px 0 0; border-radius:0; padding-inline:0;}
+
+#offline[hidden], #rxKeyStatus[hidden] {display:none !important;}
+
+/* spatial glass layer (responder) */
+body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+#offline { border-radius: 999px !important; font-weight: 750 !important; letter-spacing: .03em; }
+#offline.ok, #offline.ready { background: rgba(16,185,129,.16) !important; color: #047857 !important; border: 1px solid rgba(16,185,129,.4) !important; }
+#map, section#delta, .rescue, .notice { border-radius: 18px !important; overflow: hidden; }
+#map { box-shadow: 0 10px 28px rgba(15,23,42,.12); }
+.btn { border-radius: 14px !important; }
+.btn.primary { background: linear-gradient(180deg, #2f95ff, #0a6cff) !important; color: #fff !important; border-color: #0a6cff !important; }
+/* ===== 4D dark-glass responder (matches the console hologram world) ===== */
+body { background: radial-gradient(circle at 50% 0%, #13213a 0%, #070c15 60%, #04070d 100%) fixed !important; color: #e8f1ff !important; }
+header, section, .rescue, .notice, #delta, .waiting, footer { color: #e8f1ff; }
+#map { background: rgba(15, 25, 42, .7) !important; border: 1px solid rgba(125, 211, 252, .22) !important; }
+.btn { background: rgba(255, 255, 255, .07) !important; color: #e8f1ff !important; border-color: rgba(125, 211, 252, .25) !important; }
+.btn.primary { background: linear-gradient(180deg, #2f95ff, #0a6cff) !important; color: #fff !important; }
+#offline { background: rgba(56, 189, 248, .14) !important; color: #bae6fd !important; border: 1px solid rgba(56, 189, 248, .35) !important; }
+#offline.ok, #offline.ready { background: rgba(16, 185, 129, .16) !important; color: #6ee7b7 !important; border-color: rgba(52, 211, 153, .45) !important; }
+html { background: #070c15 !important; }
+html body { background: radial-gradient(circle at 50% 0%, #13213a 0%, #070c15 60%, #04070d 100%) fixed !important; }
+body #rxSteps { background: rgba(15, 25, 42, .72) !important; border: 1px solid rgba(125, 211, 252, .22) !important; border-top: 3px solid #38bdf8 !important; color: #e8f1ff !important; box-shadow: 0 14px 34px rgba(0,0,0,.45) !important; }
+body #rxSteps :is(h1, h2, h3, p, span, b, strong, li, summary, label, small, div) { color: inherit; }
+body #rxSteps :is(h1, h2, h3) { color: #f1f6ff !important; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif !important; letter-spacing: -.02em; }
+body #rxSteps .rx-ghost, body .rx-locales button { background: rgba(255,255,255,.07) !important; color: #e8f1ff !important; border-color: rgba(125, 211, 252, .3) !important; }
+body .rx-locales button[aria-pressed="true"] { background: #e8f1ff !important; color: #0b1220 !important; }
+body #rxSteps button:not(.rx-ghost):not(.rx-big):not([aria-pressed]) { background: linear-gradient(180deg, #2f95ff, #0a6cff) !important; color: #fff !important; border: 0 !important; }
+body .rx-wait, body .rx-warn { background: rgba(217, 119, 6, .18) !important; color: #fde68a !important; }
+body .rx-seal { background: rgba(16, 185, 129, .16) !important; color: #6ee7b7 !important; }
+body .rx-methods, body .rx-methods summary, body footer, body details summary { color: #9fb1c9 !important; }
+body .rx-pill { background: rgba(16, 185, 129, .14) !important; color: #6ee7b7 !important; border-color: rgba(52, 211, 153, .4) !important; }
+body #rxSteps .rx-cnt span { background: rgba(255,255,255,.07) !important; color: #e8f1ff !important; }
+html.v5 body, html.v5 body.rx-nosnap, html body.rx-nosnap { background-color: #070c15 !important; background-image: radial-gradient(circle at 50% 0%, #13213a 0%, #070c15 60%, #04070d 100%) !important; background-attachment: fixed !important; }
+html.v5 body #rxSteps :is(p, .rx-note, li, span:not(.rx-pill):not(.rx-seal)), html.v5 body #rxSteps p { color: #b7c6dc !important; }
+html.v5 body #rxSteps button.rx-big, html.v5 body #rxSteps .rx-big { background: linear-gradient(180deg, #ff3b55, #d70f3c) !important; color: #fff !important; }
+html.v5 body :is(#map, #zones, #rev, #noReport, header, .lbl, #waiting, #foot) { color: #cbd5e1 !important; }

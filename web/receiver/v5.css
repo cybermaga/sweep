@@ -1,0 +1,41 @@
+/* v5.1 responder phone: signed-snapshot pill · 2D floor map · person card · "Person evacuated".
+   One compact 100dvh column so every element (incl. the button) is always inside the screen. */
+html.v5, html.v5 body { height: 100%; }
+html.v5 body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; background: #040605; margin: 0; height: 100dvh;
+  display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
+html.v5 body.embedded { padding: 28px 12px 10px; }
+html.v5 section.venue, html.v5 section.big, html.v5 #waiting, html.v5 #delta, html.v5 #pasteRow, html.v5 #map, html.v5 #zones, html.v5 #zones + *, html.v5 footer,
+html.v5 #rescue, html.v5 #aikido, html.v5 .iamin, html.v5 #turn, html.v5 #advisory, html.v5 #walletBtn, html.v5 #lockBtn, html.v5 #pushBtn, html.v5 #pttOpen, html.v5 #pushHelp,
+html.v5 #notice, html.v5 #listenState, html.v5 section.actions > :not(#listen):not(#scan) { display: none !important; }
+html.v5 body.embedded section.actions { display: none !important; }          /* split-screen demo: the console drives delivery */
+html.v5 header { flex: none; padding: 6px 4px; margin: 0; } html.v5 .brand span { display: none; }
+html.v5 section.actions { flex: none; display: flex; gap: 8px; justify-content: flex-end; margin: 4px 0; }
+html.v5 #listen, html.v5 #scan { font-size: 12px; padding: 6px 10px; }
+html.v5 #v4 { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; margin: 4px 0 0; }
+html.v5 #sigBadge { order: 1; flex: none; font: 600 12px/1.25 -apple-system, system-ui, sans-serif; border-radius: 12px; padding: 6px 10px; }
+html.v5 #sigBadge.ok { background: rgba(48,209,88,.14); color: #30D158; box-shadow: 0 0 0 1px rgba(48,209,88,.45); }
+html.v5 #sigBadge.bad { background: rgba(255,69,58,.14); color: #FF453A; box-shadow: 0 0 0 1px rgba(255,69,58,.5); }
+html.v5 #plan2d { order: 2; flex: 1 1 auto; min-height: 96px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+html.v5 #plan2d svg { display: block; width: 100%; height: 100%; max-height: 100%; object-fit: contain; background: transparent; border: 0; border-radius: 14px; }
+html.v5 #plan2d .pulse { animation: v5pulse 1.5s ease-in-out infinite; } @keyframes v5pulse { 50% { fill-opacity: .55; } }
+html.v5 #v5Person { order: 3; flex: none; padding: 7px 10px; border-radius: 12px; background: rgba(255,69,58,.14); box-shadow: 0 0 0 1px rgba(255,69,58,.5); color: #F5F7FA;
+  font: 12px/1.25 -apple-system, system-ui, sans-serif; }
+html.v5 #v5Person b { display: block; color: #FF453A; font-size: 14px; } html.v5 #v5Person small { color: #9CA3AF; font-size: 12px; }
+html.v5 .v4btns { order: 4; flex: none; display: block; }
+html.v5 #evacBtn { width: 100%; padding: 9px 12px; border-radius: 12px; background: #30D158; color: #04140A; border: 0; font: 600 14px -apple-system, system-ui, sans-serif; }
+html.v5 #cam:not([hidden]) { flex: none; width: 100%; max-height: 40vh; border-radius: 12px; }
+
+/* v10: context verification / guidance / readiness block — one ordered item of the phone column, scrolls inside the column */
+html.v5 #v4 { overflow-y: auto; }
+#v10 { order: 5; flex: none; display: flex; flex-direction: column; gap: 6px; font: 12px/1.35 -apple-system, system-ui, sans-serif; color: #E8EEEA; }
+#v10 .v10ctx { padding: 6px 10px; border-radius: 12px; font-weight: 600; }
+#v10 .v10ctx.ok { background: rgba(48,209,88,.12); color: #30D158; box-shadow: 0 0 0 1px rgba(48,209,88,.4); }
+#v10 .v10ctx.warn { background: rgba(234,179,84,.12); color: #EAB354; box-shadow: 0 0 0 1px rgba(234,179,84,.4); }
+#v10 .v10ctx:empty, #v10 .v10guide:empty { display: none; }
+#v10 .v10path { margin: 0; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.05); }
+#v10 .v10facts { margin: 0; padding-left: 18px; } #v10 .v10facts.stale { color: #EAB354; }
+#v10 select { font-size: 12px; } #v10 .btn, #v10 button { padding: 8px 10px; border-radius: 10px; }
+#v10 details summary { cursor: pointer; color: #9CA3AF; } #v10 #v10checks { margin: 4px 0; padding-left: 16px; }
+#v10 #v10checks .ok { color: #30D158; } #v10 #v10checks .warn { color: #EAB354; }
+#v10 #v10ret canvas { display: block; margin: 4px auto; width: 200px; height: 200px; image-rendering: pixelated; }

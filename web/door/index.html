@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f5ed">
+<title>SWEEP · Door report</title><link rel="stylesheet" href="/door.css"><script defer src="/qr.js"></script><script defer src="/door-codec.js"></script><script defer src="/door.js"></script>
+</head><body><main>
+<header><strong>SWEEP</strong><span>KALLE · 1. OG</span><nav aria-label="Language"><button id="en" lang="en">EN</button><button id="ru" lang="ru">RU</button></nav></header>
+<p id="role">Visitor · door report</p><h1 id="room">Reading door label…</h1><p id="status" role="status">Keep this page open.</p>
+<section id="entry" hidden>
+<p id="instructions"></p><div id="signals" role="group">
+<button data-signal="help"></button><button data-signal="person"></button><button data-signal="smoke"></button><button data-signal="locked"></button>
+</div>
+<label for="note" id="note-label"></label><input type="text" id="note" maxlength="100" autocomplete="off"><small id="length"></small>
+<button id="make" class="primary" disabled></button><p id="explain"></p>
+</section>
+<section id="draft" hidden><p id="detail"></p><button id="send" class="primary" hidden></button><p id="relay-note" hidden></p><canvas id="qr" role="img" aria-label="Report QR"></canvas>
+<p id="expiry"></p><p id="handoff"></p><button id="edit"></button></section>
+<p id="error" role="alert"></p><footer id="footer"></footer>
+</main></body></html>

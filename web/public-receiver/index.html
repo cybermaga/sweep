@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f8f5ed">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>SWEEP · Responder</title>
+  <link rel="stylesheet" href="./receiver.css">
+  <script defer src="./jsQR.js"></script><script defer src="./core.js"></script><script defer src="./floor.js"></script><script defer src="./receiver.js"></script>
+</head>
+<body>
+  <main>
+    <header><b>SWEEP</b><span>KALLE · 1. OG</span><nav aria-label="Language"><button type="button" id="en" lang="en">EN</button><button type="button" id="ru" lang="ru">RU</button></nav></header>
+    <p class="role" id="role">Responder</p>
+    <h1 id="heading">Prepare receiver</h1>
+    <p id="status" role="status">Preparing this phone…</p>
+    <section id="situation" hidden>
+      <p id="rev"></p><p id="priority"></p>
+      <svg id="map" role="img" aria-label="Schematic room outlines on the KALLE floor"></svg>
+      <details><summary id="roomlist">39 rooms</summary><ul id="rooms"></ul></details>
+    </section>
+    <p id="guide">Keep this page connected until setup finishes.</p>
+    <button class="primary" disabled id="scan">Scan full-floor data QR</button>
+    <video id="camera" playsinline muted hidden></video>
+    <p id="result" aria-live="polite"></p>
+    <details>
+      <summary id="enter">Enter a full-floor code</summary>
+      <label for="code" id="codelabel">Signed code from the coordinator</label><textarea id="code" maxlength="460"></textarea>
+      <button disabled id="check">Verify code</button>
+    </details>
+    <footer id="scope">Optical receiver · 39 rooms · schematic floor plan</footer>
+  </main>
+</body></html>

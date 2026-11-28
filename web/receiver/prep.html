@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f5ed">
+<title>SWEEP · Photograph this plan</title>
+<link rel="stylesheet" href="r/atlas-phone.css">
+<style>
+.ph-step{font:700 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;margin:6px 0}.ph-step b{color:var(--red)}
+h1{font:700 44px/.9 var(--display);text-transform:uppercase;margin:6px 0 10px}
+.pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:120px;border-radius:26px;background:linear-gradient(160deg,#e3243f,#b10b25);color:#fff;text-align:center;font:700 30px/.95 var(--display);text-transform:uppercase}
+.pick small{font:500 14px/1.2 -apple-system,sans-serif;text-transform:none}.pick input{position:absolute;opacity:0;width:1px;height:1px}
+#prev{width:100%;border-radius:12px;margin-top:10px}#st{font-weight:650;margin:10px 0}.bar{height:8px;background:#ece5d8;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green);width:0}
+button.retry{min-height:48px;border-radius:14px;border:2px solid var(--ink);background:#fff;font-weight:700;width:100%;margin-top:8px}
+ol{padding-left:20px}
+</style>
+</head>
+<body class="ph">
+<header class="ph-top"><div class="brand">SWEEP<span>.</span></div><div id="conn" class="pill wait" role="status">Checking link…</div></header>
+<main>
+  <div class="ph-step"><b>01 /</b> Prepare · Подготовка</div>
+  <h1>Photograph this plan</h1>
+  <label class="pick">Take or choose a photo<small>Сфотографировать или выбрать план</small><input id="file" type="file" accept="image/*" capture="environment"></label>
+  <div id="st" aria-live="polite"></div><div class="bar" hidden id="bar"><i id="barI"></i></div>
+  <button id="retry" class="retry" hidden>Retry upload · Повторить</button>
+  <img id="prev" alt="Selected photo" hidden>
+  <section class="card small"><ol><li>Hold the phone straight above or in front of the whole plan; avoid glare.</li><li>The photo goes privately to the coordinator’s Mac over the local Wi-Fi. It carries no incident data.</li><li>Corners, labels and outlines are reviewed on the Mac.</li></ol>
+  <p class="muted">Держите телефон прямо, без бликов. Фото идёт только на Mac координатора по локальной сети.</p></section>
+</main>
+<script src="r/prep.js"></script>
+</body>
+</html>

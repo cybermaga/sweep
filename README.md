@@ -5,10 +5,10 @@ a phone ("Babylon A1 is clear", "Correction, Babylon A1 is locked"). SWEEP turns
 building map. Before the map changes, it reads the report back to the speaker and waits for a yes. Everything runs on one
 laptop inside the building's Wi-Fi. No cloud service and no internet connection are needed.
 
-> Repository status: the code is published in blocks during the hackathon, each block only after it passed its checks.
-> Block 1 (this commit) holds the core: the server, speech and language understanding, the read-back rules, the evidence
-> journal, building data and the Python test suite. The iPhone receiver (block 2), the 3D coordinator console (block 3)
-> and the 60-second recorded demo (block 4) follow.
+> Repository status: the code is published in blocks, each block only after it passed its checks.
+> Block 1: core server, speech and language understanding, read-back rules, evidence journal, building data, Python tests.
+> Block 2: the phone side — voice-first radio (`/ptt`), responder receiver, door labels, the certificate-free door entrance
+> and the static public receiver. Next: the 3D coordinator console (block 3) and the 60-second recorded demo (block 4).
 
 ## What it does
 
@@ -60,10 +60,26 @@ laptop inside the building's Wi-Fi. No cloud service and no internet connection 
 
 The project's own static checks (`scripts/security-check.py`) are not a substitute for an external scan.
 
+## Phones without installing a certificate
+
+Two entrances let anyone (for example a juror) use their own phone without a configuration profile:
+
+* **Door entrance** (`tools/start_door.py`): a plain local page per room, opened by scanning the printed door label on the
+  venue Wi-Fi. The visitor picks an observation and shows the resulting return QR to the coordinator's camera, which also
+  works when the network isolates devices. An opt-in LAN signal bridge exists for simulations. See `docs/DOOR_LABELS.md`.
+  ```bash
+  python3 tools/start_door.py --incident <UUID> --full-floor --bind 0.0.0.0 --port 18916
+  ```
+* **Public receiver** (`tools/export_public_receiver.py`): a static, offline-capable responder page for any trusted HTTPS
+  host such as GitHub Pages. It is pinned to the coordinator's Ed25519 public key; in airplane mode it scans the Mac's signed
+  floor QR and verifies it on the phone. See `docs/PUBLIC_RECEIVER.md`.
+
+Voice capture needs a secure origin, so the voice radio itself runs on the receiver (`:8445`) with the local CA.
+
 ## Requirements
 
 * macOS on Apple Silicon (MLX), Python 3.11+.
-* `pip install -r requirements.txt`.
+* `pip install -r requirements.txt` and `npm ci` (QR, 3D and browser-test dependencies).
 * For live speech and understanding: `llama-server` (llama.cpp) serving a Qwen3.5-4B GGUF on `127.0.0.1:8092`.
   Models are not included in this repository; they are downloaded once to the local cache.
 * `swiftc` (Xcode command-line tools) for on-device plan import (`scripts/sweep_vision.swift`).
@@ -73,6 +89,7 @@ The project's own static checks (`scripts/security-check.py`) are not a substitu
 ```bash
 python3 -m pytest -q            # core suite; live-ML tests are marked `ml`
 python3 -m pytest -q -m "not ml"  # without the local models
+PYTHON=python3 node --test tests/js/*.test.cjs   # JS unit tests
 ```
 
 ## Configuration
@@ -95,7 +112,10 @@ manifests/, operational_profiles/, schemas/   building and site data
 eval/                   frozen evaluation sets and scorer
 fixtures/drill/         recorded drill audio
 tests/                  Python test suite (+ shared JS vectors)
-scripts/                TLS setup, security check, plan import helper
+web/receiver/           phone radio and responder receiver (served on :8445)
+web/door/, web/public-receiver/   certificate-free door page and static public receiver
+tools/                  door entrance server, public receiver exporter
+scripts/                TLS setup, security check, plan import helper, browser acceptance checks
 ```
 
 ## Safety note

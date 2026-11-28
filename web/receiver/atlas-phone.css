@@ -1,0 +1,18 @@
+/* SWEEP phone skin (field radio, plan photo link): ivory paper, charcoal ink, signal red. Fonts bundled offline (SIL OFL). */
+@font-face { font-family: "Atlas Display"; src: url("fonts/barlow-condensed-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Atlas Masthead"; src: url("fonts/archivo-black.woff2") format("woff2"); font-display: swap; }
+:root { --paper: #f8f5ed; --ink: #211e1a; --muted: #635e54; --line: #cfc7b8; --red: #c81231; --amber: #b6620f; --green: #23824f;
+  --display: 'Atlas Display', 'AvenirNextCondensed-Bold', 'Arial Narrow', sans-serif; }
+* { box-sizing: border-box; }
+body.ph { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.4 -apple-system, 'Helvetica Neue', Arial, sans-serif; -webkit-text-size-adjust: 100%;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.ph button { font: inherit; cursor: pointer; }
+.ph-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 16px 6px; }
+.brand { font: 400 24px/1 'Atlas Masthead', 'Arial Black', sans-serif; letter-spacing: .02em; } .brand span { color: var(--red); }
+.pill { font: 700 11px/1.25 ui-monospace, Menlo, monospace; letter-spacing: .06em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; border: 1px solid; max-width: 64vw; text-align: center; }
+.pill.ok { color: #1c6a40; background: #e7f2e8; border-color: #9cc9ad; } .pill.bad { color: #9b0f27; background: #fde8ea; border-color: #e7a7b1; } .pill.wait { color: #7a420c; background: #fbecd2; border-color: #e2c79a; }
+main { padding: 0 16px 24px; }
+.card { background: #fffdf8; border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; margin: 12px 0; }
+.card h2 { font: 700 20px/1 var(--display); text-transform: uppercase; margin: 2px 0 8px; } .card h2 i, .ph-step i { font-style: normal; color: var(--muted); font-weight: 500; }
+.muted { color: var(--muted); } .small { font-size: 13px; }
+textarea { width: 100%; font: inherit; border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin: 6px 0; background: #fff; }

@@ -1,0 +1,72 @@
+/* SWEEP receiver · full-floor snapshot screen. Light, phone-first (390×844 / 375×667), >=44px controls, safe-area insets, 16px base text. */
+.fv { position: fixed; inset: 0; z-index: 60; overflow-y: auto; background: #F5F6F3; color: #151C19; font: 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); -webkit-text-size-adjust: 100%; }
+.fv[hidden] { display: none !important; }
+.fvBar { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: 0; background: #F5F6F3; padding: 4px 0 8px; z-index: 2; }
+.fvBar b { font-size: 17px; line-height: 1.25; flex: 1; min-width: 0; } .fvX { flex: 0 0 auto; } .fvX, .fvBtn, .fvBack, .fvZoom button, .fvTabs button { min-height: 44px; min-width: 44px; padding: 8px 16px; border-radius: 12px; border: 1px solid #D7DEDA; background: #fff; color: #151C19; font: inherit; font-weight: 600; }
+.fvBtn { width: 100%; background: #151C19; color: #fff; border-color: #151C19; margin-top: 8px; }
+.fvBanner { padding: 12px 14px; border-radius: 12px; font-weight: 650; margin-bottom: 8px; }
+.fvBanner.ok { background: #E1F4EA; color: #0E5238; border: 1px solid #9ED3B8; } .fvBanner.bad { background: #FCE9E9; color: #8F1F27; border: 1px solid #E3A5A9; }
+.fvMeta { font-size: 14px; color: #3D4A44; margin-bottom: 10px; } .fvErr { color: #8F1F27; background: #FCE9E9; padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+.fvCounts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+.fvCounts span { background: #fff; border: 1px solid #D7DEDA; border-radius: 12px; padding: 8px 6px; text-align: center; font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.fvCounts small { display: block; font-size: 12px; font-weight: 500; color: #56645E; } .fvCounts .sp { color: #C82F38; } .fvCounts .sr { color: #8A5800; } .fvCounts .sc { color: #126B49; } .fvCounts .su { color: #3D4A44; }
+.fvTabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; } .fvTabs button[aria-selected="true"] { background: #151C19; color: #fff; border-color: #151C19; }
+.fvMap { position: relative; background: #fff; border: 1px solid #D7DEDA; border-radius: 14px; overflow: hidden; } #fvSvg { display: block; width: 100%; height: 52vh; min-height: 260px; touch-action: manipulation; }
+.fvZoom { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; }
+.rm rect { fill: #EEF1EE; stroke: #53665B; stroke-width: .25; } .rm.sc rect { fill: #CFEBDC; stroke: #126B49; } .rm.sr rect { fill: #FFE7B0; stroke: #8A5800; } .rm.sp rect { fill: #F6C7CA; stroke: #C82F38; stroke-width: .45; }
+.rm.sel rect { stroke: #151C19; stroke-width: .7; } .rm rect.hatch { fill: url(#fvHatch); stroke: none; pointer-events: none; opacity: .55; }
+.rm text { fill: #151C19; font-size: 2.6px; font-weight: 600; pointer-events: none; } .rm text.nn { font-size: 3.2px; } .rm text.lk { font-size: 3px; fill: #8A5800; }
+.fvList { list-style: none; margin: 8px 0 0; padding: 0; } .fvRow { display: grid; grid-template-columns: 34px 1fr; gap: 0 10px; width: 100%; min-height: 56px; text-align: left; padding: 8px 10px; margin-bottom: 6px; border: 1px solid #D7DEDA; border-radius: 12px; background: #fff; font: inherit; }
+.fvRow.sp { border-left: 6px solid #C82F38; } .fvRow.sr { border-left: 6px solid #8A5800; } .fvRow.sc { border-left: 6px solid #126B49; }
+.fvN { grid-row: span 2; align-self: center; width: 30px; height: 30px; border-radius: 50%; background: #151C19; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; }
+.fvS { font-size: 13px; color: #56645E; } #fvQ { width: 100%; min-height: 44px; padding: 8px 14px; border: 1px solid #D7DEDA; border-radius: 12px; font: inherit; }
+.fvSheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 78vh; overflow-y: auto; background: #fff; border-top: 1px solid #D7DEDA; border-radius: 18px 18px 0 0; padding: 14px max(16px, env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); box-shadow: 0 -10px 30px rgba(25,40,30,.12); z-index: 3; }
+.fvSheet h3 { margin: 6px 0; font-size: 20px; } .fvFacts { margin: 8px 0; padding-left: 20px; } .fvNote { font-size: 14px; color: #56645E; } .fvSt { font-weight: 650; margin: 0; }
+#fvRetQr { display: block; margin: 8px auto; width: 240px; height: 240px; image-rendering: pixelated; }
+@media (prefers-reduced-motion: reduce) { .fv * { transition: none !important; animation: none !important; } }
+
+/* ---- light skin for the legacy 0x05 receiver screen (same SWEEP identity; behaviour untouched) ---- */
+:root { --bg:#F5F6F3; --panel:#FFFFFF; --line:#D7DEDA; --text:#151C19; --muted:#56645E; --green:#126B49; --amber:#8A5800; --red:#C82F38; color-scheme: light; }
+html, html.v5 body, body { background: #F5F6F3 !important; color: #151C19; }
+.brand { font-weight: 800; letter-spacing: .14em; } .brand span { color: #56645E; letter-spacing: 0; font-weight: 500; }
+.badge { font-size: 12px; border-radius: 999px; padding: 5px 11px; } .badge.ok { background: #E1F4EA; } .badge.wait { background: #FFF0CD; } .badge.err { background: #FCE9E9; }
+.venue select, .paste input { background: #fff; color: #151C19; border: 1px solid #D7DEDA; border-radius: 12px; min-height: 44px; }
+.btn { background: #fff; color: #151C19; border: 1px solid #D7DEDA; border-radius: 12px; min-height: 44px; font-weight: 600; } .btn.primary { background: #151C19; color: #fff; border-color: #151C19; }
+.btn.primary[aria-pressed="true"] { background: #126B49; box-shadow: none; }
+.notice { background: #FFF0CD; color: #5C3B00; border-color: #E8CB86; } .notice.ok { background: #E1F4EA; color: #0E5238; border-color: #9ED3B8; } .notice.err { background: #FCE9E9; color: #8F1F27; border-color: #E3A5A9; }
+.waiting { border-color: #B7C2BC; color: #3D4A44; background: #fff; animation: none; font-size: 13px; }
+#map svg, #plan2d svg { background: #fff !important; border: 1px solid #D7DEDA !important; border-radius: 14px; } #zones li .df { color: #8A5800; } .s-NO_REPORT { color: #56645E; }
+#delta { background: #FFF0CD; } #sigBadge.ok { background: #E1F4EA; color: #0E5238; box-shadow: 0 0 0 1.5px #9ED3B8; } #sigBadge.demo { background: #FFF0CD; color: #5C3B00; box-shadow: 0 0 0 1.5px #E8CB86; }
+#v10 { color: #151C19; } #v10 .v10ctx.ok { background: #E1F4EA; color: #0E5238; box-shadow: 0 0 0 1px #9ED3B8; } #v10 .v10ctx.warn { background: #FFF0CD; color: #5C3B00; box-shadow: 0 0 0 1px #E8CB86; }
+#v10 details summary { color: #56645E; } #v10 .v10facts.stale { color: #8A5800; } #v10 #v10checks .ok { color: #126B49; } #v10 #v10checks .warn { color: #8A5800; }
+
+.gl { fill: #151C19; font-size: 3.4px; font-weight: 700; pointer-events: none; paint-order: stroke; stroke: #fff; stroke-width: .6px; }
+
+.fvFindings {margin:10px 0; color:#28241f;}
+.fvFinding {width:100%; display:grid; text-align:left; gap:2px; min-height:48px; padding:8px 12px; border:1px solid #d8cdba; border-inline-start:4px solid #976006; border-radius:6px; color:inherit; background:#fffaf0;}
+.fvFinding.sp {border-inline-start-color:#ae1831; background:#fff2ee;}
+.fvFinding strong {font:600 19px/1.2 Georgia,serif;}
+.fvFinding span,.fvPrivate,.fvMyPlace {font:13px/1.4 system-ui,sans-serif;}
+.fvFindings summary {cursor:pointer; padding:10px 4px; min-height:44px;}
+.fvMark {min-height:44px; padding:8px 14px; font:600 15px/1.2 system-ui; background:#f4f1e9; color:#28241f; border:1px solid #c9c0b4; border-radius:8px;}
+.fvPrivate {display:block; margin-top:4px;}
+#fvSvg .rm.mine > rect:first-child {stroke:#171613; stroke-dasharray:1.4 .7; stroke-width:1.15;}
+
+/* Full signed floor only. Group snapshots retain their own zone legend and denominator. */
+#floorView { background: #f6f4ee; color: #282923; }
+#floorView .fvBar { background: #f6f4ee; border-block-end: 1px solid #d7d6ca; margin-bottom: 8px; }
+#floorView .fvMap { background: #fffefb; border-radius: 8px; border-color: #cacdc0; }
+#floorView .fvMapScroll { overflow: auto; max-height: 58svh; }
+#floorView #fvSvg { display: block; max-width: none; height: auto; min-height: 0; touch-action: pan-x pan-y pinch-zoom; }
+#floorView .fvZoom { position: static; border-block-start: 1px solid #dedfd3; padding: 4px 6px; justify-content: end; }
+#floorView .fvZoom button { min-width: 44px; min-height: 44px; border: 0; background: #f1f2ea; border-radius: 5px; }
+#fvSvg .fvMapName { font-weight: 500; fill: #4f554b; }
+#fvSvg .rank-0 { --priority-ink: #9b283a; --priority-paper: #fff2ef; }
+#fvSvg :is(.rank-1,.rank-2) { --priority-ink: #765022; --priority-paper: #fff9e8; }
+#fvSvg .fvLeader { color: var(--priority-ink); pointer-events: none; }
+#fvSvg .fvLeader path { fill: none; stroke: currentColor; vector-effect: non-scaling-stroke; stroke-width: 1; }
+#fvSvg .fvLeader circle { fill: currentColor; }
+#fvSvg .fvMapCaption { cursor: pointer; }
+#fvSvg .fvMapCaption rect { fill: var(--priority-paper); stroke: var(--priority-ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
+#fvSvg .fvMapCaption text { fill: #282721; font-family: system-ui,sans-serif; font-weight: 600; pointer-events: none; }

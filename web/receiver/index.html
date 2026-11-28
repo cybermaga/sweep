@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f5ed">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>SWEEP Receiver</title>
+<link rel="manifest" href="receiver.webmanifest">
+<link rel="icon" href="r/icon.svg">
+<link rel="apple-touch-icon" href="r/icon.svg">
+<link rel="stylesheet" href="r/receiver.css">
+<link rel="stylesheet" href="r/v4.css">
+<link rel="stylesheet" href="r/v5.css">
+<link rel="stylesheet" href="r/floor.css">
+<link rel="stylesheet" href="r/rx-atlas.css">
+</head>
+<body>
+<header>
+  <div class="brand">SWEEP <span>receiver</span></div>
+  <div id="offline" class="badge wait">PREPARING OFFLINE…</div>
+</header>
+<section class="venue">
+  <select id="venue" aria-label="Venue"></select>
+  <label class="btn small" title="Import venue JSON">Import JSON<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+</section>
+<section class="big">
+  <div><span id="noReport">–</span><span class="lbl">NO REPORT</span></div>
+  <div id="rev" class="mono">no snapshot yet</div>
+</section>
+<div id="waiting" class="waiting">WAITING FOR 33-BYTE RADIO/AUDIO SNAPSHOT · 0 REPORTS</div>
+<div id="rescue" class="rescue" role="alert" hidden></div>
+<div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+<section id="delta" hidden><div class="dhead">Δ CHANGES SINCE LAST SNAPSHOT</div><ul id="deltaList"></ul></section>
+<details class="rx-methods"><summary>Other ways to receive</summary>
+<section class="actions">
+  <button id="listen" class="btn primary">Listen</button>
+  <button id="scan" class="btn">Scan Data-QR</button>
+  <label class="btn">Photo<input type="file" id="photo" accept="image/*" hidden></label>
+  <button id="pasteToggle" class="btn">Paste code</button>
+  <button id="replay" class="btn ghost">Replay as new view</button>
+</section></details>
+<section id="pasteRow" class="paste" hidden>
+  <input id="pasteInput" maxlength="400" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Status (112) or context code">
+  <button id="pasteApply" class="btn">Apply</button>
+</section>
+<div id="listenState" class="mono small"></div>
+<video id="cam" playsinline muted hidden></video>
+<canvas id="camCanvas" hidden></canvas>
+<section id="map"></section>
+<section><ol id="zones"></ol></section>
+<footer class="mono small" id="foot"></footer>
+<script src="vendor/ggwave.js"></script>
+<script src="vendor/jsQR.js"></script>
+<script src="js/sweep-core.js"></script>
+<script src="r/app.js"></script>
+<script src="r/v4.js"></script>
+<script src="js/sweep-route.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="r/v10.js"></script>
+<script src="r/floor.js"></script>
+<script src="r/rx-atlas.js"></script>
+</body>
+</html>
