@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SWEEP · Coordinator console</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/v5/v5.css">
+<script type="importmap">
+{ "imports": { "three": "/vendor/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<header id="top">
+  <div class="brand">SWEEP<span>.</span></div>
+  <div class="identity"><strong id="consoleRole">Coordinator console</strong><button class="link" id="teamBtn" type="button">Team &amp; roles</button></div>
+  <label class="hsel"><span class="eyebrow" id="venueLbl">Venue</span><select id="venueSel" aria-labelledby="venueLbl"></select></label>
+  <span class="chip" id="incidentChip">Rehearsal incident</span>
+  <div class="spacer"></div>
+  <label class="hsel"><span class="eyebrow" id="modeLbl">Incident mode</span><select id="modeSel" aria-labelledby="modeLbl"></select></label>
+  <label class="hsel" id="phaseWrap" hidden><span class="eyebrow" id="phaseLbl">Phase</span><select id="phaseSel" aria-labelledby="phaseLbl"></select></label>
+  <div class="seg" role="group" aria-label="Language"><button id="hdrEn" type="button" aria-pressed="true">EN</button><button id="hdrRu" type="button" aria-pressed="false">RU</button></div>
+  <span class="status mono" id="sysStatus"></span>
+  <div class="menuWrap"><button class="btn" id="moreBtn" type="button" aria-haspopup="menu" aria-expanded="false">Incident menu</button><div id="moreMenu" role="menu" hidden></div></div>
+</header>
+
+<section id="strip" aria-live="polite">
+  <div class="priority"><span class="eyebrow" id="priLbl">Priority</span><strong id="priText"></strong></div>
+  <div class="counts">
+    <div class="count person"><b id="c_PERSON_INSIDE">0</b><span id="l_PERSON_INSIDE"></span></div>
+    <div class="count recheck"><b id="c_UNCONFIRMED">0</b><span id="l_UNCONFIRMED"></span></div>
+    <div class="count clear"><b id="c_REPORTED_CLEAR">0</b><span id="l_REPORTED_CLEAR"></span></div>
+    <div class="count none"><b id="c_NO_REPORT">0</b><span id="l_NO_REPORT"></span></div>
+    <div class="total" id="cTotal"></div>
+    <div class="count restr"><b id="cRestr">0</b><span id="lRestr"></span></div>
+  </div>
+</section>
+<div id="replayBar" hidden><b id="replayText"></b><span id="replayLock" class="small"></span><span id="replayNew" class="small"></span><button class="btn small" id="replayLive" type="button">Return to live</button></div>
+
+<main id="work">
+  <section id="building">
+    <div class="mapHead">
+      <div class="title"><h1 id="mapTitle"></h1><div class="muted small" id="mapSub"></div></div>
+      <div class="tools">
+        <div class="seg" role="group" aria-label="View"><button id="v3d" type="button">3D</button><button id="v2d" type="button">2D</button></div>
+        <select id="floorSel" aria-label="Floor"></select>
+        <button class="btn small" id="btnOverview" type="button">Overview</button>
+        <button class="btn small" id="btnCutaway" type="button">Cutaway</button>
+      </div>
+    </div>
+    <div id="canvasWrap">
+      <div id="map3d"></div>
+      <div id="map2d" hidden></div>
+      <div id="labels"></div>
+      <div id="modeBanner" role="status" hidden></div>
+      <div id="routeNote" class="small" hidden></div>
+    </div>
+    <div id="scenBar" hidden></div>
+    <ol id="process" aria-label="How SWEEP is working right now: receive, understand, review and record, share"></ol>
+    <div class="canvasFoot">
+      <div class="histWrap"><span class="eyebrow" id="histLbl">Events</span><div id="history"></div></div>
+      <button class="btn" id="inboxBtn" type="button">Incoming reports</button>
+      <button class="btn" id="guidedBtn" type="button">Guided scenario</button>
+      <button class="btn" id="recordBtn" type="button">Record report</button>
+      <button class="btn share" id="shareBtn" type="button"><span id="shareBtnLbl">Share with responder</span> ↗</button>
+    </div>
+  </section>
+  <aside id="panel">
+    <div class="panelHead"><button class="link" id="panelBack" type="button" hidden>← Back</button><h2 id="panelTitle"></h2></div>
+    <div id="panelBody"></div>
+    <section id="roomRail" data-open="1" aria-label="Room index">
+      <button class="railHead" id="railToggle" type="button" aria-expanded="true">Rooms</button>
+      <div id="railBody"><input type="search" id="riQ" autocomplete="off"><ul id="riList" role="list"></ul><span id="riLive" class="sr" aria-live="polite"></span></div>
+    </section>
+    <button class="btn ghost" id="askLauncher" type="button">Ask offline assistant</button>
+  </aside>
+</main>
+
+<section id="transferView" hidden aria-label="Phone setup and snapshot transfer"></section>
+<section id="howView" hidden><div id="howBody"></div><button class="btn primary" id="howBack" type="button">← Back to building</button></section>
+<div id="sheetBack" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="qrBig" hidden></div>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="planFile" accept="application/json,.json" hidden>
+<script src="/vendor/ggwave.js"></script>
+<script src="/vendor/jsQR.js"></script>
+<script type="module" src="/v5/app.js"></script>
+</body>
+</html>

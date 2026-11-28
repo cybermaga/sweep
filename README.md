@@ -7,8 +7,10 @@ laptop inside the building's Wi-Fi. No cloud service and no internet connection 
 
 > Repository status: the code is published in blocks, each block only after it passed its checks.
 > Block 1: core server, speech and language understanding, read-back rules, evidence journal, building data, Python tests.
-> Block 2: the phone side — voice-first radio (`/ptt`), responder receiver, door labels, the certificate-free door entrance
-> and the static public receiver. Next: the 3D coordinator console (block 3) and the 60-second recorded demo (block 4).
+> Block 2: the phone side — voice-first radio (`/ptt`), responder receiver, door labels, certificate-free door entrance,
+> static public receiver. Block 3: the 4D coordinator console (`web/atlas`), the plan editor ("Prepare a building"), the
+> drill-evidence page, partner adapters (F13, Aikido, Gemini) and the iPhone speech fixes from the live hall test.
+> Next: block 4 — the 60-second recorded demo and the 300-signal burst test.
 
 ## What it does
 
@@ -43,6 +45,12 @@ laptop inside the building's Wi-Fi. No cloud service and no internet connection 
   certificate is reissued when the laptop's Wi-Fi address changes; the CA is kept.
 * **Read-back gate.** The speaker's answer is bound to a `proposal_id`. A "No" marks the proposal disputed, and both
   `inbox.apply` and `service.commit_report` refuse it (HTTP 409).
+* **Network policy.** While `SWEEP_LOCAL_ONLY_INCIDENT=1` (default), every cloud adapter (Gemini, F13, Aikido, Gradium
+  Cloud, ClickHouse Cloud) raises `EgressBlocked`; connected steps need an explicit `allow_egress` confirmation and are refused
+  during an active incident, so the incident's cloud-call counter stays 0. Keys come from a local `.env` that is never committed.
+* **Public HTTPS bridge (optional).** `scripts/start-stage-bridge.sh` opens a Cloudflare quick tunnel to the receiver so phones
+  without the local CA can join; processing stays on the Mac, but phone traffic then leaves the building network, and the
+  console badge says so. `scripts/stop-stage-bridge.sh` returns to LAN-only.
 * **Evidence lineage.** When a speaker corrects themselves, the earlier span is kept with `role: "superseded"` and
   `superseded_by`. The assistant cites only current spans.
 
@@ -52,8 +60,10 @@ laptop inside the building's Wi-Fi. No cloud service and no internet connection 
 |---|---|---|
 | **Gradium** — Phonon 31M | Local text-to-speech for spoken confirmations (`ptts`, `hf://gradium/phonon-31m-en`, q8) | Used, on device |
 | **ClickHouse** — chDB | Embedded analytical journal and session roll-ups | Used, on device; ClickHouse Cloud off |
-| **Distil Labs** | Small task-specific student model for report understanding | Dataset prepared; training and measured comparison planned, not yet run |
-| **Aikido Security** | Repository security scan | Planned once the repository is public; no Aikido report yet |
+| **Google DeepMind** — Gemini (`gemini-3-flash-preview`) | Day 0: photo of a posted plan → validated venue manifest ("Scan with Gemini Vision"). After the drill: anonymised revision summary → structured bottleneck review ("Analyze Drill with Gemini") | Used outside incidents only, with an explicit egress confirmation; never during an incident |
+| **F13** | Vector floor sheet (.svg) of the applied revision after the drill; optional F13 API enrichment and Day-0 plan SVG | Local SVG renderer used; F13 API optional and not yet verified by a real response |
+| **Distil Labs** | Small task-specific student model for report understanding | Dataset prepared; training and measured comparison in progress, not yet in this build |
+| **Aikido Security** | Repository security scan | Adapter ready (`app/aikido_cloud.py`: PDF report or public-API receipt with SHA-256); status shows "pending" until a real Aikido result is on the Mac |
 | MLX Whisper (`whisper-large-v3-turbo`) | Speech-to-text | Used, on device |
 | Qwen3.5-4B (GGUF, `llama-server`) | Report understanding | Used, on device |
 | Ed25519 (`cryptography`) | Signed records | Used |
@@ -112,6 +122,7 @@ manifests/, operational_profiles/, schemas/   building and site data
 eval/                   frozen evaluation sets and scorer
 fixtures/drill/         recorded drill audio
 tests/                  Python test suite (+ shared JS vectors)
+web/atlas/              4D coordinator console, plan editor, drill-evidence page, info badges
 web/receiver/           phone radio and responder receiver (served on :8445)
 web/door/, web/public-receiver/   certificate-free door page and static public receiver
 tools/                  door entrance server, public receiver exporter

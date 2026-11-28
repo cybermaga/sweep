@@ -16,3 +16,22 @@ main { padding: 0 16px 24px; }
 .card h2 { font: 700 20px/1 var(--display); text-transform: uppercase; margin: 2px 0 8px; } .card h2 i, .ph-step i { font-style: normal; color: var(--muted); font-weight: 500; }
 .muted { color: var(--muted); } .small { font-size: 13px; }
 textarea { width: 100%; font: inherit; border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin: 6px 0; background: #fff; }
+
+/* ===== One SWEEP look on every phone page: the console's hologram palette, system font, frosted dark glass =====
+   Tokens shared with the console (web/atlas/spatial.css): ink #e8f1ff, sub #9fb1c9, accent #38bdf8 / #7dd3fc,
+   glass rgba(15,25,42,.68), edge rgba(125,211,252,.22), action red #ff3b55 → #d70f3c, ok #6ee7b7, warn #fbbf24. */
+body.ph { --paper: #070c15; --ink: #e8f1ff; --muted: #9fb1c9; --line: rgba(125, 211, 252, .22);
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", Arial, sans-serif;
+  background: radial-gradient(circle at 50% 0%, #13213a 0%, #070c15 60%, #04070d 100%) fixed; color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+body.ph .brand { font: 800 24px/1 var(--display); letter-spacing: .14em; color: #f1f6ff; } body.ph .brand span { color: #38bdf8; }
+body.ph :is(h1, h2) { font-family: var(--display) !important; font-weight: 800 !important; letter-spacing: -.02em; }
+body.ph .card { background: rgba(15, 25, 42, .68); border: 1px solid var(--line); border-radius: 20px; color: var(--ink);
+  backdrop-filter: blur(20px) saturate(1.4); -webkit-backdrop-filter: blur(20px) saturate(1.4); box-shadow: 0 12px 30px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(125, 211, 252, .1); }
+body.ph .ph-step b, body.ph .ph-step i { color: #7dd3fc; }
+body.ph textarea, body.ph input, body.ph select { background: rgba(255, 255, 255, .07); color: var(--ink); border-color: var(--line); }
+body.ph .pill.ok { color: #6ee7b7; background: rgba(16, 185, 129, .14); border-color: rgba(52, 211, 153, .4); }
+body.ph .pill.bad { color: #fda4af; background: rgba(225, 29, 72, .16); border-color: rgba(251, 113, 133, .45); }
+body.ph .pill.wait { color: #fcd34d; background: rgba(217, 119, 6, .16); border-color: rgba(251, 191, 36, .45); }
+body.ph a { color: #7dd3fc; }
+body.ph .bar { background: rgba(255, 255, 255, .1); } body.ph button.retry { background: rgba(255, 255, 255, .07); color: var(--ink); border-color: var(--line); }

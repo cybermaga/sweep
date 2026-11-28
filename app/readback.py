@@ -74,8 +74,10 @@ def build(manifest: dict, it: dict) -> dict:
         q = f"Did you mean {opts[0]['name']}?"
     elif opts:
         q = "Which room: " + " or ".join(o["name"] for o in opts) + "?"
-    else:
-        q = "Which room? Say the room name."
+    else:                                                           # nothing matched: offer every room of this floor, one tap, no re-recording
+        q = "Which room? Tap it below or say the room name."
+        opts = [{"slot": z["slot"], "name": z["name"]} for z in sorted(manifest.get("zones", []), key=lambda z: z["name"].lower())]
+        return {"kind": "clarify", "text": (f"{what} — " if what else "") + q, "options": opts, "all_rooms": True}
     return {"kind": "clarify", "text": (f"{what} — " if what else "") + q, "options": opts}
 
 

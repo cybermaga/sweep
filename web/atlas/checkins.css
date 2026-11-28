@@ -1,0 +1,9 @@
+#radio-pins{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+.radio-location{position:absolute;display:inline-flex;align-items:center;gap:4px;padding:3px 5px;transform:translate(-50%,-125%);border-radius:3px;background:#f5faf5;color:#144e49;border:1px solid #38736c;font:600 11px/1.2 system-ui;white-space:nowrap}
+.radio-location.stale{background:#f3f1e9;color:#635d54;border-style:dashed}
+.radio-location i{width:8px;height:12px;border:1.5px solid currentColor;border-radius:2px;position:relative}
+.radio-location i::before{content:'';position:absolute;left:.5px;top:-5px;height:4px;border-left:2px solid currentColor}
+.radio-location i::after{content:'';position:absolute;left:1px;right:1px;top:3px;height:2px;border-block:1px solid currentColor}
+#radio-history{margin:.25rem .7rem;color:#303b35;font-size:.84rem}
+#radio-history summary{cursor:pointer;padding:4px 0}
+#checkin-log{max-height:12rem;overflow:auto}

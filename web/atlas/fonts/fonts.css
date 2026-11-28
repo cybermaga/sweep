@@ -1,0 +1,6 @@
+/* Offline display fonts (SIL OFL 1.1, licence files alongside). Golos Text carries Cyrillic for Russian labels. */
+@font-face { font-family: "Atlas Display"; src: url("barlow-condensed-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Atlas Signal"; src: url("bebas-neue.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atlas Masthead"; src: url("archivo-black.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atlas Cyrillic"; src: url("golos-text-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Atlas Cyrillic"; src: url("golos-text-medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }

@@ -138,9 +138,14 @@ class Handler(BaseHTTPRequestHandler):
         ctype = "text/html; charset=utf-8" if path.suffix == ".html" else (mimetypes.guess_type(path.name)[0] or "application/octet-stream")
         self._send(200, path.read_bytes(), ctype)
 
+    def _client_ip(self) -> str:
+        ip = self.client_address[0]
+        cf = (self.headers.get("CF-Connecting-IP") or "").strip()
+        return f"cf:{cf[:64]}" if ip in ("127.0.0.1", "::1") and cf else ip
+
     # ---------------- Round 11: narrow LAN -> loopback console proxy (phones on the building Wi-Fi)
     def _proxy(self, method: str, path: str):
-        ip = self.client_address[0]
+        ip = self._client_ip()
         t = time.time()
         with _RATE_LOCK:
             xs = [x for x in _RATE.get(ip, []) if t - x < 60]
@@ -172,7 +177,7 @@ class Handler(BaseHTTPRequestHandler):
     # They carry a plan photo to the Mac in preparation mode; no incident data is readable through them.
 
     def _proxy_field(self, method: str, path: str):
-        ip = self.client_address[0]
+        ip = self._client_ip()
         try:
             n = int(self.headers.get("Content-Length") or 0)
         except ValueError:
@@ -219,7 +224,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(429, b'{"error":"rate limit"}', "application/json")
         data = self.rfile.read(n) if n else None
         hdrs = {"X-Sweep-Proxy": "receiver", "Content-Type": self.headers.get("Content-Type", "application/octet-stream")}
-        for h in ("X-Field-Token", "X-Idem-Key", "X-Field-Observed-Ms", "X-Plan-Token", "X-Filename", "X-Field-Room-Slot", "X-Field-Room-Source"):
+        for h in ("X-Field-Token", "X-Idem-Key", "X-Field-Observed-Ms", "X-Plan-Token", "X-Filename", "X-Field-Room-Slot", "X-Field-Room-Source", "X-Field-Lang"):
             if self.headers.get(h):
                 hdrs[h] = self.headers[h][:120]
         req = urllib.request.Request(f"http://127.0.0.1:{CONSOLE_PORT}{path}", data=data, method=method, headers=hdrs)

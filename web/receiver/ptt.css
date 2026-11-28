@@ -165,3 +165,9 @@ button:not(.hold):not(.urgent-action):not(.rb-yes), select, input, textarea { ba
 #conn { background: rgba(16, 185, 129, .14) !important; color: #6ee7b7 !important; border-color: rgba(52, 211, 153, .4) !important; }
 a { color: #7dd3fc !important; }
 #me, .ph-id, .ph-id .to { color: #cbd5e1 !important; } .ph-id .to { color: #7dd3fc !important; }
+/* local engines that handled this report: small blue glass badges above "Heard" */
+.rb-engines { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.eng-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font: 650 11.5px/1.3 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  color: #bae6fd; background: rgba(56, 189, 248, .14); border: 1px solid rgba(56, 189, 248, .4); }
+.rb-acts.rb-rooms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; max-height: 46vh; overflow-y: auto; padding-right: 2px; }
+.rb-acts.rb-rooms button { min-height: 44px; font-size: 14px; text-align: left; padding: 8px 10px; }

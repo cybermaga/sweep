@@ -17,12 +17,18 @@ from urllib.parse import parse_qs, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+from app import envfile  # noqa: E402
+envfile.load(ROOT / ".env")                         # local keys (never committed); the real environment wins
 
 from app import floorplan as FP  # noqa: E402
 from app import security as SEC  # noqa: E402
 from app import service as SV  # noqa: E402
 from app.audit import Signer  # noqa: E402
 from app.clickhouse_cloud import ClickHouseCloud  # noqa: E402
+from app import f13_cloud as F13C  # noqa: E402
+from app.aikido_cloud import AikidoCloud  # noqa: E402
+from app import gemini_drill as GDRILL  # noqa: E402
+from app import manifest as MF  # noqa: E402
 from app.gradium_cloud import GradiumCloud  # noqa: E402
 from app.service import ApiError, Service  # noqa: E402
 from app.store import Store  # noqa: E402
@@ -71,6 +77,23 @@ from app import field as FIELD  # noqa: E402
 from app.webpush import WebPush  # noqa: E402
 PUSH = WebPush(DATA)
 CH_CLOUD = ClickHouseCloud()
+_MODEL_LABEL = {"t": 0.0, "v": None}
+
+
+def model_label() -> str | None:
+    """The local language model's real file name (e.g. Qwen3.5-4B-Q4_K_M), cached for a minute; shown to the speaker as-is."""
+    if time.time() - _MODEL_LABEL["t"] > 60:
+        try:
+            d = QWEN.health()[1] if QWEN else ""
+        except Exception:  # noqa: BLE001
+            d = ""
+        _MODEL_LABEL.update(t=time.time(), v=re.sub(r"^model |\.gguf$", "", d or "") or None)
+    return _MODEL_LABEL["v"]
+
+
+SERVICE.model_label = model_label
+F13 = F13C.F13Cloud()
+AIKIDO = AikidoCloud()
 GRADIUM = TTS.cloud if TTS is not None and getattr(TTS, "cloud", None) else GradiumCloud()
 SEC_HEADERS = SEC.headers(SEC.csp(WEB / "console/index.html"))
 STARTED = time.time()
@@ -98,9 +121,11 @@ def stack_status() -> dict:
         {"partner": "ClickHouse", "node": "Immutable audit & OLAP", "tech": "chDB embedded MergeTree", "state": "ready", "detail": CH_CLOUD.status()["mode"]},
         {"partner": "Gradium", "node": "Hands-free voice readback", "tech": "Phonon 31M local + Gradium API (optional)",
          "state": TTS.state if TTS else "off", "detail": (TTS.detail if TTS else "disabled") + " · cloud: " + GRADIUM.status()["detail"]},
-        {"partner": "Aikido Security", "node": "External security scan", "tech": "no Aikido report for this build",
-         "state": "no evidence", "detail": "SWEEP's own checks (scripts/security-check.py: CSP + headers, typed SQL, quote verifier, CRC-16) are internal tests, not an Aikido scan"},
-    ], "benchmarks": bench, "clickhouse_cloud": CH_CLOUD.status(), "gradium_cloud": GRADIUM.status(), "gemini": FP.gemini_status()}
+        {"partner": "F13", "node": "Vector drill sheet after the drill · Day-0 plan SVG import (API-gated, outside incidents)", "tech": "local deterministic SVG renderer + F13 API (optional)",
+         **F13.status()},
+        {"partner": "Aikido Security", "node": "External security scan of the repository", "tech": "Aikido report / public API receipt",
+         **AIKIDO.status(), "internal": "SWEEP's own checks (scripts/security-check.py: CSP + headers, typed SQL, quote verifier, CRC-16) are separate internal tests"},
+    ], "benchmarks": bench, "clickhouse_cloud": CH_CLOUD.status(), "gradium_cloud": GRADIUM.status(), "gemini": FP.gemini_status(), "f13": F13.status(), "aikido": AIKIDO.status()}
 
 
 def lan_ip() -> str | None:
@@ -154,10 +179,13 @@ def health() -> dict:
         {"state": "error", "detail": "disabled (SWEEP_NO_ML)"}
     out["GradiumCloud"] = GRADIUM.status()
     out["egress_policy"] = "LOCAL_ONLY" if LOCAL_ONLY_INCIDENT else "CONNECTED"
-    out["incident_cloud_calls"] = getattr(TTS, "cloud_calls", 0) if TTS is not None else 0
+    out["incident_cloud_calls"] = (getattr(TTS, "cloud_calls", 0) if TTS is not None else 0) + F13.incident_cloud_calls
     out["ClickHouseCloud"] = CH_CLOUD.status()
+    out["F13"] = F13.status()
+    out["Aikido"] = AIKIDO.status()
+    out["public_bridge"] = bool(_public_bridge_origin())     # phone traffic then reaches this Mac through a public HTTPS tunnel
     ip = lan_ip()
-    out["receiver_url"] = _receiver_url(ip) if ip else None
+    out["receiver_url"] = _receiver_url(ip)
     return out
 
 
@@ -190,7 +218,22 @@ def warm_static():
     threading.Thread(target=run, daemon=True, name="warm-static").start()
 
 
-def _receiver_url(host: str) -> str:
+def _public_bridge_origin() -> str | None:
+    raw = os.environ.get("SWEEP_PUBLIC_ORIGIN", "").strip().rstrip("/")
+    if not raw:
+        try:
+            raw = (ROOT / "run/public_bridge.url").read_text().strip().rstrip("/")
+        except OSError:
+            raw = ""
+    return raw if re.fullmatch(r"https://[A-Za-z0-9.-]+", raw) else None
+
+
+def _receiver_url(host: str | None) -> str | None:
+    pub = _public_bridge_origin()
+    if pub:
+        return f"{pub}/receive"
+    if not host:
+        return None
     return f"https://{host}:{os.environ.get('SWEEP_RECEIVER_PORT', '8445')}/receive"
 
 
@@ -234,26 +277,32 @@ def door_binding(ip: str | None) -> dict:
 
 
 def setup_status() -> dict:
-    """v10: the phone setup URL comes from the actual LAN address and is checked to answer (no guessed IP, no firewall change)."""
+    """v10: the phone setup URL comes from the actual LAN address (or explicit public HTTPS stage bridge) and is checked to answer."""
     import ssl
     import urllib.request
     ip = lan_ip()
-    url = _receiver_url(ip) if ip else None
+    pub = _public_bridge_origin()
+    url = _receiver_url(ip)
     out = {"receiver_url": url, "reachable_from_this_mac": False, "checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-           "certificate": "SWEEP local CA (must be trusted on the phone during setup)", "note": "Reachability is checked from this Mac only; "
-           "the phone's own access, trust, cache and permissions are verified on the phone."}
+           "certificate": "Public HTTPS (works on any phone — no CA install needed)" if pub else "SWEEP local CA (must be trusted on the phone during setup)",
+           "note": "Reachability is checked from this Mac only; the phone's own access, trust, cache and permissions are verified on the phone."}
     out.update(door_binding(ip))
     if url:
         try:
-            ca = Path(os.environ.get("SWEEP_TLS_DIR", str(ROOT / "run/tls"))) / "ca.pem"          # PEM copy of the local CA (sweep-ca.cer is DER for the phone)
-            ctx = ssl.create_default_context(cafile=str(ca)) if ca.is_file() else ssl.create_default_context()
-            # Verify the advertised LAN IP against its certificate SAN, directly on the venue LAN.
-            local = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=ctx))
-            with local.open(urllib.request.Request(url), timeout=2) as r:
+            ca = Path(os.environ.get("SWEEP_TLS_DIR", str(ROOT / "run/tls"))) / "ca.pem"
+            ctx = ssl.create_default_context() if pub else (ssl.create_default_context(cafile=str(ca)) if ca.is_file() else ssl.create_default_context())
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=ctx))
+            req = urllib.request.Request(url, headers={"User-Agent": "SWEEP-Preflight/1"})
+            with opener.open(req, timeout=4 if pub else 2) as r:
                 out["reachable_from_this_mac"] = r.status == 200
         except Exception as e:  # noqa: BLE001
             out["error"] = e.__class__.__name__
-    # Preflight: the phone link only works when the receiver's certificate names the current LAN address and the receiver answers.
+    if pub:
+        out["certificate_ip"] = "public-https"
+        if not out["reachable_from_this_mac"]:
+            out["problem"] = "receiver_unreachable"
+            out["action"] = "Public HTTPS stage bridge is not answering yet; wait a few seconds or rerun scripts/start-stage-bridge.sh."
+        return out
     tls = Path(os.environ.get("SWEEP_TLS_DIR", str(ROOT / "run/tls")))
     try:
         leaf_ip = (tls / "leaf.ip").read_text().strip()
@@ -431,6 +480,18 @@ class Handler(BaseHTTPRequestHandler):
             r = self._v4_get(p, q)
             if r is not None:
                 return r
+            m = re.fullmatch(r"/api/sessions/([0-9a-f-]{36})/floor-report\.svg", p)
+            if m:                                          # after the drill: vector sheet of the applied revision (local renderer; no network)
+                st = SERVICE.state(m.group(1))
+                sha, _ = MF.fingerprint(st["manifest"])
+                gp = ROOT / "manifests/geometry" / f"{sha}.json"
+                geo = json.loads(gp.read_text()) if gp.is_file() else None
+                svg = F13C.render_drill_svg(st["manifest"], geo, st["zones_state"],
+                                            {"op_rev": st["op_rev"], "manifest_sha256": sha, "at": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())})
+                extra = {"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox"}
+                if q.get("download") == "1":
+                    extra["Content-Disposition"] = f'attachment; filename="sweep-floor-{st["manifest"]["site_id"]}-op{st["op_rev"]}.svg"'
+                return self._send(200, svg.encode(), "image/svg+xml; charset=utf-8", extra)
             m = re.fullmatch(r"/api/sessions/([0-9a-f-]{36})/handoff-preview", p)
             if m:                                          # atlas: read-only "what the responder would receive" at the current revision (nothing signed)
                 if self.headers.get("X-Sweep-Proxy"):
@@ -702,8 +763,9 @@ class Handler(BaseHTTPRequestHandler):
                 hint = int(hint_raw) if hint_raw is not None else None
                 src = self.headers.get("X-Field-Room-Source")
                 src = src if src in ("door", "list") else None
+                lang = "ru" if self.headers.get("X-Field-Lang") == "ru" else "en"
                 if ct in ("audio/wav", "audio/x-wav", "audio/wave"):
-                    return self._json(200, _ib(lambda: SERVICE.inbox.submit(auth, idem, raw, None, observed_ms=observed, room_hint=hint, room_source=src)))
+                    return self._json(200, _ib(lambda: SERVICE.inbox.submit(auth, idem, raw, None, observed_ms=observed, room_hint=hint, room_source=src, lang=lang)))
                 if ct == "application/json":
                     try:
                         body = json.loads(raw.decode("utf-8"))
@@ -869,6 +931,19 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(200, CH_CLOUD.sync(STORE.session_events_full(sess.uuid), sess.uuid))
                 except OSError as e:
                     raise ApiError(502, f"ClickHouse Cloud unreachable: {e.__class__.__name__}") from None
+            if p == "/api/cloud/gemini/drill-analysis":       # after the drill, connected: anonymised revision summary → Gemini review
+                b = self._json_body()
+                if not isinstance(b, dict) or not set(b) <= {"session_uuid", "allow_egress"}:
+                    raise ApiError(400, 'body must be {"session_uuid": "...", "allow_egress": true}')
+                require_egress(b)
+                st = SERVICE.state(b.get("session_uuid"))
+                summary = GDRILL.build_summary(st, SERVICE.inbox.coordinator_view(st["session_uuid"])["items"])
+                try:
+                    return self._json(200, {**GDRILL.analyze(summary), "summary": summary})
+                except FP.PlanError as e:
+                    raise ApiError(503, str(e)) from None
+                except (OSError, KeyError, ValueError) as e:
+                    raise ApiError(502, f"Gemini unavailable: {e.__class__.__name__}") from None
             if p == "/api/cloud/gradium/briefing":           # v5.1: optional after-action briefing, connected mode only
                 b = self._json_body()
                 sess = SERVICE.get_session(b.get("session_uuid"))

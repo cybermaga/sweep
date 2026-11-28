@@ -197,7 +197,7 @@
     e.status = 'SENDING'; render();
     try {
       if (document.hidden) throw new Error(tr('Waiting for this page to reopen', 'Откройте страницу для отправки'));
-      const hdrs = {'X-Idem-Key':e.idem, 'X-Field-Observed-Ms':String(e.at), ...(!e.signal && Number.isInteger(e.slot) ? {'X-Field-Room-Slot': String(e.slot), ...(e.roomVia ? {'X-Field-Room-Source': e.roomVia === 'door' ? 'door' : 'list'} : {})} : {})};
+      const hdrs = {'X-Idem-Key':e.idem, 'X-Field-Observed-Ms':String(e.at), 'X-Field-Lang': lang, ...(!e.signal && Number.isInteger(e.slot) ? {'X-Field-Room-Slot': String(e.slot), ...(e.roomVia ? {'X-Field-Room-Source': e.roomVia === 'door' ? 'door' : 'list'} : {})} : {})};
       const ack = e.blob ? await call('POST', 'api/field/upload', e.blob, {...hdrs, 'Content-Type': 'audio/wav'})
         : await call('POST', 'api/field/upload', JSON.stringify(e.signal ? {signal: e.signal, room_slot: e.slot} : {text: e.text}), {...hdrs, 'Content-Type':'application/json'});
       if (!ack || ack.received !== true || !ack.report_id) throw new Error('no acknowledgement');
@@ -234,7 +234,9 @@
   }
   function showReadback(rid, m) {
     const box = $('rbBox'), rb = m.speaker.readback, st = m.speaker.state;
-    const heard = m.heard ? `<p class="rb-heard">${tr('Heard', 'Услышано')}: “${esc(m.heard)}”</p>` : '';
+    const eng = m.engines || {};
+    const badges = (eng.stt || eng.slm) ? `<p class="rb-engines">${[eng.stt, eng.slm].filter(Boolean).map((x) => `<span class="eng-badge">${esc(x)}</span>`).join('')}</p>` : '';
+    const heard = badges + (m.heard ? `<p class="rb-heard">${tr('Heard', 'Услышано')}: “${esc(m.heard)}”</p>` : '');
     if (st === 'confirmed' || st === 'rejected') {
       box.className = 'rb ' + (st === 'confirmed' ? 'rb-ok' : 'rb-no');
       box.innerHTML = st === 'confirmed' ? `<p><b>✓ ${tr('Confirmed', 'Подтверждено')}</b> · ${tr('the coordinator sees your confirmation', 'координатор видит ваше подтверждение')}</p>`
@@ -244,7 +246,7 @@
     box.className = 'rb rb-' + rb.kind;
     let acts = '';
     if (rb.kind === 'confirm') acts = `<div class="rb-acts"><button type="button" data-rb="yes" class="rb-yes">${tr('Yes, correct', 'Да, верно')}</button><button type="button" data-rb="no" class="rb-no-btn">${tr('No — correct it', 'Нет — исправить')}</button></div>`;
-    else if (rb.kind === 'clarify' && rb.options.length) acts = `<div class="rb-acts">${rb.options.map((o) => `<button type="button" data-slot="${o.slot}">${esc(o.name)}</button>`).join('')}</div><p class="muted small">${tr('Or hold the button and say the room.', 'Или зажмите кнопку и назовите комнату.')}</p>`;
+    else if (rb.kind === 'clarify' && rb.options.length) acts = `<div class="rb-acts${rb.all_rooms ? ' rb-rooms' : ''}">${rb.options.map((o) => `<button type="button" data-slot="${o.slot}">${esc(o.name)}</button>`).join('')}</div><p class="muted small">${tr('Or hold the button and say the room.', 'Или зажмите кнопку и назовите комнату.')}</p>`;
     else acts = `<p class="muted small">${tr('Hold the button and say it again.', 'Зажмите кнопку и скажите ещё раз.')}</p>`;
     box.innerHTML = `${heard}<p class="rb-text" lang="en">${esc(rb.text)}</p>${acts}`;
     box.querySelectorAll('button').forEach((b) => { b.onclick = async () => {

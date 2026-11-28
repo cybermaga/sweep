@@ -42,6 +42,17 @@ VISITOR_CAPACITY = 350
 PRIORITY_RANK = {"P1": 0, "P2": 1, "P3": 2}
 
 
+
+def whisper_prompt(manifest: dict, hint: dict | None, lang: str = "en") -> str:
+    """Vocabulary hint for Whisper: this floor's room names (the chosen room last, so it survives truncation) and the status words."""
+    names = [z["name"] for z in manifest.get("zones", [])]
+    if hint and hint.get("name") in names:
+        names.remove(hint["name"]); names.append(hint["name"])
+    text = ", ".join(names)[-480:].split(", ", 1)[-1] if len(", ".join(names)) > 480 else ", ".join(names)
+    if lang == "ru":                                                # Cyrillic status words keep Russian speech in Cyrillic (the lexicon is Russian-aware)
+        return f"{text}. Чисто. Заперто. Дым. Человек внутри. Поправка. Clear. Locked."
+    return f"{text}. Clear. Locked. Smoke. Person inside. Correction."
+
 class InboxError(Exception):
     def __init__(self, status: int, message: str):
         super().__init__(message); self.status, self.message = status, message
@@ -233,7 +244,7 @@ class Inbox:
 
     # ------------------------------------------------------------------ intake
     def submit(self, auth: dict, idem_key: str, audio: bytes | None, text: str | None, via: str = "field", *, signal: str | None = None, slot: int | None = None, observed_ms: str | None = None, optical: dict | None = None,
-               room_hint: int | None = None, room_source: str | None = None) -> dict:
+               room_hint: int | None = None, room_source: str | None = None, lang: str = "en") -> dict:
         if not isinstance(idem_key, str) or not IDEM_RE.fullmatch(idem_key):
             raise InboxError(422, "X-Idem-Key must be 8..64 chars [A-Za-z0-9_-]")
         s = self.svc._existing(auth["session_uuid"])
@@ -280,6 +291,7 @@ class Inbox:
             if not isinstance(observed_ms, str) or not re.fullmatch(r"\d{13}", observed_ms):
                 raise InboxError(422, "invalid phone report timestamp")
             it["reported_on_phone_at"] = _iso(int(observed_ms) / 1000)
+        it["lang"] = "ru" if lang == "ru" else "en"                       # the phone's interface language: "ru" lets Whisper detect Russian or English
         if room_hint is not None:                                       # room chosen on the phone (door QR or picker) for a voice/typed report
             if signal is not None or type(room_hint) is not int or not 0 <= room_hint < s.n:
                 raise InboxError(422, "room hint must be a room on this floor")
@@ -361,14 +373,22 @@ class Inbox:
             if fn is None:
                 raise RuntimeError("local Whisper is not available (SWEEP_NO_ML or model not ready)")
             data = (self.base / it["session_uuid"] / it["audio"]["file"]).read_bytes()
-            t0 = _now(); r = fn(data)
+            with self.lock:
+                s = self.svc._existing(it["session_uuid"])
+            language = None if it.get("lang") == "ru" else "en"         # Russian phone: detect Russian or English; otherwise English
+            t0 = _now()
+            try:
+                r = fn(data, prompt=whisper_prompt(s.manifest, it.get("room_hint"), it.get("lang", "en")), language=language)
+            except TypeError:                                           # a recognizer without vocabulary/language options
+                r = fn(data)
             tr = (r.get("transcript") or "").strip()
             it["transcription"] = {"status": "SILENCE" if r.get("silence") else ("DONE" if tr else "EMPTY"), "engine": r.get("engine", "mlx_whisper"),
-                                   "latency_s": r.get("latency_s", round(_now() - t0, 2)), "rms": r.get("rms"), "language": "en (worker configured for English only)"}
+                                   "latency_s": r.get("latency_s", round(_now() - t0, 2)), "rms": r.get("rms"), "gain": r.get("gain"),
+                                   "language": r.get("language") or (language or "auto"), "dropped": r.get("dropped")}
             it["transcript"] = tr or None
             self._audit(it, "transcribed", f"{it['transcription']['status']} · {it['transcription']['engine']}")
         except Exception as e:  # noqa: BLE001  — failure is a reviewable state; the original audio is kept
-            it["transcription"] = {"status": "FAILED", "engine": None, "error": f"{e.__class__.__name__}: {str(e)[:160]}", "language": "en (worker configured for English only)"}
+            it["transcription"] = {"status": "FAILED", "engine": None, "error": f"{e.__class__.__name__}: {str(e)[:160]}", "language": None}
             self._audit(it, "transcription_failed", it["transcription"]["error"])
         self._understand(rid)
 
@@ -403,6 +423,14 @@ class Inbox:
         sig = it.get("signal")
         c = ({"priority": it["priority"], "rooms": [sig["room_slot"]], "reasons": it["priority_reasons"]}
              if sig else self.classify(s, it["transcript"], failed and it["audio"] is not None))
+        named_in_speech = list(c["rooms"])
+        it.pop("analysis_text", None)
+        picked = "picked by the speaker" in ((it.get("room_hint") or {}).get("via") or "")
+        if not sig and it.get("room_hint") and it["transcript"] and (not named_in_speech or picked):
+            # The speaker chose the room on the phone (door label / list / read-back pick) and said only the condition
+            # ("The door is locked."). Analyse "<room>. <what was said>" and record that the room came from the phone.
+            it["analysis_text"] = f"{it['room_hint']['name']}: {it['transcript']}"   # one sentence, so the condition binds to the room
+            self._audit(it, "room_from_phone", f"room not spoken; using {it['room_hint']['name']} ({it['room_hint']['via']})")
         if not sig and it.get("room_hint"):
             c["reasons"] = [r for r in c["reasons"] if not r.startswith("no room named")] + [f"room chosen on the phone: {it['room_hint']['name']}"]
             if it["room_hint"]["slot"] not in c["rooms"]:
@@ -417,7 +445,7 @@ class Inbox:
                     eng = "rules"
                 hint = it.get("room_hint")
                 p = self.svc.analyze_report({"session_uuid": s.uuid, "request_id": "ib" + secrets.token_hex(8), "source": "mic" if it["audio"] else "typed",
-                                             "engine": eng, "transcript": it["transcript"], "expected_op_rev": s.op_rev,
+                                             "engine": eng, "transcript": it.get("analysis_text") or it["transcript"], "expected_op_rev": s.op_rev,
                                              "callsign": re.sub(r"[^A-Za-z0-9 _-]", "", it["callsign"])[:24] or "FIELD",
                                              **({"focus": [hint["slot"]]} if hint else {})})
                 it["proposal"] = {"proposal_id": p.get("proposal_id"), "status": p.get("status"), "engine": p.get("engine", eng), "items": p.get("items", []),
@@ -460,7 +488,19 @@ class Inbox:
         sp = it.get("speaker") or {}
         ready = it["status"] != "RECEIVED" and it["transcription"]["status"] != "PENDING" and bool(sp.get("readback"))
         return {"report_id": rid, "ready": ready, "heard": it.get("transcript") if ready else None, "speaker": sp if ready else None,
-                "applied": it["status"] == "APPLIED"}
+                "applied": it["status"] == "APPLIED", "engines": self._engines(it) if ready else None}
+
+    def _engines(self, it: dict) -> dict:
+        """Which local engines handled this report — names and timings only, nothing about other reports or the map."""
+        out, tx, p = {}, it.get("transcription") or {}, it.get("proposal") or {}
+        if tx.get("engine") == "mlx_whisper" and tx.get("status") in ("DONE", "EMPTY", "SILENCE"):
+            out["stt"] = f"MLX Whisper · {tx.get('latency_s', '—')} s · on Mac"
+        if p.get("engine") == "qwen":
+            label = getattr(self.svc, "model_label", None)
+            out["slm"] = f"{(label() if callable(label) else None) or 'local language model'} · on Mac"
+        elif p.get("engine") == "rules":
+            out["slm"] = "rule-based reader · on Mac"
+        return out
 
     def answer(self, auth: dict, rid: str, body: dict) -> dict:
         """The speaker's answer: {"confirm": true|false, "readback": "<sentence shown>"} or {"slot": n} (room picked on the phone).

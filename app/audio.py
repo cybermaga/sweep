@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 from http.client import HTTPConnection, HTTPException
 import os
 import queue
@@ -123,8 +124,46 @@ class RehearsalWhisper:
         except (RuntimeError, KeyError):
             return "error"
 
-    def transcribe_wav(self, data):
+    def transcribe_wav(self, data, prompt=None, language="en"):   # the shared recognizer applies its own defaults
         return self._request("/api/transcribe", data)
+
+
+# Phone microphones in a loud hall arrive quiet (rms ~0.015-0.025). Raise quiet speech towards rms 0.10 with a peak limit;
+# never touch true silence (handled before) or already loud input.
+TARGET_RMS, MAX_GAIN = 0.10, 12.0
+
+
+def normalize_quiet(x: "np.ndarray", rms: float) -> tuple["np.ndarray", float]:
+    if not (0.003 <= rms < 0.08):
+        return x, 1.0
+    peak = float(np.max(np.abs(x))) or 1e-6
+    gain = min(TARGET_RMS / rms, MAX_GAIN, 0.98 / peak * 3.0)     # allow the loudest peaks to be limited, not the whole signal
+    if gain <= 1.0:
+        return x, 1.0
+    return np.clip(x * gain, -0.98, 0.98).astype(np.float32), gain
+
+
+# Phrases Whisper produces from noise or near-silence (subtitle-style endings). Dropped only for quiet input or when the
+# decoder itself marks the segment as probably no speech; a loud, clear "thank you" is kept.
+_HALLUCINATIONS = re.compile(r"^(thank you( (so|very) much)?( for watching)?|thanks( for watching)?|bye|you|subtitles by .*|"
+                             r"спасибо( за просмотр)?|продолжение следует)[.!… ]*$", re.I)
+
+
+def suspect_hallucination(text: str, rms: float, prompt: str | None, segments: list) -> str | None:
+    t = text.strip()
+    if not t:
+        return None
+    first = re.split(r"(?<=[.!?])\s+", t)[0]
+    if _HALLUCINATIONS.match(t) and rms < 0.08:
+        return "typical no-speech phrase from quiet audio"
+    if _HALLUCINATIONS.match(first) and rms < 0.05 and segments and all(sg.get("no_speech_prob", 0) > 0.3 or sg.get("avg_logprob", 0) < -0.9 for sg in segments):
+        return "starts with a no-speech phrase and the decoder is unsure"
+    if prompt:
+        words = [w.strip(".") for w in re.findall(r"[\w.]+", t.lower())]
+        pw = {w.strip(".") for w in re.findall(r"[\w.]+", prompt.lower())}
+        if len(words) >= 4 and sum(w in pw for w in words) / len(words) > 0.9 and not re.search(r"\b(clear|locked|smoke|person|empty|чисто|заперт|дым|человек)", t, re.I):
+            return "echo of the room-name prompt without a reported condition"
+    return None
 
 
 class WhisperWorker:
@@ -146,7 +185,7 @@ class WhisperWorker:
         except Exception as e:  # noqa: BLE001
             self.state, self.detail = "error", f"{e.__class__.__name__}: {e}"[:200]
 
-    def transcribe_wav(self, data: bytes) -> dict:
+    def transcribe_wav(self, data: bytes, prompt: str | None = None, language: str | None = "en") -> dict:
         if self.state != "ready":
             raise RuntimeError(f"Whisper {self.state}: {self.detail}")
         try:
@@ -163,9 +202,16 @@ class WhisperWorker:
         rms = float(np.sqrt(np.mean(x ** 2)))
         if rms < 0.002:
             return {"transcript": "", "engine": "mlx_whisper", "silence": True, "rms": rms}
+        x, gain = normalize_quiet(x, rms)
         t0 = time.time()
+        kw = {"language": language, "temperature": 0.0, "condition_on_previous_text": False, "no_speech_threshold": 0.6}
+        if prompt:
+            kw["initial_prompt"] = prompt
         with self.lock:
             import mlx_whisper as mw
-            r = mw.transcribe(x, path_or_hf_repo=self.path, language="en", temperature=0.0)
-        return {"transcript": r["text"].strip(), "engine": "mlx_whisper", "silence": False, "rms": rms,
+            r = mw.transcribe(x, path_or_hf_repo=self.path, **kw)
+        text = r["text"].strip()
+        why = suspect_hallucination(text, rms, prompt, r.get("segments") or [])
+        return {"transcript": "" if why else text, "engine": "mlx_whisper", "silence": False, "rms": rms, "gain": round(gain, 2),
+                "language": r.get("language") or language, "dropped": {"text": text[:200], "reason": why} if why else None,
                 "latency_s": round(time.time() - t0, 2)}

@@ -5,3 +5,17 @@ button{min-height:44px;font:inherit;font-weight:600;padding:.6rem .75rem;backgro
 #role{font-size:.8rem;margin:1rem 0 .3rem}h1{font:2.1rem/1.05 Georgia,serif;margin:.3rem 0}p{margin:.65rem 0}#status,#detail{font-weight:650}#signals{display:grid;grid-template-columns:repeat(2,1fr);gap:.45rem}#signals button{text-align:left;min-height:56px}#signals [data-signal=help]{color:#9e1e31}
 label,small{display:block;margin:.6rem 0 .2rem}input,.primary{width:100%;padding:.75rem}input{font:inherit;background:#fffefa;border:1px solid #88847d;border-radius:.35rem}.primary{background:#26241e;color:#fff}.primary:disabled{opacity:.45}
 #qr{display:block;width:min(100%,28rem);height:auto;margin:.7rem auto;background:white;image-rendering:pixelated}#error{color:#8a1724}#expiry,#explain,#footer{font-size:.84rem;color:#544f49}footer{margin-top:1rem;padding-top:.65rem;border-top:1px solid #cfc8bc}
+/* One SWEEP look (console hologram palette): dark glass, system font, cyan accent; the QR stays black on white for scanning. */
+:root{color-scheme:dark;color:#e8f1ff;background:radial-gradient(circle at 50% 0%,#13213a 0%,#070c15 60%,#04070d 100%) fixed;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+header{border-bottom-color:rgba(125,211,252,.22)}header strong{font:800 1.3rem -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;letter-spacing:.14em}
+h1{font:800 2.1rem/1.05 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;letter-spacing:-.02em}
+header span,small,footer{color:#9fb1c9}
+button{background:rgba(255,255,255,.07);border-color:rgba(125,211,252,.25);color:#e8f1ff;border-radius:12px}
+button[aria-pressed=true]{background:#e8f1ff;color:#0b1220;border-color:#e8f1ff}
+.primary{background:linear-gradient(180deg,#ff3b55,#d70f3c);color:#fff;border-color:transparent}
+#signals [data-signal=help]{color:#fda4af;border-color:rgba(251,113,133,.45)}
+input{background:rgba(255,255,255,.07);color:#e8f1ff;border-color:rgba(125,211,252,.25)}
+#error{color:#fda4af}footer{border-top-color:rgba(125,211,252,.22)}
+#qr{border-radius:12px;padding:10px}
+a{color:#7dd3fc}
+#signals [data-signal=help][aria-pressed=true]{color:#9f1239;background:#ffe4e6;border-color:#fb7185}

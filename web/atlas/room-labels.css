@@ -1,0 +1,59 @@
+#labels .lbl[data-slot] {
+  border: 0;
+  border-radius: 3px;
+  padding: 1px 3px;
+  color: #322f29;
+  background: #fffdf4de;
+  box-shadow: 0 1px 4px #3e332a18;
+  outline: 0;
+  line-height: 1.15;
+  text-shadow: none;
+}
+#labels .lbl[data-slot] .map-name {
+  display: block;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 14px/1.15 Georgia, 'Times New Roman', serif;
+  text-transform: none;
+  letter-spacing: -.01em;
+}
+#labels .map-code, .room-lens figcaption .lens-room-id { display: block; font: 600 9px/1.25 var(--mono); color: #6e675a; letter-spacing: .06em; }
+#labels .lbl[data-slot].notice {
+  z-index: 2;
+  padding: 3px 6px;
+  background: #fffdf9fa;
+  color: #302e29;
+  border-inline-start: 2px solid #8a8173;
+  border-radius: 0 4px 4px 0;
+  text-shadow: none;
+  text-align: start;
+  box-shadow: 0 3px 12px #332e232b, 0 0 0 1px #4a3d2d1c;
+}
+#labels .lbl[data-slot].sel {
+  z-index: 4;
+  background: #fffdfa;
+  border-inline-start: 2px solid #282b29;
+  box-shadow: 0 5px 18px #2b292437, 0 0 0 1px #322e27a6;
+}
+#labels .lbl[data-slot].sel .map-name { color: #1d211f; }
+#labels .lbl[data-slot].has-prop { border-inline-start: 2px dashed #a06922; }
+#labels .lbl[data-slot].notice.s-PERSON_INSIDE { border-inline-start-color: #b02a3c; }
+#labels .lbl[data-slot].notice.s-UNCONFIRMED { border-inline-start-color: #b97b22; }
+#labels .lbl[data-slot].notice.s-REPORTED_CLEAR { border-inline-start-color: #38805b; }
+#labels .lbl[data-slot] small { display: block; font: 500 10px/1.25 var(--sans); color: #5b5346; }
+#labels .lbl[data-slot] .f { font: 600 10px/1.2 var(--sans); border: 0; border-radius: 2px; padding: 1px 3px; margin: 2px 3px 0 0; }
+#labels .lbl[data-slot] .f.person { color: #8f1d2d; background: #fbe3e7; }
+#labels .lbl[data-slot] .f.prop { color: #79501d; background: #f7e9cd; }
+#labels .lbl.arch { text-transform: none; letter-spacing: .035em; color: #4a524d; background: transparent; }
+#plan2d .plan-scroll { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; }
+#stage:has(#plan2d:not([hidden])) { touch-action: pan-x pan-y; }
+#plan2d .room text { text-transform: none; font-family: Georgia,'Times New Roman',serif; font-weight: 400; fill: #39382f; paint-order: stroke; stroke: #fffaf0; stroke-width: .22; stroke-linejoin: round; }
+#plan2d .room text.id, #plan2d .room text.flag { font-family: var(--sans); font-weight: 500; }
+#plan2d .room text.flag { fill: #67471e; } #plan2d .room text.person-note { fill: #921c2c; }
+#plan2d .room:focus-visible polygon:first-of-type { stroke: #6c3b13; stroke-width: .55; }
+figure.room-lens figcaption strong { font: 400 17px/1.12 Georgia,'Times New Roman',serif; letter-spacing: -.015em; }
+#room-filter { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin: 6px 0; }
+#room-filter input { width: min(100%, 290px); min-height: 40px; padding: 6px 10px; border: 1px solid #cfc8b9; background: #fffdf8; border-radius: 4px; font-family: var(--sans); }
+#room-filter span { color: var(--muted); font-size: 12px; }

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f4ef">
+<title>SWEEP · Coordinator console</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/atlas/fonts/fonts.css">
+<link rel="stylesheet" href="/atlas/atlas.css">
+<link rel="stylesheet" href="/atlas/navigation.css">
+<link rel="stylesheet" href="/atlas/desk-edition.css">
+<link rel="stylesheet" href="/atlas/radio-queue.css">
+<script type="importmap">
+{ "imports": { "three": "/vendor/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }
+</script>
+<link rel="stylesheet" href="/atlas/checkins.css"><link rel="stylesheet" href="/atlas/look-clean.css">
+<link rel="stylesheet" href="/atlas/demo.css">
+<link rel="stylesheet" href="/atlas/spatial.css"></head>
+<body>
+<div class="layout">
+  <div class="edition">
+    <div class="route-strip">
+      <div class="studio-brand" aria-label="SWEEP"><i aria-hidden="true"></i><span>SWEEP</span></div>
+      <button id="navBack" type="button" class="route-back"></button>
+      <nav class="command-tools" aria-label="Operator tools">
+        <button id="toolRadio" type="button"></button><button id="toolAI" type="button"></button><button id="toolInstr" type="button"></button>
+      </nav>
+      <button id="railTeam" type="button"></button>
+      <button id="routeLanguage" class="route-language" type="button"></button>
+    </div>
+    <header class="command-head">
+      <div class="studio-venue">
+        <h1 id="railVenue">SWEEP</h1>
+        <div class="signal-type"><span class="kind-tag" id="kindTag"></span><label class="mode-label"><span class="sr" id="modeSr">Incident mode</span><select id="modeSel" aria-labelledby="modeSr"></select></label><select id="phaseSel" aria-label="Earthquake phase" hidden><option value="active_shaking">Active shaking</option><option value="post_shaking">Post-shaking</option></select></div>
+      </div>
+      <div class="metrics" id="metrics" aria-label="Room statuses" aria-live="polite"></div>
+      <div class="head-actions"><button class="action-red" id="radioBtn" type="button"></button><span id="toolShare"><button class="action-paper" id="shareBtn" type="button"></button></span><button class="small-action rec-mac" id="recordBtn" type="button"></button></div>
+    </header>
+    <div hidden aria-hidden="true">
+      <span id="railText"></span><b id="mobKind"></b><span id="title"></span><span id="railKind"></span>
+      <button id="langEn" type="button">EN</button><button id="langRu" type="button">RU</button><button id="railTech" type="button"></button>
+      <svg><g id="wave"></g></svg>
+    </div>
+    <main id="desk">
+      <button id="readRoom" class="report-jump" type="button" hidden></button>
+      <section id="floor-panel" aria-label="Building view">
+        <div class="spatial-bar" id="spatialBar">
+          <div class="world-switch" role="group" aria-label="Visual world"><button type="button" data-world="hologram">✦ 4D</button><button type="button" data-world="apple">☀ Apple 3D</button><button type="button" data-world="twilight">◐</button></div>
+          <span class="net-badge" id="netBadge" role="status"></span>
+          <div class="regimes" id="regimes" role="group" aria-label="Incident type"></div>
+          <p class="ctx-line" id="regimeLine"></p>
+        </div>
+        <div class="floor-heading"><div class="section-tag"><i>/</i> <span id="bldTag"></span></div><div class="floor-context" id="floorCtx"></div></div>
+        <div class="floor-info">
+          <div class="venue-caption"><strong id="venueName" class="venue-name"></strong><div class="plate-info" id="plate"></div></div>
+          <div class="plan-toggle" role="tablist" aria-label="View"><button id="vBuilding" role="tab" type="button"></button><button id="vRooms" role="tab" type="button"></button><button id="vSource" role="tab" type="button"></button><button id="vReplay" role="tab" type="button"></button></div>
+        </div>
+        <div id="hist" class="hist" hidden><b id="histLbl"></b><input id="histRange" type="range" min="0" max="0" step="1" aria-label="Revision"><span id="histInfo" class="mono"></span><button id="histLive" type="button" class="small-action"></button></div>
+        <div id="stage" tabindex="0" aria-label="Building model. Arrow keys rotate and tilt; plus and minus zoom; F fits the floor.">
+          <div id="radio-pins" aria-hidden="true"></div>
+          <div id="labels" aria-hidden="true"></div>
+          <div id="plan2d" hidden></div>
+          <div id="sourceView" hidden></div>
+          <div id="glNote" class="gl-note" hidden></div>
+          <div id="hint" class="hint" hidden></div>
+        </div>
+        <div class="map-tools" id="mapTools">
+          <div class="zoom-box"><button data-cam="out" type="button">−</button><button data-cam="fit" type="button" id="fitBtn">Fit</button><button data-cam="in" type="button">+</button></div>
+          <button class="map-tool" data-cam="rotL" type="button">↶</button><button class="map-tool" data-cam="rotR" type="button">↷</button>
+          <button class="map-tool" data-cam="tiltU" type="button">⤒</button><button class="map-tool" data-cam="tiltD" type="button">⤓</button>
+          <button class="map-tool" data-cam="focus" type="button">⌖</button>
+          <button class="map-tool expand-tool" id="expandBtn" type="button"></button>
+        </div>
+        <details id="radio-history"><summary id="checkin-summary">Team radio check-ins</summary><div id="checkin-log"></div></details>
+        <div class="tech-strip" id="techStrip" aria-label="Technology used in this incident"></div>
+        <div class="floor-guide"><p id="floorUse"></p><div><button id="floorHelp" type="button"></button><button id="floorTech" type="button" aria-haspopup="dialog"></button></div></div>
+        <div class="map-rule"><span id="ruleL"></span><span id="ruleR"></span></div>
+      </section>
+      <aside id="report-desk" aria-label="Reports">
+        <div class="ledger-title"><span class="section-tag"><i>/</i> <span id="ledgerTag"></span></span><span class="ledger-count" id="ledgerCount"></span></div>
+        <div id="card" aria-live="polite"></div>
+        <div id="handoff"></div>
+        <div class="tab-line" role="tablist"><button id="tQueue" type="button"></button><button id="tRooms" type="button"></button><button id="tAct" type="button"></button></div>
+        <div id="rows"></div>
+      </aside>
+      <svg id="leader" aria-hidden="true"></svg>
+    </main>
+    <footer class="desk-footer">
+      <div class="context-line" id="ctxLine"></div>
+      <nav class="session-tools" aria-label="Incident tools">
+        <button id="toolPrepare" type="button"></button><button id="toolFinish" type="button"></button>
+        <details id="incidentMenu" class="incident-menu"><summary id="incMenuLabel"></summary><div><button id="toolDrill" type="button"></button><button id="toolHome" type="button"></button></div></details>
+      </nav>
+    </footer>
+  </div>
+</div>
+<div id="sheet" hidden></div>
+<div id="start" hidden></div>
+<button id="demoLaunch" type="button">▶ 60-second demo</button>
+<div id="toast" role="status" aria-live="polite"></div>
+<audio id="player" hidden></audio>
+<script type="module" src="/atlas/app.js"></script>
+</body>
+</html>

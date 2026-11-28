@@ -2,7 +2,7 @@
   "label": "synthetic audio loopback (Phonon TTS -> Whisper -> HTTP report path); not a live microphone",
   "phrase": "B2 east and west restrooms checked. Both empty.",
   "whisper_transcript": "B2 East and West restrooms checked, both empty.",
-  "whisper_latency_s": 0.94,
+  "whisper_latency_s": 0.89,
   "outcome": "ACCEPTED",
   "no_report": 10,
   "summary_text": "East Restrooms reported clear. West Restrooms reported clear. Ten zones have no report. Sweep Plant Room next."
