@@ -10,7 +10,7 @@ laptop inside the building's Wi-Fi. No cloud service and no internet connection 
 > Block 2: the phone side — voice-first radio (`/ptt`), responder receiver, door labels, certificate-free door entrance,
 > static public receiver. Block 3: the 4D coordinator console (`web/atlas`), the plan editor ("Prepare a building"), the
 > drill-evidence page, partner adapters (F13, Aikido, Gemini) and the iPhone speech fixes from the live hall test.
-> Next: block 4 — the 60-second recorded demo and the 300-signal burst test.
+> Block 4: the 60-second recorded demo checks and the 300-signal burst test.
 
 ## What it does
 
@@ -113,6 +113,20 @@ PYTHON=python3 node --test tests/js/*.test.cjs   # JS unit tests
 | `SWEEP_QWEN_URL` | `http://127.0.0.1:8092` | local language model |
 | `SWEEP_NO_ML` | unset | `1` runs without the local models |
 | `SWEEP_WARDEN_PIN` | random per process | PIN for the legacy warden endpoint |
+
+## Demo and load checks
+
+```bash
+scripts/qa_up.sh 18294 18645 /tmp/sweep-qa ml          # isolated console + receiver with fresh storage
+HEADLESS=1 node scripts/demo_acceptance.cjs             # 60-second recorded drill through the real code paths
+CONSOLE_URL=http://127.0.0.1:18294 RECEIVER_URL=https://127.0.0.1:18645 node scripts/burst_300.cjs
+```
+
+The demo is a recorded drill, prepared through the normal paths: a door-label room hint, a synthesized voice clip through
+local Whisper and the local model, the speaker's read-back answer, a refused whole-floor claim, the coordinator's Apply and a
+signed floor verified with the phone's own code. The burst test sends 300 structured field signals from 30 tokens, retries
+every one, and checks that all are stored once, none is lost and the map does not change without Apply. It is an emulation
+of button inputs, not a 300-device or audio test.
 
 ## Repository layout
 
