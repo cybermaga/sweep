@@ -59,6 +59,8 @@ def test_qwen_paging_fits_64_zone_plan():
 
 
 def test_synthetic_audio_loopback_http(tmp_path):
+    pytest.importorskip("ptts", reason="local speech packages (requirements-speech.txt) not installed")
+    pytest.importorskip("mlx_whisper", reason="local speech packages (requirements-speech.txt) not installed")
     """Phonon TTS -> 16 kHz WAV -> POST /api/transcribe (real Whisper) -> POST /api/reports (source mic)."""
     import ptts
     phrase = "B2 east and west restrooms checked. Both empty."

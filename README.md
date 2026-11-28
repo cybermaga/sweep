@@ -10,7 +10,7 @@ During an evacuation or safety drill, floor wardens and visitors report by speak
 git clone https://github.com/cybermaga/sweep && cd sweep && ./start.sh
 ```
 
-`./start.sh` checks Python 3.12+ and Node 20.19+/22.12+, sets up `./.venv` and locked browser assets (`package-lock.json`) on first run, and launches the coordinator console at **http://127.0.0.1:8091** (~2 s startup once dependencies are installed).
+`./start.sh` checks Python 3.12+ and Node 18+, sets up `./.venv` and locked browser assets (`package-lock.json`) on first run, and launches the coordinator console at **http://127.0.0.1:8091** (~2 s startup once dependencies are installed).
 
 * **Start screen:** `/?screen=start` → **Open a drill** (`KALLE · CODE University 1. OG`, 39 rooms) or **Prepare a building**
 * **60-second recorded drill demo:** `/?demo=1`
