@@ -14,7 +14,7 @@ Each approved change adds a revision to an embedded ClickHouse chDB journal. The
 git clone https://github.com/cybermaga/sweep && cd sweep && ./start.sh
 ```
 
-On macOS, have **Python 3.12+, Node 18+ and npm** available. The launcher checks the runtimes, creates `.venv`, installs the Python requirements and fetches the browser libraries pinned in `package-lock.json`. The first install needs internet. It starts the console on port 8091 and opens `http://127.0.0.1:8091/?screen=start`. After installation, startup takes about two seconds on the rehearsal Mac (one second in the latest warm-launch check). [Launcher](start.sh)
+On macOS, have **Python 3.12+, Node 18+ and npm** available (**Chrome recommended** for best WebGL and local audio playback; Safari blocks direct jumps from HTTPS pages to `http://127.0.0.1`). The launcher checks the runtimes, creates `.venv`, installs the Python requirements and fetches the browser libraries pinned in `package-lock.json`. The first install needs internet. It starts the console on port 8091 and opens `http://127.0.0.1:8091/?screen=start`. After installation, startup takes about two seconds on the rehearsal Mac (one second in the latest warm-launch check). [Launcher](start.sh)
 
 **A fresh clone can play the whole demo.** Without local ML, the launcher selects `SWEEP_NO_ML=1`: all seven chapters, the 4D floor, captions, typed reports and replay are available. With an existing model server on `:8092`, local model files and both `mlx_whisper` and `ptts` installed in the launch environment, the Mac also transcribes speech and speaks the read-back and narration. The launcher never downloads model weights or routes missing local inference to a cloud LLM. [Optional speech dependencies](requirements-speech.txt)
 
