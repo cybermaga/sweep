@@ -2,7 +2,7 @@
 import { localTime } from '/atlas/i18n.js';
 
 const byId = id => document.getElementById(id);
-const text = (en, ru) => document.documentElement.lang === 'ru' ? ru : en;
+const text = (en, ru) => document.documentElement.lang === 'de' ? ru : en;
 let marks = null, session = '', epoch = 0, lastRead = 0;
 let fetching = false, unavailable = false, lastDisplay = '';
 
@@ -11,7 +11,7 @@ function ageSeconds(mark) {
 }
 function age(mark) {
   const seconds = ageSeconds(mark);
-  return seconds < 60 ? seconds + text('s', ' с') : Math.floor(seconds / 60) + text('m', ' мин');
+  return seconds < 60 ? seconds + text('s', ' s') : Math.floor(seconds / 60) + text('m', ' Min.');
 }
 function time(mark) {
   return localTime(mark.observed_at);
@@ -104,13 +104,13 @@ function drawHistory(state) {
   const host = byId('checkin-log'), caption = byId('checkin-summary');
   if (!host || !caption) return;
   const latest = rowsFor(state), replay = state.replay != null;
-  caption.textContent = text('Team radio check-ins', 'Отметки команды по рации') + ' · ' + (replay ? '—' : latest.length);
+  caption.textContent = text('Team radio check-ins', 'Standortmeldungen des Teams') + ' · ' + (replay ? '—' : latest.length);
   host.replaceChildren();
   if (replay || unavailable || !latest.length) {
     const note = document.createElement('p');
-    note.textContent = replay ? text('Location history is hidden in floor replay.', 'В истории состояния этажа отметки команды скрыты.') :
-      unavailable ? text('Refresh unavailable. Marks show the last update.', 'Нет обновления. Видны последние полученные отметки.') :
-      text('No location check-ins received. Caller positions are unknown.', 'Отметок ещё нет. Местоположение участников неизвестно.');
+    note.textContent = replay ? text('Location history is hidden in floor replay.', 'Teamstandorte werden im Etagenverlauf ausgeblendet.') :
+      unavailable ? text('Refresh unavailable. Marks show the last update.', 'Aktualisierung nicht verfügbar. Letzte empfangene Markierungen werden angezeigt.') :
+      text('No location check-ins received. Caller positions are unknown.', 'Keine Standortmeldungen. Positionen der Beteiligten unbekannt.');
     host.append(note);
   }
   if (!latest.length) return;
@@ -124,7 +124,7 @@ function drawHistory(state) {
     const row = document.createElement('p'), name = document.createElement('strong');
     name.textContent = mark.callsign + (names.get(mark.callsign) > 1 ? ' · ' + mark.device.slice(-4) : '');
     row.append(name, ' · ' + mark.room_name + ' · ' + time(mark) + ' · ' +
-      (stale(mark) ? text('stale · ', 'давняя · ') : '') + age(mark) + ' ' + text('ago', 'назад'));
+      (stale(mark) ? text('stale · ', 'veraltet · ') : '') + age(mark) + ' ' + text('ago', 'zuvor'));
     const recent = (history.get(mark.device) || []).sort((a, b) => a.seq - b.seq).slice(-3);
     if (recent.length > 1) {
       const trail = document.createElement('small');

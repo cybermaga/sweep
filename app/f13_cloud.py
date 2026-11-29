@@ -212,11 +212,12 @@ def render_drill_svg(manifest: dict, geometry: dict | None, zones_state: list[di
            f'<rect width="{width}" height="{height}" fill="#ffffff"/>',
            f'<text x="24" y="30" font-size="18" font-weight="700" fill="#0f172a">{escape(manifest.get("name", ""))}</text>',
            f'<text x="24" y="50" font-size="11" fill="#475569">Drill result · applied revision op {int(revision_meta.get("op_rev", 0))}'
-           f' · {escape(str(revision_meta.get("at", "")))} · manifest {escape(str(revision_meta.get("manifest_sha256", ""))[:16])}…</text>',
+           + (f' · {escape(str(revision_meta["at"]))}' if revision_meta.get("at") else '')
+           + f' · manifest {escape(str(revision_meta.get("manifest_sha256", ""))[:16])}…</text>',
            f'<g transform="translate(12 {head})">']
     if (geometry or {}).get("site"):
         out.append(f'<polygon points="{_pts(geometry["site"])}" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>')
-    for z, poly, insp, door in rooms:
+    for room_index, (z, poly, insp, door) in enumerate(rooms):
         fill, stroke, pat, _ = STATUS_STYLE.get(insp, STATUS_STYLE["NO_REPORT"])
         counts[insp if insp in counts else "NO_REPORT"] += 1
         attrs = (f'points="{_pts(poly)}" fill="{"url(#" + pat + ")" if pat else fill}" stroke="{stroke}" stroke-width="1.4"')
@@ -227,11 +228,26 @@ def render_drill_svg(manifest: dict, geometry: dict | None, zones_state: list[di
             out.append(f'<polygon points="{_pts(poly)}" fill="none" stroke="#0f172a" stroke-width="3" stroke-dasharray="6 4"/>')
         cx, cy = _centroid(poly)
         room_w = (max(p[0] for p in poly) - min(p[0] for p in poly)) * SCALE
+        room_h = (max(p[1] for p in poly) - min(p[1] for p in poly)) * SCALE
         fs = max(5.0, min(9.0, (room_w - 4) / (0.56 * max(1, len(z["name"])))))    # labels fit their room
-        out.append(f'<text x="{cx:.1f}" y="{cy:.1f}" font-size="{fs:.1f}" text-anchor="middle" fill="#0f172a">{escape(z["name"])}</text>')
+        # A minimum readable font can exceed a narrow room. Wrap when there is
+        # vertical space; always clip labels to their own polygon, never a neighbour.
+        import textwrap
+        lines = [z["name"]]
+        if len(z["name"]) * fs * 0.56 > room_w - 4:
+            wrapped = textwrap.wrap(z["name"], width=max(1, int((room_w - 6) / (fs * 0.56))), break_long_words=False, break_on_hyphens=False)
+            if len(wrapped) * fs * 1.3 + (11 if door == "LOCKED" else 0) <= room_h - 4:
+                lines = wrapped
+        clip_id = f"room-label-{room_index}"
+        out.append(f'<clipPath id="{clip_id}" clipPathUnits="userSpaceOnUse"><polygon points="{_pts(poly)}"/></clipPath>')
+        out.append(f'<g class="room-labels" clip-path="url(#{clip_id})"><title>{escape(z["name"])}</title>')
+        label_y = cy - (len(lines) - 1) * fs * 0.65
+        out.append(f'<text x="{cx:.1f}" y="{label_y:.1f}" font-size="{fs:.1f}" text-anchor="middle" fill="#0f172a">')
+        out.extend(f'<tspan x="{cx:.1f}" dy="{0 if i == 0 else fs * 1.3:.1f}">{escape(line)}</tspan>' for i, line in enumerate(lines))
+        out.append('</text>')
         if door == "LOCKED":
-            out.append(f'<text x="{cx:.1f}" y="{cy + 11:.1f}" font-size="8" font-weight="700" text-anchor="middle" fill="#0f172a">LOCKED</text>')
-        out.append('</g>')
+            out.append(f'<text x="{cx:.1f}" y="{label_y + (len(lines)-1) * fs * 1.3 + 11:.1f}" font-size="8" font-weight="700" text-anchor="middle" fill="#0f172a">LOCKED</text>')
+        out.append('</g></g>')
     out.append('</g>')
     ly = head + maxy + 16
     out.append(f'<g transform="translate(24 {ly:.0f})" font-size="11" fill="#0f172a">')

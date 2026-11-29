@@ -1,0 +1,35 @@
+/* ✦ Offline AI copilot: side tab + read-only drawer (start screen and evidence page). */
+.copilot-tab { position: fixed; right: 0; top: 46%; z-index: 60; transform: rotate(-90deg); transform-origin: right bottom; min-height: 40px; padding: 8px 16px; border-radius: 12px 12px 0 0;
+  border: 1px solid rgba(255, 255, 255, .14); border-bottom: 0; background: rgba(34,36,42,.88); backdrop-filter:blur(24px) saturate(180%); -webkit-backdrop-filter:blur(24px) saturate(180%); color: #f5f5f7; font: 600 13px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif; cursor: pointer; box-shadow:inset 0 1px 0 #ffffff0f, 0 8px 22px rgba(0, 0, 0, .45); }
+.copilot-tab:hover,.copilot-tab:focus-visible { background:rgba(50,52,58,.94); border-color:rgba(255,255,255,.24); }
+.copilot { position: fixed; right: 12px; top: 72px; bottom: 16px; width: min(380px, calc(100vw - 24px)); z-index: 61; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px;
+  background: #1c1e24; border: 1px solid rgba(255, 255, 255, .10); box-shadow: 0 18px 44px rgba(0, 0, 0, .55); color: #f5f5f7; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif; overflow-y: auto; }
+.copilot[hidden] { display: none; }
+.copilot header { display: flex; justify-content: space-between; align-items: center; } .copilot header b { font-size: 16px; }
+.copilot-x { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .10); background: rgba(255, 255, 255, .06); color: #f5f5f7; font-size: 20px; line-height: 1; cursor: pointer; }
+.copilot-note { margin: 0; font-size: 12px; color: #98989d; }
+.copilot-asks { display: flex; flex-direction: column; gap: 6px; }
+.copilot-asks button, .copilot-act { min-height: 44px; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .10); background: rgba(255, 255, 255, .10); color: #f5f5f7; font: 600 14px/1.3 inherit; cursor: pointer; text-decoration: none; display: block; }
+.copilot-asks button:hover, .copilot-act:hover { background: rgba(255, 255, 255, .14); border-color:rgba(255,255,255,.20); }
+.copilot-row { display: flex; gap: 6px; } .copilot-row input { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .10); background: rgba(255, 255, 255, .06); color: #f5f5f7; font: inherit; }
+.copilot-row button { min-height: 44px; padding: 8px 16px; border-radius: 12px; border: 0; background: #0a84ff; color: #fff; font-weight: 700; cursor: pointer; }
+.copilot-out { display: flex; flex-direction: column; gap: 8px; } .copilot-out p { margin: 0; }
+.copilot-q { font-weight: 700; color: #98989d; } .copilot-a { font-size: 15px; } .copilot-src, .copilot-wait { font-size: 12px; color: #98989d; }
+body:has(#demo:not([hidden])) .copilot-tab, body:has(#sheet:not([hidden])) .copilot-tab { display: none; }
+@media print { .copilot, .copilot-tab { display: none !important; } }
+.copilot-tab[hidden] { display: none; }
+
+.copilot { background:rgba(34,36,42,.88); backdrop-filter:blur(24px) saturate(180%); -webkit-backdrop-filter:blur(24px) saturate(180%); box-shadow:inset 0 1px 0 #ffffff0f,0 22px 54px #0009; }
+.evidence-page .copilot-tab { display:none; }
+/* Console drawer sits above its footer trigger; the start/evidence positioning stays intact. */
+body:has(.shell):not(:has(#start:not([hidden]))) .copilot { bottom:64px; }
+/* Expanded floor hides the footer, so reuse the one existing trigger there. */
+body.expanded:not(:has(#start:not([hidden]),#demo:not([hidden]),#sheet:not([hidden]))) #copilotTab:not([hidden]) { display:block; top:auto; bottom:16px; right:16px; transform:none; border:1px solid rgba(255,255,255,.14); border-radius:12px; min-height:44px; }
+.copilot :is(button,input,a):focus-visible { outline:2px solid #0a84ff; outline-offset:2px; }
+.copilot-asks button,.copilot-act,.copilot-x { transition:background-color 150ms ease,border-color 150ms ease; }
+@media (max-width:1099px) {
+  body:has(.shell):not(:has(#start:not([hidden]))) .copilot { top:12px; bottom:12px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .copilot-asks button,.copilot-act,.copilot-x { transition:none; }
+}

@@ -42,7 +42,7 @@ export function filterRoomIndex(list, zones, active, ru, incident) {
   if (!active) return;
   const [input, count] = filter.children;
   if (input.dataset.incident !== incident) { input.value = ''; input.dataset.incident = incident; }
-  input.placeholder = ru ? 'Найти по названию или номеру' : 'Find by room name or number';
+  input.placeholder = ru ? 'Nach Raumname oder Nummer suchen' : 'Find by room name or number';
   input.setAttribute('aria-label',input.placeholder);
   const normalise = s => s.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
   function apply() {
@@ -54,7 +54,7 @@ export function filterRoomIndex(list, zones, active, ru, incident) {
       row.hidden = !!search && !fields.some(s => normalise(s).includes(search));
       if (!row.hidden) shown++;
     });
-    count.textContent = search ? (ru ? 'Найдено: ' : 'Matches: ') + shown : '';
+    count.textContent = search ? (ru ? 'Treffer: ' : 'Matches: ') + shown : '';
   }
   input.oninput = apply; apply();
 }

@@ -76,6 +76,16 @@ const J = async (m, u, b) => (await fetch(B + u, { method: m, headers: { 'Conten
   await pr.screenshot({ path: `${OUT}/receiver-390x844-3-situation.png` });
   const s3 = await pr.evaluate(() => document.getElementById('rxSteps').textContent);
   note('receiver Situation: verified signed snapshot, received/issued time, sector counts, "details may be incomplete" (payload fed to the receiver\'s own scan handler)', /verified on this phone/i.test(s3) && /of 16 sectors/.test(s3) && /incomplete/i.test(s3), { s3: s3.slice(0, 200) });
+  const de = await b.newPage(); de.on('pageerror', (e) => errs.push('de:' + e.message));
+  await de.setViewport({ width:390, height:844, isMobile:true, hasTouch:true, deviceScaleFactor:2 });
+  await de.goto(`${RX}/ptt#t=${tok.token}`, { waitUntil:'domcontentloaded' });
+  await poll(() => de.evaluate(() => /Connected locally/.test(document.getElementById('conn').textContent)));
+  await de.click('#language'); await de.waitForFunction(() => document.documentElement.lang === 'de');
+  const german = await de.evaluate(() => ({ locale:document.documentElement.lang, label:document.getElementById('holdLabel').textContent,
+    helpVisible:document.getElementById('sos').getBoundingClientRect().bottom <= innerHeight, overflow:document.scrollingElement.scrollWidth > innerWidth + 1,
+    ruChoice:[...document.querySelectorAll('button')].some((button) => button.textContent.trim() === 'RU') }));
+  note('390×844 German UI: real DE locale, translated talk action, help visible, no overflow or Russian language choice', german.locale === 'de' && /Halten und sprechen/.test(german.label) && german.helpVisible && !german.overflow && !german.ruChoice, german);
+  await de.screenshot({ path:`${OUT}/radio-390x844-de.png` }); await de.close();
   note('no page errors', errs.length === 0, errs.slice(0, 3));
   await b.close(); console.log(`phone acceptance: ${R.filter((x) => x.ok).length}/${R.length} passed`); fs.writeFileSync(`${OUT}/results.json`, JSON.stringify(R, null, 1));
 })().catch((e) => { console.error('FATAL', e); process.exit(1); });

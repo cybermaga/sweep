@@ -15,3 +15,5 @@ __pycache__/
 patches/
 prototypes/out/
 .venv/
+# Local training handoffs and seed datasets; publish only the lightweight distil/ metadata.
+docs/distil/

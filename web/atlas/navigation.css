@@ -1,5 +1,4 @@
-.route-strip, .start-nav { display: flex; align-items: center; gap: 12px; }
-.route-strip { flex: none; padding: 0 clamp(14px, 1.6vw, 28px); }
+.start-nav { display: flex; align-items: center; gap: 12px; }
 .route-back, .route-language, .paper-sheet header button[data-close] {
   font: 650 13px/1.2 var(--sans); color: var(--ink); min-height: 40px; padding: 7px 0; text-align: left;
 }
@@ -7,17 +6,10 @@
 .paper-sheet header { position: sticky; top: -16px; background: var(--paper2); z-index: 2; }
 .paper-sheet header button[data-close] { white-space: nowrap; margin-left: 12px; }
 .start-nav { margin-bottom: 16px; }
-.floor-guide { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 14px; margin: 3px 0 5px; }
-.floor-guide p { margin: 0; max-width: 58ch; font: 500 13px/1.4 var(--sans); }
-.floor-guide button { color: var(--red); font-size: 13px; font-weight: 650; padding: 5px 0; text-decoration: underline; text-underline-offset: 3px; }
 #readRoom { display: none; margin-left: 16px; }
 @media(max-width:900px) { #readRoom:not([hidden]) { display: inline-block; } }
 @media(max-width:560px) {
-  .route-strip { min-height: 44px; }
-  .route-strip .mobile-brand { flex: 1; display: flex; gap: 10px; justify-content: center; align-items: center; padding: 0; font-size: 20px; }
-  .route-strip .mobile-brand b { display: none; }
   .route-back, .route-language, .paper-sheet header button[data-close] { min-height: 44px; }
-  .floor-guide button { min-height: 36px; }
 }
 
 .entry-status { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 0 1rem; padding: .8rem 1rem; border-inline-start: 3px solid #a95412; background: #fff4d9; color: #402d13; }

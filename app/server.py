@@ -8,6 +8,7 @@ import json
 import mimetypes
 import os
 import re
+import threading
 import subprocess
 import sys
 import time
@@ -31,6 +32,7 @@ from app.aikido_cloud import AikidoCloud  # noqa: E402
 from app import gemini_drill as GDRILL  # noqa: E402
 from app import guidance as GUIDE  # noqa: E402
 from app import distil_status as DISTIL  # noqa: E402
+from app import landmarks as LANDMARKS  # noqa: E402
 from app import manifest as MF  # noqa: E402
 from app.gradium_cloud import GradiumCloud  # noqa: E402
 from app.service import ApiError, Service  # noqa: E402
@@ -68,6 +70,7 @@ SERVICE = Service(STORE, qwen_extract=(QWEN.extract if QWEN else None), tts=TTS,
 SIGNER = Signer(DATA / "keys")
 from app import plan_import as PI  # noqa: E402
 PLANS = PI.Drafts(DATA)
+LANDMARKS.configure(DATA, PLANS.geometry)
 from app import demo as DEMOM  # noqa: E402
 DEMO = DEMOM.Demo(SERVICE, SIGNER, DATA, TTS, transfer=lambda u, op: __import__("app.transfer", fromlist=["build"]).build(SERVICE, SIGNER, u, op))
 if os.environ.get("SWEEP_VISION_WARMUP", "1") == "1":
@@ -121,12 +124,12 @@ def stack_status() -> dict:
          **DISTIL.status(model_label())},
         {"partner": "ClickHouse", "node": "Immutable audit & OLAP", "tech": "chDB embedded MergeTree", "state": "ready", "detail": CH_CLOUD.status()["mode"]},
         {"partner": "Gradium", "node": "Hands-free voice readback", "tech": "Phonon 31M local + Gradium API (optional)",
-         "state": TTS.state if TTS else "off", "detail": (TTS.detail if TTS else "disabled") + " · cloud: " + GRADIUM.status()["detail"]},
-        {"partner": "F13", "node": "Vector drill sheet after the drill · Day-0 plan SVG import (API-gated, outside incidents)", "tech": "local deterministic SVG renderer + F13 API (optional)",
-         **F13.status()},
+         "state": TTS.state if TTS else "off", "detail": "Phonon 31M q8, 24 kHz on-device voice (active)" if TTS and TTS.state == "ready" else (TTS.detail if TTS else "Local voice unavailable")},
         {"partner": "Aikido Security", "node": "External security scan of the repository", "tech": "Aikido report / public API receipt",
          **AIKIDO.status(), "internal": "SWEEP's own checks (scripts/security-check.py: CSP + headers, typed SQL, quote verifier, CRC-16) are separate internal tests"},
-    ], "benchmarks": bench, "clickhouse_cloud": CH_CLOUD.status(), "gradium_cloud": GRADIUM.status(), "gemini": FP.gemini_status(), "f13": F13.status(), "aikido": AIKIDO.status(), "distil": DISTIL.status(model_label())}
+    ], "built_in": [{"name": "SWEEP", "node": "Deterministic vector floor sheet (.svg)", "tech": "Local SVG renderer · SHA-256 digest",
+                      "state": "ready", "detail": "Built into SWEEP; not a partner integration. The SVG has its own SHA-256 digest; record signatures cover JSON, not SVG bytes."}],
+       "benchmarks": bench, "clickhouse_cloud": CH_CLOUD.status(), "gradium_cloud": GRADIUM.status(), "gemini": FP.gemini_status(), "aikido": AIKIDO.status(), "distil": DISTIL.status(model_label())}
 
 
 def lan_ip() -> str | None:
@@ -361,9 +364,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write(body)
             except (BrokenPipeError, ConnectionResetError):   # the browser closed the tab / aborted a fetch: not a server error
                 self.close_connection = True
+        return status  # A matched subroute has already written its complete HTTP response.
 
     def _json(self, status: int, obj, extra: dict | None = None):
-        self._send(status, json.dumps(obj, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8", extra)
+        return self._send(status, json.dumps(obj, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8", extra)
 
     def _err(self, status: int, msg: str):
         self._json(status, {"error": msg})
@@ -408,6 +412,17 @@ class Handler(BaseHTTPRequestHandler):
                 data = _ib(lambda: SERVICE.inbox.audio_bytes(p.split("/")[3]))
                 self.send_response(200); self.send_header("Content-Type", "audio/wav"); self.send_header("Content-Length", str(len(data)))
                 self.send_header("Cache-Control", "no-store"); self.end_headers(); self.wfile.write(data); return
+            mph = re.fullmatch(r"/api/inbox/([a-z0-9-]{4,40})/photo", p)
+            if mph or p == "/api/landmarks":                         # coordinator-only, loopback-only: a report's room photo and the room landmarks
+                if self.headers.get("X-Sweep-Proxy") or self.client_address[0] not in ("127.0.0.1", "::1"):
+                    raise ApiError(403, "coordinator-only")
+                if mph:
+                    data = _ib(lambda: SERVICE.inbox.photo_bytes(mph.group(1)))
+                    self.send_response(200); self.send_header("Content-Type", "image/jpeg"); self.send_header("Content-Length", str(len(data)))
+                    self.send_header("Cache-Control", "no-store"); self.send_header("X-Content-Type-Options", "nosniff")
+                    self.send_header("Content-Security-Policy", "default-src 'none'"); self.end_headers(); self.wfile.write(data); return
+                s = SERVICE.get_session(q.get("session_uuid")); mine = LANDMARKS.custom(s.manifest.get("site_id", "")); auto = LANDMARKS.auto(s.manifest, PLANS.geometry(s.sha))
+                return self._json(200, {"site_id": s.manifest.get("site_id"), "zones": [{"slot": z["slot"], "name": z["name"], "auto": auto.get(z["slot"], []), "custom": mine.get(z["id"], [])} for z in s.manifest["zones"]]}, {"Cache-Control": "no-store"})
             if p == "/api/checkins":
                 if self.headers.get("X-Sweep-Proxy") or self.client_address[0] not in ("127.0.0.1", "::1"):
                     raise ApiError(403, "coordinator-only")
@@ -493,7 +508,7 @@ class Handler(BaseHTTPRequestHandler):
                 gp = ROOT / "manifests/geometry" / f"{sha}.json"
                 geo = json.loads(gp.read_text()) if gp.is_file() else None
                 svg = F13C.render_drill_svg(st["manifest"], geo, st["zones_state"],
-                                            {"op_rev": st["op_rev"], "manifest_sha256": sha, "at": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())})
+                                            {"op_rev": st["op_rev"], "manifest_sha256": sha})
                 extra = {"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox"}
                 if q.get("download") == "1":
                     extra["Content-Disposition"] = f'attachment; filename="sweep-floor-{st["manifest"]["site_id"]}-op{st["op_rev"]}.svg"'
@@ -603,6 +618,20 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, PUSH.send_all({"title": "🚨 DELTA CAMPUS ALARM" if s.manifest["site_id"] == "delta-campus-12" else f"🚨 {s.manifest['name']} ALARM",
                                                   "body": "Tap to open your offline escape route", "site_id": s.manifest["site_id"],
                                                   "manifest_sha256": s.sha}))
+        if p == "/api/landmarks" or re.fullmatch(r"/api/inbox/[a-z0-9-]{4,40}/(locate|message)", p):   # coordinator-only (loopback is enforced above)
+            if self.headers.get("X-Sweep-Proxy"):
+                raise ApiError(403, "coordinator-only")
+            b = self._json_body()
+            if not isinstance(b, dict):
+                raise ApiError(400, "JSON object required")
+            if p == "/api/landmarks":
+                s = SERVICE.get_session(b.get("session_uuid")); z = next((z for z in s.manifest["zones"] if z["slot"] == b.get("slot")), None)
+                if z is None:
+                    raise ApiError(422, "slot must be a room on this floor")
+                return self._json(200, {"slot": z["slot"], "custom": LANDMARKS.save(s.manifest.get("site_id", ""), z["id"], b.get("words"))})
+            if p.endswith("/message"):
+                return self._json(200, _ib(lambda: SERVICE.inbox.message(p.split("/")[3], b.get("text"))))
+            return self._json(200, _ib(lambda: SERVICE.inbox.locate(p.split("/")[3], b.get("slot"))))
         if p == "/api/dispatch-tts":            # spoken rescue dispatch prompt (local Gradium Phonon voice)
             b = self._json_body(); text = b.get("text") if isinstance(b, dict) else None
             if not isinstance(text, str) or not (1 <= len(text) <= 200):
@@ -737,13 +766,44 @@ class Handler(BaseHTTPRequestHandler):
                     b = json.loads(self._body(limit=256))
                 except (UnicodeDecodeError, ValueError):
                     raise ApiError(400, "malformed JSON") from None
-                if not isinstance(b, dict) or not set(b) <= {"slot", "lang"} or type(b.get("slot")) is not int or b.get("lang", "en") not in ("en", "ru"):
-                    raise ApiError(400, 'body must be {"slot": <int>, "lang": "en"|"ru"}')
+                if not isinstance(b, dict) or not set(b) <= {"slot", "lang"} or type(b.get("slot")) is not int or b.get("lang", "en") not in ("en", "de", "ru"):
+                    raise ApiError(400, 'body must be {"slot": <int>, "lang": "en"|"de"|"ru"}')
                 sess = SERVICE.get_session(auth["session_uuid"])
                 try:
                     return self._json(200, GUIDE.build(SERVICE, sess, b["slot"], b.get("lang", "en"), auth.get("role", "occupant")), {"Cache-Control": "no-store"})
                 except ValueError as e:
                     raise ApiError(422, str(e)) from None
+            if p == "/api/field/photo":            # the speaker's own room photo for the coordinator (JPEG re-encoded on the phone, ≤ 600 KB)
+                auth = _ib(lambda: SERVICE.inbox.auth(self.headers.get("X-Field-Token")))
+                if self.headers.get_content_type() != "image/jpeg":
+                    raise ApiError(415, "photo must be image/jpeg")
+                data = self._body(limit=620_000)
+                return self._json(200, _ib(lambda: SERVICE.inbox.attach_photo(auth, self.headers.get("X-Report-Id"), data)), {"Cache-Control": "no-store"})
+            if p == "/api/field/readback-audio":   # the read-back question spoken by the local Phonon voice, for the speaker's own report only
+                auth = _ib(lambda: SERVICE.inbox.auth(self.headers.get("X-Field-Token")))
+                try:
+                    b = json.loads(self._body(limit=512))
+                except (UnicodeDecodeError, ValueError):
+                    raise ApiError(400, "malformed JSON") from None
+                if not isinstance(b, dict) or not isinstance(b.get("report_id"), str):
+                    raise ApiError(400, "report_id required")
+                mine = _ib(lambda: SERVICE.inbox.mine(auth, b["report_id"]))          # same token + same device check as /api/field/mine
+                if b.get("what") == "coordinator":                                      # the coordinator's fixed message for this report
+                    text = (mine.get("coordinator") or {}).get("text") or ""
+                else:
+                    text = (((mine.get("speaker") or {}).get("readback") or {}).get("text") or "") if mine.get("ready") else ""
+                if not text:
+                    raise ApiError(409, "nothing to speak for this report yet")
+                if TTS is None or re.search(r"[\u0400-\u04FF]", text):                      # English-only Phonon: Cyrillic stays as clear on-screen text
+                    return self._json(200, {"state": "off"}, {"Cache-Control": "no-store"})
+                import base64, hashlib
+                spoken = text[:240]
+                key = "rb-" + hashlib.sha256(spoken.encode()).hexdigest()[:20]
+                TTS.enqueue(key, spoken)
+                state, _detail, wav = TTS.lookup(key)
+                if state == "ready" and wav.is_file() and wav.stat().st_size <= 1_500_000:
+                    return self._json(200, {"state": "ready", "wav_b64": base64.b64encode(wav.read_bytes()).decode("ascii")}, {"Cache-Control": "no-store"})
+                return self._json(200, {"state": "pending" if state == "pending" else "off"}, {"Cache-Control": "no-store"})
             if p in ("/api/field/mine", "/api/field/answer"):   # the speaker's own read-back (token + same device only)
                 auth = _ib(lambda: SERVICE.inbox.auth(self.headers.get("X-Field-Token")))
                 try:
@@ -906,9 +966,16 @@ class Handler(BaseHTTPRequestHandler):
                     b = json.loads(self._body(limit=16_384).decode("utf-8") or "{}")
                 except ValueError:
                     raise ApiError(400, "invalid JSON body") from None
+                from app import assistant as AS
+                if isinstance(b, dict) and (b.get("page") in AS.PAGES) and (b["page"] == "evidence" or b.get("intent") is not None or not isinstance(b.get("session_uuid"), str)):
+                    q = b.get("question")                            # page-aware copilot: fixed intents, or a platform question without an incident
+                    if b.get("intent") is None and (not isinstance(q, str) or not 1 <= len(q.strip()) <= 600):
+                        raise ApiError(422, "question must be 1..600 chars")
+                    if b.get("intent") is not None and not isinstance(b["intent"], str):
+                        raise ApiError(422, "intent must be a string")
+                    return self._json(200, AS.page_answer(SERVICE, b.get("session_uuid"), b["page"], b.get("intent"), q, health(), lang=b.get("lang", "en")), {"Cache-Control": "no-store"})
                 if not isinstance(b, dict) or not isinstance(b.get("session_uuid"), str):
                     raise ApiError(400, "session_uuid is required")
-                from app import assistant as AS
                 at = b.get("at")
                 if at is not None and not (isinstance(at, int) and not isinstance(at, bool) and at >= 0):
                     raise ApiError(400, "at must be a non-negative op_rev integer")
@@ -993,8 +1060,36 @@ class ConsoleHTTPServer(ThreadingHTTPServer):
     request_queue_size = 256
 
 
+def warm_demo_voices():
+    """Synthesize the 60-second demo's spoken lines once, in the background, when the local voice is ready — so pressing the demo
+    plays at once instead of waiting for synthesis. Same cache key as /api/dispatch-tts. Lines are read from the demo script itself."""
+    if TTS is None:
+        return
+    def run():
+        import hashlib, time as _t
+        for _ in range(600):                                   # up to 10 minutes for Phonon to load
+            if TTS.state != "loading":
+                break
+            _t.sleep(1)
+        if TTS.state != "ready":
+            return
+        try:
+            src = (WEB / "atlas" / "demo.js").read_text(encoding="utf-8")
+        except OSError:
+            return
+        lines = re.findall(r"^\s*[a-z][a-z0-9]*: \[\d+, '[a-z]+', '((?:[^'\\]|\\.)+)'\]", src, flags=re.M)
+        lines += re.findall(r"^const OPEN_LINE = '((?:[^'\\]|\\.)+)';", src, flags=re.M)
+        from app import drill as DR
+        lines += [DR.PENDING, DR.PENDING_DISPLAY, "I understood: Babylon A.1: door locked, could not enter, needs a recheck. Is that right?"]
+        for text in dict.fromkeys(x.replace("\\'", "'") for x in lines):
+            if 1 <= len(text) <= 200:
+                TTS.enqueue("dispatch-" + hashlib.sha256(text.encode()).hexdigest()[:16], text)
+    threading.Thread(target=run, name="demo-voices", daemon=True).start()
+
+
 def main():
     warm_static()
+    warm_demo_voices()
     srv = ConsoleHTTPServer(("127.0.0.1", PORT), Handler)
     srv.daemon_threads = True
     print(f"SWEEP console on http://127.0.0.1:{PORT}  data={DATA}  ml={'off' if NO_ML else 'on'}", flush=True)

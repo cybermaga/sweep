@@ -5,7 +5,7 @@ import { renderPlan2d, setPlanScale } from '/atlas/plan2d.js';
 import { roomIdentity, labelWidth, overlaps, filterRoomIndex } from '/atlas/room-labels.js';
 import { t, esc, lang, setLang, localTime as fmtTime } from '/atlas/i18n.js';
 import * as SH from '/atlas/sheets.js';
-import { buildRadioQueue, radioFacts, renderRadioQueue } from '/atlas/radio-queue.js';
+import { buildRadioQueue, radioFacts, renderRadioQueue, reportReviewState } from '/atlas/radio-queue.js';
 import { openPrepare } from '/atlas/importer.js';
 import { initInfoTips } from '/atlas/info-tips.js';
 
@@ -20,8 +20,8 @@ export async function api(path, opts = {}) {
 const S = { u: null, sess: null, manifest: null, geo: null, v: null, live: null, inbox: [], radio: buildRadioQueue([]), queueOpen: new Set(), detailOpen: new Set(), inboxUpdated: null, inboxStale: false, tl: [], replay: null, view: 'building', tab: 'queue',
   selRoom: null, selReport: null, scene: null, preview: null, expanded: false, firstHint: true, poll: null, busy: false, gen: 0 };
 let resumeSession = null;
-const local = (en, ru) => lang() === 'ru' ? ru : en;
-window.__atlas = { S, api, ready: false, ctx_render: () => renderAll() };
+const local = (en, ru) => lang() === 'de' ? ru : en;
+window.__atlas = { S, api, ready: false, selectRoom, ctx_render: () => renderAll() };
 try { history.scrollRestoration = 'manual'; } catch { /* the console always opens at the top */ }
 try { document.body.dataset.world = localStorage.getItem('sweep.atlas.world') || 'hologram'; } catch { document.body.dataset.world = 'hologram'; }
 const ctx = { S, api, $, toast, refresh: () => refresh(true), openIncident, render: () => renderAll(), selectRoom, startScreen: () => showStart() };
@@ -35,24 +35,28 @@ function chrome() {
   document.documentElement.lang = lang();
   safeFill($('railText'), t('railText'));
   $('railTeam').textContent = t('team'); $('railTech').textContent = t('tech');
-  $('langEn').setAttribute('aria-pressed', String(lang() === 'en')); $('langRu').setAttribute('aria-pressed', String(lang() === 'ru'));
-  safeFill($('recordBtn'), `<span aria-hidden="true">✎</span> ${esc(t('record'))}`); safeFill($('shareBtn'), `<span aria-hidden="true">▦</span> ${esc(local('Share the map', 'Передать карту'))}`);
-  safeFill($('radioBtn'), `<span aria-hidden="true">((·))</span> ${esc(local('Connect a field radio', 'Подключить рацию'))}`);
-  $('demoLaunch').textContent = local('▶ 60-second demo', '▶ Демо · 60 секунд');
-  $('toolRadio').textContent = local('Radio', 'Рация');
-  $('toolInstr').textContent = local('Instructions', 'Инструкции');
-  $('toolAI').textContent = local('Offline AI', 'Офлайн-ИИ');
-  $('incMenuLabel').textContent = local('Incidents', 'Инциденты');
-  $('toolHome').textContent = local('All incidents', 'Все инциденты');
-  $('floorUse').textContent = local('Select a room to see its reports. Check the quoted words and press Apply to update the map.', 'Выберите комнату, чтобы увидеть доклады. Сверьте цитату и нажмите «Применить», чтобы обновить карту.');
-  $('floorHelp').textContent = local('Map guide', 'Как читать план');
-  $('floorTech').textContent = local('How it works · technologies', 'Технологии по этапам');
+  $('langEn').setAttribute('aria-pressed', String(lang() === 'en')); $('langRu').textContent = 'DE'; $('langRu').setAttribute('aria-pressed', String(lang() === 'de'));
+  safeFill($('recordBtn'), `<span aria-hidden="true">✎</span> ${esc(t('record'))}`); safeFill($('shareBtn'), `<span aria-hidden="true">✈</span> ${esc(local('Share the map', 'Karte teilen'))}`);
+  safeFill($('radioBtn'), `<span aria-hidden="true">((·))</span> ${esc(local('Connect a field radio', 'Funkgerät verbinden'))}`);
+  $('demoLaunch').textContent = local('▶ Product demo', '▶ Produktdemo');
+  $('toolRadio').textContent = local('📱 iPhone radio · scan QR', '📱 iPhone-Funk · QR scannen'); $('toolRadio').title = 'Shows the one QR code a phone scans to become a field radio';
+  $('toolInstr').textContent = local('Instructions', 'Anleitung');
+  $('toolAI').textContent = `✦ ${local('Offline AI', 'Offline-KI')}`;
+  $('moreLabel').textContent = local('More ▾', 'Mehr ▾');
+  { const cm = $('camMore'); cm.title = local('Rotate, tilt, focus (or drag the model)', 'Drehen, neigen, fokussieren (oder Modell ziehen)'); cm.setAttribute('aria-label', cm.title); }
+  { const nb = $('navBack'); nb.title = ''; }
+  $('incMenuLabel').textContent = local('Incidents', 'Vorfälle');
+  $('toolHome').textContent = local('All incidents', 'Alle Vorfälle');
+  $('floorUse').textContent = local('Select a room to see its reports. Check the quoted words and press Apply to update the map.', 'Raum auswählen, Meldung und Zitat prüfen. „Übernehmen“ aktualisiert die Karte.');
+  $('floorHelp').textContent = local('Map guide', 'Kartenhilfe');
+  $('floorTech').textContent = local('How it works · technologies', 'So funktioniert es');
   const atFloor = !S.expanded && S.replay == null && (S.view === 'building' || (!S.scene && S.view === 'rooms')) && S.selRoom == null && S.selReport == null;
-  $('navBack').textContent = atFloor ? local('← Back to start', '← Назад к началу') : local('← Back to floor', '← Назад к этажу');
-  $('routeLanguage').textContent = lang() === 'ru' ? 'EN' : 'RU';
-  $('routeLanguage').ariaLabel = local('Switch to Russian', 'Переключить на английский');
-  $('toolFinish').textContent = lang() === 'ru' ? 'Проверить и завершить' : 'Review & finish';
-  $('toolCompliance').textContent = lang() === 'ru' ? 'Соответствие' : 'Compliance';
+  $('navBack').textContent = atFloor ? local('← Back to start', '← Zum Start') : local('← Back to floor', '← Zur Etage');
+  $('navBack').setAttribute('aria-label', $('navBack').textContent.replace(/^← /, ''));
+  $('routeLanguage').textContent = lang() === 'de' ? 'EN' : 'DE';
+  $('routeLanguage').ariaLabel = local('Switch to German', 'Zu Englisch wechseln');
+  $('toolFinish').textContent = lang() === 'de' ? 'Prüfen & abschließen' : 'Review & finish';
+  $('toolCompliance').textContent = local('🛡 Audit & Legal Pack', '🛡 Prüf- & Rechtspaket');
   $('toolPrepare').textContent = t('prepare'); $('toolDrill').textContent = t('drill');
   $('vBuilding').textContent = t('building'); $('vRooms').textContent = t('roomsView'); $('vSource').textContent = t('source'); $('vReplay').textContent = t('replay');
   $('tQueue').textContent = t('queue'); $('tRooms').textContent = t('roomIndex'); $('tAct').textContent = t('activity');
@@ -166,78 +170,51 @@ function buildScene() {
   if (S.scene) { S.scene.destroy(); S.scene = null; }
   const host = $('stage');
   if (webglAvailable()) {
-    S.scene = createCutaway(host, S.manifest, S.geo, { onRoom: (slot) => selectRoom(slot, true), onFrame: placeOverlay, onOrbit: () => hideHint() });
+    S.scene = createCutaway(host, S.manifest, S.geo, { onRoom: (slot) => selectRoom(slot, true), onFrame: placeOverlay, onOrbit: () => hideHint(), onContextLost: useRoomPlan,
+      isVisible: () => $('start').hidden && !document.body.classList.contains('demo-open') && S.view === 'building' });
   }
   $('glNote').hidden = !!S.scene;
-  if (!S.scene) { $('glNote').textContent = '2D plan · WebGL is unavailable in this browser, so the 3D building is replaced by this named top-down plan.'; if (S.view === 'building') S.view = 'rooms'; }
+  if (!S.scene) showPlanNotice();
   const seen = (() => { try { return localStorage.getItem('sweep.atlas.hint') === '1'; } catch { return false; } })();
   $('hint').hidden = seen || !S.scene; $('hint').textContent = t('drag');
-  immersiveInsets();
+  stageInsets();
   window.__atlas.scene = S.scene; window.__atlas.ready = true;
 }
-// full-screen 3D (≥1100 px): the building avoids the floating panels — top bars, the report column on the right, the bottom dock
-const immersive = () => window.matchMedia('(min-width: 1100px)').matches;
-// Reference layout (≥1100 px): existing controls are MOVED (ids and handlers kept) into three top pills, a sub-row of incident types,
-// a bottom dock of quick actions and a vertical camera rail; on narrow screens every node returns to its original place.
-const SPMOVE = [['#navBack', 'spBrand'], ['.studio-brand', 'spId'], ['#netBadge', 'spBrand'], ['.floor-info', 'spSub'], ['.world-switch', 'spWorld'], ['#metrics', 'spCounts'], ['#routeLanguage', 'spCounts'],
-  ['#regimes', 'spSub'], ['#regimeLine', 'spSub'], ['#toolRadio', 'spDock'], ['#toolAI', 'spDock'], ['#toolShare', 'spDock'], ['#toolFinish', 'spDock'], ['#toolCompliance', 'spDock'],
-  ['#toolPrepare', 'spMoreList'], ['#toolInstr', 'spMoreList'], ['#railTeam', 'spMoreList'], ['#recordBtn', 'spMoreList'], ['#incidentMenu', 'spMoreList'], ['#mapTools', 'spRail']];
-const spHome = new Map();
-function spatialLayout(on) {
-  let root = document.getElementById('spTop');
-  if (on && !root) {
-    const mk = (id, cls, parent) => { const e = document.createElement('div'); e.id = id; e.className = cls; parent.append(e); return e; };
-    root = mk('spTop', 'sp-top', document.body);
-    mk('spBrand', 'sp-pill sp-brand', root); mk('spWorld', 'sp-pill sp-world', root); mk('spCounts', 'sp-pill sp-counts', root);
-    mk('spSub', 'sp-sub', document.body); mk('spDock', 'sp-pill sp-dock', document.body); mk('spRail', 'sp-rail', document.body);
-    // one dock: five primary actions + "More ▾" (secondary actions keep their ids, only their place changes)
-    const more = document.createElement('details'); more.id = 'spMore'; more.className = 'sp-more';
-    const sum = document.createElement('summary'); sum.id = 'spMoreLabel'; more.append(sum);
-    const list = document.createElement('div'); list.id = 'spMoreList'; list.className = 'sp-more-list'; more.append(list);
-    document.getElementById('spDock').append(more);
-    document.addEventListener('pointerdown', (e) => { if (more.open && !more.contains(e.target)) more.open = false; }, true);
-    const fit = document.createElement('button'); fit.type = 'button'; fit.id = 'spFit'; fit.onclick = () => { more.open = false; cam('fit'); }; list.append(fit);
-    // camera: zoom, fit and expand stay visible; rotate / tilt / focus fold behind one button (the model still orbits by mouse and trackpad)
-    const tools = document.getElementById('mapTools');
-    if (tools && !document.getElementById('camMore')) {
-      const cm = document.createElement('button'); cm.type = 'button'; cm.id = 'camMore'; cm.className = 'map-tool cam-more'; cm.setAttribute('aria-expanded', 'false');
-      cm.onclick = () => { const open = !tools.classList.contains('cam-open'); tools.classList.toggle('cam-open', open); cm.setAttribute('aria-expanded', String(open)); };
-      tools.querySelector('.zoom-box')?.after(cm);
-    }
-    const idb = document.createElement('div'); idb.id = 'spId'; idb.className = 'sp-id'; document.getElementById('spBrand').append(idb);
-    const venue = document.createElement('span'); venue.id = 'spVenue'; venue.className = 'sp-venue'; idb.after(venue); venue.remove(); idb.append(venue);
-  }
-  for (const [sel, dest] of SPMOVE) {
-    const node = document.querySelector(sel); if (!node) continue;
-    if (!spHome.has(sel)) { const mark = document.createComment('home ' + sel); node.before(mark); spHome.set(sel, mark); }
-    if (on) { const d = document.getElementById(dest); if (node.parentElement !== d) d.append(node); }
-    else { const mark = spHome.get(sel); if (mark && node.previousSibling !== mark) mark.after(node); }
-  }
-  const moreBox = document.getElementById('spMore'); if (on && moreBox) document.getElementById('spDock').append(moreBox);   // "More ▾" stays last
-  if (root) for (const id of ['spTop', 'spSub', 'spDock', 'spRail']) { const e = document.getElementById(id); if (e) e.hidden = !on; }
-  if (on) {
-    const venue = document.getElementById('spVenue'); if (venue && S.manifest) venue.textContent = `${(S.manifest.name || '').split('—')[0].trim()} · ${S.manifest.zones.length} ${local('rooms', 'помещений')}`;
-    const fit = document.getElementById('spFit'); if (fit) safeFill(fit, `🏢 ${esc(local('Whole floor', 'Весь этаж'))}`);
-    const nb = document.getElementById('navBack'); if (nb) { nb.title = nb.textContent.trim(); nb.setAttribute('aria-label', nb.title); }
-    const tr = document.getElementById('toolRadio'); if (tr) safeFill(tr, `🎙 ${esc(local('iPhone radio', 'Рация iPhone'))}`);
-    const sb = document.getElementById('shareBtn'); if (sb) safeFill(sb, `✈ ${esc(local('Share the map', 'Передать карту'))}`);
-    const ai = document.getElementById('toolAI'); if (ai) safeFill(ai, `✦ ${esc(local('Offline AI', 'Офлайн-ИИ'))}`);
-    const ml = document.getElementById('spMoreLabel'); if (ml) ml.textContent = local('More ▾', 'Ещё ▾');
-    const cm = document.getElementById('camMore'); if (cm) { cm.textContent = '🎥 ⋯'; cm.title = local('Rotate, tilt, focus (or drag the model)', 'Поворот, наклон, фокус (или тяните модель)'); cm.setAttribute('aria-label', cm.title); }
-  }
+function showPlanNotice() {
+  if (S.view === 'building') S.view = 'rooms';
+  const note = $('glNote');
+  note.hidden = false;
+  note.setAttribute('role', 'status');
+  note.textContent = local('Showing the room plan. Choose Building to retry 3D.', 'Raumplan aktiv. Gebäude wählen, um 3D erneut zu laden.');
 }
-function immersiveInsets() {
-  document.body.classList.add('immersive');
-  spatialLayout(immersive() && !!S.u);
-  const head = document.querySelector('.command-head'), bar = document.getElementById('spatialBar');
-  if (bar) bar.style.top = immersive() && head ? `${Math.round(head.getBoundingClientRect().bottom + 8)}px` : '';
+function useRoomPlan(scene) {
+  if (S.scene !== scene) return;
+  S.scene = null;
+  window.__atlas.scene = null;
+  scene.destroy();
+  showPlanNotice();
+  $('hint').hidden = true;
+  renderAll();
+}
+// The shell is a CSS grid (header · stage + report desk · footer); nothing is re-parented. The camera keeps the building clear of
+// the overlays that really cover the stage (info line, camera rail, legend/radio bar), measured against the stage rectangle itself.
+function stageInsets() {
   if (!S.scene) return;
-  const desk = document.getElementById('report-desk'), top = bar;
-  S.scene.insets = immersive()
-    ? { t: Math.round((top ? top.getBoundingClientRect().bottom : 200) + 14), r: Math.round((desk ? innerWidth - desk.getBoundingClientRect().left : 470) + 16), b: 96, l: 24 }
-    : { t: 12, r: 12, b: 16, l: 12 };
+  const st = $('stage').getBoundingClientRect(); if (st.width < 2 || st.height < 2) return;
+  const over = (id) => { const e = $(id); if (!e || e.hidden) return null; const q = e.getBoundingClientRect();
+    return q.width > 1 && q.height > 1 && q.left < st.right && q.right > st.left && q.top < st.bottom && q.bottom > st.top ? q : null; };
+  const info = over('stageInfo'), tools = over('mapTools'), tac = over('tacBar'), strip = over('techStrip');
+  const ins = { t: 12, r: 12, b: 16, l: 12 };
+  if (info) ins.t = Math.max(ins.t, Math.round(info.bottom - st.top) + 8);
+  if (tools && tools.height > tools.width) ins.l = Math.max(ins.l, Math.round(tools.right - st.left) + 8);
+  if (tac) ins.b = Math.max(ins.b, Math.round(st.bottom - tac.top) + 8);
+  if (strip) ins.b = Math.max(ins.b, Math.round(st.bottom - strip.top) + 8);
+  if (ins.t + ins.b > st.height * 0.6) { ins.t = 12; ins.b = 16; }             // a very short stage: fit the whole canvas instead
+  S.scene.insets = ins;
   S.scene.resize();
 }
+let stageSync = 0;
+function syncStage() { cancelAnimationFrame(stageSync); stageSync = requestAnimationFrame(() => { stageInsets(); placeOverlay(); }); }
 function hideHint() { if (!$('hint').hidden) { $('hint').hidden = true; try { localStorage.setItem('sweep.atlas.hint', '1'); } catch { /* */ } } }
 const zname = (slot) => (S.manifest && S.manifest.zones[slot] ? S.manifest.zones[slot].name : `#${slot}`);
 const shown = () => S.v || S.live;
@@ -270,7 +247,7 @@ function paintScene() {
 
 // ------------------------------------------------------------------ HTML labels over the model + one leader line to the report card
 function placeOverlay() {
-  drawCheckins(S);
+  drawCheckins(S); drawReportPins();
   const sc = S.scene, box = $('labels'); if (!sc || S.view !== 'building') { box.replaceChildren(); drawLeader(); return; }
   const v = shown(); if (!v) return;
   const zs = v.zones; const placed = []; const out = [];
@@ -307,17 +284,139 @@ function placeOverlay() {
     const q = sc.project(f.c[0], f.c[1], f.kind === 'lift' ? 2.2 : 0);
     const bx = { x0:q.x-32, y0:q.y-9, x1:q.x+32, y1:q.y+9 };
     if (bx.x0 < 0 || bx.y0 < 0 || bx.x1 > W || bx.y1 > H || placed.some(p => overlaps(bx,p))) continue;
-    const txt = f.kind === 'courtyard' ? (lang() === 'ru' ? 'Двор' : 'Courtyard') : f.kind === 'lift' ? (lang() === 'ru' ? 'Лифты' : 'Lifts') : (lang() === 'ru' ? 'Лестница' : 'Stairs');
+    const txt = f.kind === 'courtyard' ? (lang() === 'de' ? 'Innenhof' : 'Courtyard') : f.kind === 'lift' ? (lang() === 'de' ? 'Aufzüge' : 'Lifts') : (lang() === 'de' ? 'Treppe' : 'Stairs');
     placed.push(bx);
     out.push(`<div class="lbl arch k-${f.kind}" style="left:${q.x.toFixed(1)}px;top:${q.y.toFixed(1)}px">${esc(txt)}</div>`);
   }
   safeFill(box, out.join(''));
   drawLeader();
 }
+// Live phone pins: every report still waiting for the coordinator blinks on its room with the sender's short tag ("V1" = Visitor 1)
+// until it is reviewed; reports without a known room stack in the stage corner. A tap opens the report card.
+function phoneNo(it) {
+  if (!S.phoneMap || S.phoneMapFor !== S.inbox) { const first = new Map(); for (const x of (S.inbox || [])) { const k = x.device_id || x.callsign || '?'; const t0 = Date.parse(x.received_at || 0); if (!first.has(k) || t0 < first.get(k)) first.set(k, t0); }
+    S.phoneMap = new Map([...first].sort((p, q) => p[1] - q[1]).map(([k], n) => [k, n + 1])); S.phoneMapFor = S.inbox; }
+  return S.phoneMap.get(it.device_id || it.callsign || '?') || 0;
+}
+const senderKey = (it) => it.device_id || it.callsign || '?';
+const senderName = (it) => `Phone ${phoneNo(it)}` + (it.callsign && !/^visitor\b/i.test(it.callsign) ? ` · ${it.callsign}` : it.role === 'warden' ? ' · warden' : '');
+const senderTag = (it) => `P${phoneNo(it)}`;
+function reportSlot(it) { const f = radioFacts(it).slot; if (Number.isInteger(f)) return f; const hint = it.room_hint && it.room_hint.slot; return Number.isInteger(hint) ? hint : null; }
+function revealInspectorSelection() {
+  const card = $('card'); if (!card || !card.firstElementChild) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  card.tabIndex = -1; card.focus({ preventScroll: true });
+  card.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+  if (!reduced && card.animate) card.animate([
+    { boxShadow: '0 0 0 2px rgba(255,255,255,.3)' },
+    { boxShadow: '0 0 0 2px rgba(255,255,255,0)' }
+  ], { duration: 420, easing: 'ease-out' });
+}
+function openReport(id) { const it = (S.inbox || []).find((x) => x.id === id); if (!it) return; S.selReport = it.id; const s0 = reportSlot(it); S.selRoom = Number.isInteger(s0) ? s0 : null; S.leaderSlot = S.selRoom; renderAll(); revealInspectorSelection(); }
+// Live phone pins: one blinking pin per phone on the room of its latest open report ("P2" = Phone 2) until the coordinator has dealt
+// with it; phones without a known room stack in the stage corner. The DOM is rebuilt only when the set changes, so pins stay clickable.
+function drawReportPins() {
+  const box = $('reportPins'); if (!box) return;
+  if (!box.dataset.wired) { box.dataset.wired = '1'; box.addEventListener('click', (e) => { const b = e.target.closest('[data-rep]'); if (b) openReport(b.dataset.rep); }); }
+  const sc = S.scene; const pend = S.replay == null ? pendingItems() : [];
+  const latest = new Map(); for (const it of pend) { const k = senderKey(it); const cur = latest.get(k); if (!cur || Date.parse(it.received_at || 0) > Date.parse(cur.received_at || 0)) latest.set(k, it); }
+  const count = (it) => pend.filter((x) => senderKey(x) === senderKey(it)).length;
+  const urgent = (it) => pend.some((x) => senderKey(x) === senderKey(it) && (x.priority === 'P1' || x.requires_help_resolution));
+  const onMap = [], lost = [];
+  for (const it of latest.values()) { const s = reportSlot(it); if (s == null || !sc || S.view !== 'building') lost.push(it); else onMap.push([it, s]); }
+  const sig = JSON.stringify([onMap.map(([it, s]) => [it.id, s, count(it), urgent(it)]), lost.map((it) => [it.id, count(it), urgent(it)]), S.selReport]);
+  if (box.dataset.sig !== sig) {
+    box.dataset.sig = sig;
+    const pin = ([it, s]) => `<button type="button" class="rpin${urgent(it) ? ' p1' : ''}${S.selReport === it.id ? ' on' : ''}" data-rep="${esc(it.id)}" data-slot="${s}" title="${esc(`${senderName(it)} · ${zname(s)} · ${count(it)} open`)}"><i></i><span>📱 ${esc(senderTag(it))}${count(it) > 1 ? ` · ${count(it)}` : ''}</span></button>`;
+    safeFill(box, onMap.map(pin).join('') + (lost.length ? `<div class="rpin-lost"><b>Room not known yet</b>${lost.slice(0, 6).map((it) => `<button type="button" class="${urgent(it) ? 'p1' : ''}" data-rep="${esc(it.id)}">📱 ${esc(senderName(it))}${count(it) > 1 ? ` · ${count(it)} messages` : ''}</button>`).join('')}${lost.length > 6 ? `<span>+${lost.length - 6} more in the queue</span>` : ''}</div>` : ''));
+  }
+  if (sc) for (const b of box.querySelectorAll('.rpin')) { const q = sc.anchor(Number(b.dataset.slot), 3.4); const ok = q && q.x >= 0 && q.y >= 0 && q.x <= sc.size.w && q.y <= sc.size.h; b.hidden = !ok; if (ok) { b.style.left = `${q.x.toFixed(1)}px`; b.style.top = `${q.y.toFixed(1)}px`; } }
+}
+function messageRows(list, currentId) {
+  return list.map((x) => { const s = reportSlot(x);
+    return `<article class="th-row${x.id === currentId ? ' on' : ''}${x.priority === 'P1' ? ' p1' : ''}"><button type="button" class="th-open" data-rep="${esc(x.id)}"><b>${esc(fmtTime(x.received_at))} · ${esc(senderName(x))} · ${esc(s == null ? 'room not known' : zname(s))}</b><span>${esc(x.transcript || (x.signal ? x.signal.kind : 'voice message'))}</span><em>${esc(reportStatus(x))}</em></button>`
+      + `<div class="th-media">${x.has_audio ? `<button type="button" class="small-action" data-play="${esc(x.id)}">▶ Voice</button>` : ''}${x.has_photo ? `<button type="button" class="th-photo" data-rep="${esc(x.id)}"><img src="/api/inbox/${esc(x.id)}/photo" alt="Room photo" loading="lazy"></button>` : ''}</div></article>`; }).join('');
+}
+// Play a report's original audio. Phones often record very quietly, so the same gain the recogniser used (capped) is applied on playback.
+let playCtx = null, playSrc = null;
+async function playReport(id) {
+  const it = (S.inbox || []).find((x) => x.id === id); const gain = Math.min(16, Math.max(1, Number(it && it.transcription && it.transcription.gain) || 1));
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!playCtx) playCtx = new AC(); if (playCtx.state === 'suspended') await playCtx.resume();
+    const res = await fetch(`/api/inbox/${id}/audio`, { cache: 'no-store' }); if (!res.ok) throw new Error(`audio ${res.status}`);
+    const buf = await playCtx.decodeAudioData(await res.arrayBuffer());
+    try { if (playSrc) playSrc.stop(); } catch { /* already ended */ }
+    const g = playCtx.createGain(); g.gain.value = gain; playSrc = playCtx.createBufferSource(); playSrc.buffer = buf; playSrc.connect(g).connect(playCtx.destination); playSrc.start();
+    toast(gain > 1.5 ? `Playing the original · quiet recording, volume ×${Math.round(gain)}` : 'Playing the original');
+  } catch (er) { toast(`Audio could not play: ${er.message}`, 'err'); }
+}
+function wireMessageRows(box) {
+  box.querySelectorAll('[data-rep]').forEach((b) => { b.onclick = () => openReport(b.dataset.rep); });
+  box.querySelectorAll('[data-play]').forEach((b) => { b.onclick = () => { playReport(b.dataset.play); }; });
+}
+// Mode card: when the incident type changes, the coordinator sees at once what changes and what to do — fixed, reviewed reminders.
+const MODE_STEPS = {
+  none: ['Routine sweep', 'Every room must be checked and named. Nothing counts as clear by default.', ['Give each warden a zone: “iPhone radio · scan QR”.', 'A room turns green only after a named, read-back report and your Apply.', 'Work the “Situation now” list from the top.', 'Close with “Review & finish” for the signed record.']],
+  fire: ['Fire & smoke', 'Smoke and locked doors are separate facts. People reported inside come first.', ['Make sure the alarm is on and 112 is called.', 'No lifts. Never send anyone through a room with reported smoke.', 'Person reported inside → tell the fire brigade the room at once.', 'Unchecked rooms stay unknown — they are not empty.', 'When the brigade arrives: “Share the map” gives them the signed floor.']],
+  earthquake: ['Earthquake', 'While it shakes nobody moves. After the shaking, check before anyone walks.', ['During shaking: tell everyone “Drop, cover, hold on”. Do not evacuate.', 'After shaking: switch the phase to “Post-shaking”.', 'Ask for injuries, gas smell and blocked doors room by room.', 'Leave only through checked rooms; no lifts; meet away from the building.']],
+  shelter: ['Air alert / shelter', 'Everyone goes to the shelter now. Missing people come first.', ['Send everyone to the shelter room — do not send anyone outside.', 'Count who is in the shelter; ask phones “Are you in the shelter?”.', 'Rooms with a person reported are the priority list.', 'Stay until the official all-clear.']],
+  blackout: ['Blackout', 'Phones keep working on battery; this Mac needs power.', ['Keep the Mac on battery or a UPS; the building Wi-Fi needs power too.', 'Check lifts for trapped people first.', 'Torches, no candles. Watch the age of the last map.', 'Reports queued on phones are sent when the link returns.']],
+};
+const MODE_STEPS_DE = {
+  none: ['Kontrollgang', 'Jeden Raum einzeln prüfen. Ohne Meldung gilt kein Raum als frei.', ['Helfern Bereiche zuweisen: „iPhone-Funk · QR scannen“.', 'Ein Raum wird erst nach benannter, rückbestätigter Meldung und Ihrer Übernahme grün.', 'Die Liste „Aktuelle Lage“ von oben abarbeiten.', 'Mit „Prüfen und abschließen“ das signierte Protokoll erstellen.']],
+  fire: ['Feuer und Rauch', 'Rauch und verschlossene Türen getrennt erfassen. Gemeldete Personen haben Vorrang.', ['Alarmierung und Notruf 112 sicherstellen.', 'Keine Aufzüge. Niemanden durch einen Raum mit gemeldetem Rauch schicken.', 'Gemeldete Person im Raum: Feuerwehr sofort über den Raum informieren.', 'Ungeprüfte Räume bleiben unbekannt, nicht leer.', 'Bei Ankunft der Feuerwehr den signierten Plan mit „Karte teilen“ übergeben.']],
+  earthquake: ['Erdbeben', 'Während der Erschütterung Schutz suchen. Danach vor jeder Bewegung prüfen.', ['Während der Erschütterung: hinunter, Schutz suchen, festhalten. Nicht evakuieren.', 'Danach ausdrücklich zur Phase „Nach der Erschütterung“ wechseln.', 'Raumweise Verletzungen, Gasgeruch und versperrte Türen abfragen.', 'Nur über geprüfte Räume hinausgehen, keine Aufzüge, Treffpunkt abseits des Gebäudes.']],
+  shelter: ['Luftalarm / Schutzraum', 'Schutzraum aufsuchen. Vermisste Personen haben Vorrang.', ['Alle in den vorgesehenen Schutzraum schicken, nicht nach draußen.', 'Personen im Schutzraum zählen und ihren Standort abfragen.', 'Räume mit gemeldeten Personen zuerst bearbeiten.', 'Bis zur offiziellen Entwarnung bleiben.']],
+  blackout: ['Stromausfall', 'Telefone laufen mit Akku. Dieser Mac braucht Strom.', ['Mac mit Akku oder USV versorgen. Auch das Gebäude-WLAN braucht Strom.', 'Zuerst Aufzüge auf eingeschlossene Personen prüfen.', 'Taschenlampen statt Kerzen. Alter des letzten Kartenstands beachten.', 'Gespeicherte Telefonmeldungen werden bei erneuter Verbindung gesendet.']],
+};
+function renderModeCard() {
+  const box = $('modeCard'); if (!box || !S.live) return;
+  const mode = S.live.mode || 'none', modes = lang() === 'de' ? MODE_STEPS_DE : MODE_STEPS, m = modes[mode] || modes.none, phase = S.live.phase;
+  const changed = S.cardMode !== undefined && S.cardMode !== mode; S.cardMode = mode;
+  document.body.dataset.mode = mode;
+  const steps = mode === 'earthquake' && phase === 'post_shaking' ? m[2].slice(1) : m[2];
+  safeFill(box, `<details class="mode-card m-${esc(mode)}"${changed || S.modeOpen ? ' open' : ''}><summary><span class="mc-ico" aria-hidden="true">${esc((REGIME[mode] || REGIME.none)[0])}</span><span><b>${esc(m[0])}${mode === 'earthquake' && phase ? ' · ' + esc(phase === 'post_shaking' ? local('post-shaking', 'nach der Erschütterung') : local('shaking now', 'Erschütterung läuft')) : ''}</b><em>${esc(m[1])}</em></span><i>${esc(local('What to do', 'Vorgehen'))}</i></summary>
+    <ol>${steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><p class="mc-note">${esc(local('Reminder for the coordinator. Your building’s emergency plan and the emergency services come first.', 'Erinnerung für die Zentrale. Der Notfallplan des Gebäudes und die Anweisungen der Einsatzkräfte haben Vorrang.'))}</p></details>`);
+  const d = box.querySelector('details'); d.ontoggle = () => { S.modeOpen = d.open; };
+  if (changed) { box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash'); toast(`${m[0]}: ${m[1]}`); }
+}
+// Situation now: the open reports sorted by fixed rules on this Mac (no model, no cloud) — who needs help, where, and what to do next.
+function renderSituation() {
+  const box = $('situation'); if (!box) return; const v = shown();
+  if (!v || S.replay != null) { box.hidden = true; return; }
+  const pend = pendingItems(); const urgent = pend.filter((x) => x.priority === 'P1' || x.requires_help_resolution);
+  const phones = new Set(pend.map(senderKey)); const noRoom = [...new Map(urgent.filter((x) => reportSlot(x) == null).map((x) => [senderKey(x), x])).values()];
+  const helpRooms = [...new Map(urgent.filter((x) => reportSlot(x) != null).map((x) => [reportSlot(x), x])).values()];
+  const ready = pend.filter((x) => reportReviewState(x) === 'ready' && !S.radio.blockedClear.has(x.id));
+  const speakerPending = pend.filter((x) => ['correct', 'waiting'].includes(reportReviewState(x)));
+  const smoke = [...new Set(pend.flatMap((x) => ((x.proposal || {}).items || []).filter((p) => (p.after || {}).smoke).map((p) => p.slot)))];
+  const asked = pend.filter((x) => x.status === 'CLARIFICATION_REQUESTED');
+  const todo = [];
+  for (const x of helpRooms.slice(0, 3)) todo.push([x.id, 'p1', local(`Help needed in ${zname(reportSlot(x))} — ${senderName(x)}`, `Hilfe benötigt in ${zname(reportSlot(x))} — ${senderName(x)}`)]);
+  for (const x of noRoom.slice(0, 3)) todo.push([x.id, 'p1', local(`${senderName(x)} needs help, room not known — ask for a photo or pick the room`, `${senderName(x)} braucht Hilfe, Raum unbekannt – Foto anfordern oder Raum wählen`)]);
+  for (const s of smoke.slice(0, 2)) { const x = pend.find((q) => ((q.proposal || {}).items || []).some((p) => p.slot === s && (p.after || {}).smoke)); todo.push([x.id, 'am', local(`Unconfirmed smoke report: ${zname(s)} — review it`, `Unbestätigte Rauchmeldung: ${zname(s)} – prüfen`)]); }
+  for (const x of ready.slice(0, 2)) todo.push([x.id, '', `${local('Ready to apply', 'Bereit zur Übernahme')}: ${reportSlot(x) != null ? zname(reportSlot(x)) : local('report', 'Meldung')} — ${senderName(x)}`]);
+  for (const x of speakerPending.slice(0, 2)) todo.push([x.id, 'am', `${reportReviewState(x) === 'correct' ? local('Needs a corrected report', 'Korrigierte Meldung nötig') : local('Waiting for speaker confirmation', 'Bestätigung der meldenden Person ausstehend')}: ${reportSlot(x) != null ? zname(reportSlot(x)) : local('report', 'Meldung')} — ${senderName(x)}`]);
+  const c = v.counts;
+  const stat = (n, label, cls) => `<div class="sit-n ${cls || ''}"><b>${n}</b><span>${esc(label)}</span></div>`;
+  safeFill(box, `<header><h3>${esc(local('Situation now', 'Aktuelle Lage'))}</h3><span>${esc(local('sorted on this Mac by fixed rules · no cloud', 'feste Regeln auf diesem Mac · keine Cloud'))}</span></header>
+    <div class="sit-stats">${stat(urgent.length, local('help requests', 'Hilferufe'), urgent.length ? 'p1' : '')}${stat(phones.size, local('phones waiting', 'Telefone warten'))}${stat(noRoom.length, local('room not known', 'Raum unbekannt'), noRoom.length ? 'am' : '')}${stat(c.NO_REPORT, local('rooms unchecked', 'Räume ungeprüft'))}${stat(c.PERSON_INSIDE, local('person inside', 'Person im Raum'), c.PERSON_INSIDE ? 'p1' : '')}${stat(asked.length, local('asked to clarify', 'Rückfragen'))}</div>
+    ${todo.length ? `<ol class="sit-todo">${todo.slice(0, 3).map(([id, cls, text]) => `<li><button type="button" class="${cls}" data-rep="${esc(id)}">${esc(text)}</button></li>`).join('')}</ol>` : `<p class="sit-calm">${esc(local(`No open reports. ${c.NO_REPORT} rooms are still unchecked.`, `Keine offenen Meldungen. ${c.NO_REPORT} Räume sind noch ungeprüft.`))}</p>`}`);
+  box.hidden = false; box.querySelectorAll('[data-rep]').forEach((b) => { b.onclick = () => openReport(b.dataset.rep); });
+}
+// Everything one phone has sent, under the open report: voice (play), words, photo — newest first. A click opens that message.
+function renderThread(it) {
+  const box = $('threadBox'); if (!box) return;
+  const all = it ? (S.inbox || []).filter((x) => senderKey(x) === senderKey(it)).sort((p, q) => Date.parse(q.received_at || 0) - Date.parse(p.received_at || 0)) : [];
+  if (!it || all.length < 2 && !it.has_photo) { box.hidden = true; box.replaceChildren(); return; }
+  box.hidden = false;
+  safeFill(box, `<h3>📱 ${esc(senderName(it))} <span>${all.length} message${all.length === 1 ? '' : 's'} from this phone</span></h3>` + messageRows(all, it.id));
+  wireMessageRows(box);
+}
 function drawLeader() {
   const svg = $('leader'); const card = document.querySelector('#card .report-card, #card .room-card');
   const slot = S.leaderSlot;
-  if (!card || slot == null || S.view === 'source' || window.innerWidth < 900) { svg.replaceChildren(); return; }
+  if (!card || slot == null || S.view === 'source' || window.innerWidth < 1100) { svg.replaceChildren(); return; }
   const desk = $('desk').getBoundingClientRect(); const st = $('stage').getBoundingClientRect(); const cb = card.getBoundingClientRect();
   let a = null;
   const lab = S.view === 'building' ? document.querySelector(`#labels .lbl[data-slot="${slot}"]`) : null;
@@ -333,13 +432,12 @@ function drawLeader() {
 
 // ------------------------------------------------------------------ colour legend + last radio words under the scene
 function renderTac() {
-  let bar = $('tacBar');
-  if (!bar) { bar = document.createElement('div'); bar.id = 'tacBar'; bar.className = 'tac-bar'; bar.setAttribute('aria-live', 'polite'); $('stage').after(bar); }
+  const bar = $('tacBar');
   const words = (S.inbox || []).filter((x) => x.transcript).sort((a, b) => Date.parse(b.received_at || 0) - Date.parse(a.received_at || 0))[0];
-  const key = [['tac-no', local('UNCHECKED', 'НЕ ПРОВЕРЕНО')], ['tac-clear', local('CHECKED & CLEAR', 'ПРОВЕРЕНО · ЧИСТО')], ['tac-lock', local('RECHECK / LOCKED', 'ПЕРЕПРОВЕРКА / ЗАПЕРТО')], ['tac-person', local('PERSON INSIDE', 'ЧЕЛОВЕК ВНУТРИ')]];
+  const key = [['tac-no', local('UNCHECKED', 'UNGEPRÜFT')], ['tac-clear', local('CHECKED & CLEAR', 'GEPRÜFT · FREI')], ['tac-lock', local('RECHECK / LOCKED', 'NACHPRÜFEN / VERSCHLOSSEN')], ['tac-person', local('PERSON INSIDE', 'PERSON IM RAUM')]];
   safeFill(bar, `<div class="tac-legend">${key.map(([c, l]) => `<span class="${c}"><i></i>${esc(l)}</span>`).join('')}</div>`
-    + `<div class="tac-radio" title="${esc(words ? words.transcript : '')}"><b>🎙 ${esc(local('Radio', 'Рация'))}${words && words.callsign ? ' · ' + esc(words.callsign) : ''}:</b> `
-    + (words ? `<q>${esc(words.transcript)}</q>` : `<span>${esc(local('waiting for the first report', 'ждём первый доклад'))}</span>`) + '</div>');
+    + `<div class="tac-radio" title="${esc(words ? words.transcript : '')}"><b>🎙 ${esc(local('Radio', 'Funk'))}${words && words.callsign ? ' · ' + esc(words.callsign) : ''}:</b> `
+    + (words ? `<q>${esc(words.transcript)}</q>` : `<span>${esc(local('waiting for the first report', 'Warten auf erste Meldung'))}</span>`) + '</div>');
 }
 
 // ------------------------------------------------------------------ header, counts, context
@@ -347,32 +445,32 @@ function renderHeader() {
   const v = shown(); if (!v) return;
   const c = v.counts, n = v.n;
   // the main board: rooms nobody has checked yet (blind spots), then compact clear / recheck / person
-  safeFill($('metrics'), `<div class="metric m-NO_REPORT m-board" data-k="NO_REPORT"><b>${c.NO_REPORT}</b><span><em>${esc(local('UNCHECKED', 'НЕ ПРОВЕРЕНО'))}</em><i>${esc(local('BLIND SPOTS LEFT', 'СЛЕПЫХ ЗОН'))}</i></span></div>`
+  safeFill($('metrics'), `<div class="metric m-NO_REPORT m-board" data-k="NO_REPORT"><b>${c.NO_REPORT}</b><span><em>${esc(local('UNCHECKED', 'UNGEPRÜFT'))}</em><i>${esc(local('BLIND SPOTS LEFT', 'OFFENE BEREICHE'))}</i></span></div>`
     + [['REPORTED_CLEAR', 'clear'], ['UNCONFIRMED', 'recheck'], ['PERSON_INSIDE', 'person']]
       .map(([k, l]) => `<div class="metric m-${k}" data-k="${k}"><b>${c[k]}</b><span>${esc(t(l))}</span></div>`).join('') + `<div class="metric-of">${esc(t('ofRooms', n))}</div>`);
   renderTac();
   const drill = S.sess.origin === 'simulation';
-  $('kindTag').textContent = drill ? (lang() === 'ru' ? 'УЧЕНИЯ /' : 'DRILL /') : (lang() === 'ru' ? 'ИНЦИДЕНТ /' : 'LIVE /');
-  $('railKind').textContent = drill ? t('drillTag') : t('liveTag'); $('mobKind').textContent = drill ? (lang() === 'ru' ? 'Учения' : 'Drill') : (lang() === 'ru' ? 'Инцидент' : 'Live');
+  $('kindTag').textContent = drill ? (lang() === 'de' ? 'ÜBUNG /' : 'DRILL /') : (lang() === 'de' ? 'EINSATZ /' : 'LIVE /');
+  $('railKind').textContent = drill ? t('drillTag') : t('liveTag'); $('mobKind').textContent = drill ? (lang() === 'de' ? 'Übung' : 'Drill') : (lang() === 'de' ? 'Vorfall' : 'Live');
   $('modeSel').value = S.live.mode; $('phaseSel').hidden = S.live.mode !== 'earthquake'; if (S.live.phase) $('phaseSel').value = S.live.phase;
   $('title').textContent = t('modes')[S.live.mode] || 'SWEEP';
   const site = S.manifest.name.split('—')[0].trim();
-  safeFill($('railVenue'), esc(site).replace(' · ', '<br>'));
+  $('railVenue').textContent = `${site} · ${S.manifest.zones.length} ${local('rooms', 'Räume')}`; $('railVenue').title = site;
   $('venueName').textContent = site.split(' · ')[0];
   const levels = (S.manifest.floors || []).map((floor) => floor.name.split(' · ')[0]);
-  const floorMeta = [levels.join(' / '), local(`${n} rooms`, `${n} помещений`), `op ${v.op_rev}`].filter(Boolean);
-  $('floorCtx').textContent = S.geo && S.geo.template ? t('schematic') : (S.geo ? local('Approved photo model · uncalibrated', 'Модель по фото · без калибровки') : t('schematic'));
+  const floorMeta = [levels.join(' / '), local(`${n} rooms`, `${n} Räume`), `op ${v.op_rev}`].filter(Boolean);
+  $('floorCtx').textContent = S.geo && S.geo.template ? t('schematic') : (S.geo ? local('Approved photo model · uncalibrated', 'Fotomodell · nicht kalibriert') : t('schematic'));
   $('plate').textContent = floorMeta.join('  ·  ');
-  $('ruleR').textContent = `${S.geo && S.geo.calibrated ? '' : (lang() === 'ru' ? 'без масштаба · высота стен условная' : 'not to scale · wall height illustrative')}`;
+  $('ruleR').textContent = `${S.geo && S.geo.calibrated ? '' : (lang() === 'de' ? 'nicht maßstabsgetreu · Wandhöhe schematisch' : 'not to scale · wall height illustrative')}`;
   const pol = S.live.policy || {};
   const modeLine = {
-    none: lang() === 'ru' ? 'Обход: открытые проверки, назначения и последний принятый доклад.' : 'Routine sweep: open room checks, assignments and the latest accepted report.',
-    fire: lang() === 'ru' ? 'Пожар: показаны принятые отметки дыма и запертых дверей. Топология не проверена — маршрут недоступен или помечен как симуляция.' : 'Fire & smoke: accepted smoke and locked-door overlays with report times. Topology is not venue-reviewed — routes are unavailable or marked simulation.',
-    earthquake: S.live.phase === 'active_shaking' ? (lang() === 'ru' ? 'Землетрясение · активная фаза: линии движения скрыты.' : 'Earthquake · active shaking: movement lines suppressed. Change phase explicitly before any route.') : (lang() === 'ru' ? 'Землетрясение · после толчков: проверьте новые доклады о повреждениях и перекрытых проходах.' : 'Earthquake · post-shaking: review newly reported damage and blocked passages.'),
-    shelter: (pol.targets || []).length ? (lang() === 'ru' ? 'Укрытие: цель из проверенного профиля.' : 'Shelter: target from the reviewed profile.') : (lang() === 'ru' ? 'Цель укрытия недоступна — в профиле нет проверенного укрытия. Комната не выбирается по названию.' : 'Shelter target unavailable — no reviewed shelter in this venue profile. A room is never chosen because its name sounds suitable.'),
-    blackout: lang() === 'ru' ? 'Блэкаут: отключение само по себе не доказывает, что проход перекрыт или зона пуста.' : 'Blackout: an outage alone proves neither a blocked passage nor an empty area. Phones on the local Wi-Fi can still report.',
+    none: lang() === 'de' ? 'Rundgang: offene Raumprüfungen, Aufträge und letzte bestätigte Meldung.' : 'Routine sweep: open room checks, assignments and the latest accepted report.',
+    fire: lang() === 'de' ? 'Brand: bestätigte Rauch- und Türmeldungen. Wege nicht vor Ort geprüft; Routen fehlen oder sind als Simulation markiert.' : 'Fire & smoke: accepted smoke and locked-door overlays with report times. Topology is not venue-reviewed — routes are unavailable or marked simulation.',
+    earthquake: S.live.phase === 'active_shaking' ? (lang() === 'de' ? 'Erdbeben · aktive Erschütterung: Bewegungslinien ausgeblendet.' : 'Earthquake · active shaking: movement lines suppressed. Change phase explicitly before any route.') : (lang() === 'de' ? 'Erdbeben · danach: neue Schäden und blockierte Wege prüfen.' : 'Earthquake · post-shaking: review newly reported damage and blocked passages.'),
+    shelter: (pol.targets || []).length ? (lang() === 'de' ? 'Schutzraum: Ziel aus geprüftem Standortprofil.' : 'Shelter: target from the reviewed profile.') : (lang() === 'de' ? 'Kein geprüftes Schutzziel im Standortprofil. Ein Raumname allein bestimmt kein Ziel.' : 'Shelter target unavailable — no reviewed shelter in this venue profile. A room is never chosen because its name sounds suitable.'),
+    blackout: lang() === 'de' ? 'Stromausfall: belegt weder einen blockierten Weg noch einen leeren Bereich. Meldungen über lokales WLAN bleiben möglich.' : 'Blackout: an outage alone proves neither a blocked passage nor an empty area. Phones on the local Wi-Fi can still report.',
   }[S.live.mode];
-  safeFill($('ctxLine'), `<span>${esc(t('modes')[S.live.mode])}</span>${esc(modeLine)} <em>${esc(lang() === 'ru' ? 'Источник политики' : 'Policy source')}: ${esc(pol.provenance || '—')} · ${esc(pol.review || '—')}</em>`);
+  safeFill($('ctxLine'), `<span>${esc(t('modes')[S.live.mode])}</span>${esc(modeLine)} <em>${esc(lang() === 'de' ? 'Regelquelle' : 'Policy source')}: ${esc(pol.provenance || '—')} · ${esc(pol.review || '—')}</em>`);
   document.body.classList.toggle('is-drill', drill);
 }
 
@@ -380,31 +478,44 @@ function renderHeader() {
 function stateTxt(a) { if (!a) return '—'; return [t('states')[a.inspection] || a.inspection, a.door === 'LOCKED' ? t('locked') : '', a.smoke ? t('smoke') : ''].filter(Boolean).join(' + '); }
 function reportSources(item, proposal) {
   const sources = [];
-  if (item.signal) sources.push(local('One-tap field signal', 'Сигнал кнопкой с телефона'));
+  if (item.signal) sources.push(local('One-tap field signal', 'Direktmeldung vom Telefon'));
   if (item.transcription?.status === 'DONE' && item.transcription.engine) {
     const engine = item.transcription.engine;
-    sources.push(local('Transcript · ', 'Расшифровка · ') + (engine === 'mlx_whisper' ? 'Whisper' : engine));
+    sources.push(local('Transcript · ', 'Transkript · ') + (engine === 'mlx_whisper' ? 'Whisper' : engine));
   }
-  if (proposal.engine) {
-    const name = {qwen: 'Qwen', rules: local('local rules', 'локальные правила')}[proposal.engine] || proposal.engine;
-    sources.push(local('Analysis · ', 'Разбор · ') + name);
+  if (proposal.engine && !(proposal.engine === 'qwen' && healthCache?.st?.distil?.state === 'ready')) {
+    const name = {qwen: 'Qwen', rules: local('local rules', 'lokale Regeln')}[proposal.engine] || proposal.engine;
+    sources.push(local('Analysis · ', 'Auswertung · ') + name);
   }
   return sources.join('  /  ');
 }
+function proposalPartners(item, proposal) {
+  const h = healthCache?.h || {}, ds = healthCache?.st?.distil;
+  const labels = [];
+  if (proposal.engine === 'qwen' && ds?.state === 'ready') {
+    const f1 = Number.isFinite(ds.measured?.f1) ? ` · ${(ds.measured.f1 * 100).toFixed(1)}% F1` : '';
+    labels.push(`⚡ Distil Labs · ${(ds.model || 'Qwen').replace('-Distil-LoRA-', ' ')}${f1}`);
+  }
+  if (item.speaker?.readback && h.Phonon?.state === 'ready') labels.push(local('🔊 Gradium · Local read-back', '🔊 Gradium · Lokale Rückfrage'));
+  return labels.length ? `<div class="report-partners">${labels.map(label => `<span>${esc(label)}</span>`).join('')}</div>` : '';
+}
 function reportStatus(item) {
-  if (item.status === 'APPLIED') return `${t('applied')} · ${local('revision', 'ревизия')} ${item.applied_op_rev}`;
+  if (item.status === 'APPLIED') return `${t('applied')} · ${local('revision', 'Revision')} ${item.applied_op_rev}`;
+  if (reportReviewState(item) === 'correct') return local('Needs a corrected report', 'Korrigierte Meldung nötig');
+  if (reportReviewState(item) === 'waiting') return local('Waiting for speaker confirmation', 'Bestätigung der meldenden Person ausstehend');
   return {
-    RECEIVED: local('Received', 'Получен'),
-    PROPOSAL_READY: local('Ready to review', 'Можно подтвердить'),
-    NEEDS_REVIEW: local('Needs review', 'Нужна проверка'),
-    CLARIFICATION_REQUESTED: local('Clarification requested', 'Ждём уточнения'),
-    KEPT_UNVERIFIED: local('Unverified', 'Без подтверждения'),
-    DISMISSED: local('Dismissed', 'Снят с рассмотрения'),
-  }[item.status] || local('Review status', 'Проверить статус');
+    RECEIVED: local('Received', 'Empfangen'),
+    PROPOSAL_READY: local('Ready to review', 'Zur Prüfung bereit'),
+    NEEDS_REVIEW: local('Needs review', 'Prüfung nötig'),
+    CLARIFICATION_REQUESTED: local('Clarification requested', 'Rückfrage offen'),
+    KEPT_UNVERIFIED: local('Unverified', 'Unbestätigt'),
+    DISMISSED: local('Dismissed', 'Verworfen'),
+  }[item.status] || local('Review status', 'Prüfstatus');
 }
 function renderCard() {
   const el = $('card'); const v = shown();
   const it = S.replay == null ? currentReport() : null;
+  renderThread(it); if (!it && $('replyBox')) { $('replyBox').hidden = true; $('replyBox').replaceChildren(); }
   if (it) {
     const previousCard = el.querySelector('[data-report]');
     const active = el.contains(document.activeElement) && previousCard?.dataset.report === it.id ? document.activeElement : null;
@@ -412,10 +523,10 @@ function renderCard() {
     const slot = items.length ? items[0].slot : (it.rooms_named || [])[0];
     S.leaderSlot = typeof slot === 'number' ? slot : null;
     const blocked = S.radio.blockedClear.has(it.id);
-    const ready = pr.status === 'READY_TO_APPLY' && it.status === 'PROPOSAL_READY' && !blocked;
+    const ready = reportReviewState(it) === 'ready' && !blocked;
     const pending = it.transcription && it.transcription.status === 'PENDING';
     const quoteSpans = items.flatMap((p) => p.quotes || (p.quote ? [p.quote] : []));
-    const tr = it.transcript ? esc(it.transcript) : `<span class="muted">${pending ? (lang() === 'ru' ? 'Расшифровка на этом Mac…' : 'Transcribing on this Mac…') : (lang() === 'ru' ? 'Нет текста — прослушайте запись' : 'No transcript — listen to the recording')}</span>`;
+    const tr = it.transcript ? esc(it.transcript) : `<span class="muted">${pending ? (lang() === 'de' ? 'Transkription auf diesem Mac…' : 'Transcribing on this Mac…') : (lang() === 'de' ? 'Kein Transkript – Aufnahme anhören' : 'No transcript — listen to the recording')}</span>`;
     let marked = tr;
     // highlight by the verified offsets: the final quote is marked, a statement the speaker corrected is struck through
     const raw = it.transcript || ''; const spans = [];
@@ -427,11 +538,11 @@ function renderCard() {
     const clean = spans.filter((s, i) => i === 0 || s[0] >= spans[i - 1][1]);
     if (raw && clean.length) {
       let at = 0; marked = '';
-      for (const [a, b, k] of clean) { marked += esc(raw.slice(at, a)) + (k === 'final' ? `<mark>${esc(raw.slice(a, b))}</mark>` : `<s class="retracted" title="${esc(lang() === 'ru' ? 'исправлено говорящим' : 'corrected by the speaker')}">${esc(raw.slice(a, b))}</s>`); at = b; }
+      for (const [a, b, k] of clean) { marked += esc(raw.slice(at, a)) + (k === 'final' ? `<mark>${esc(raw.slice(a, b))}</mark>` : `<s class="retracted" title="${esc(lang() === 'de' ? 'von der meldenden Person korrigiert' : 'corrected by the speaker')}">${esc(raw.slice(a, b))}</s>`); at = b; }
       marked += esc(raw.slice(at));
     } else for (const q of quoteSpans) { const qq = esc(q).replace(/[—\s]+$/, ''); if (qq.length > 3) marked = marked.replace(qq, `<mark>${qq}</mark>`); }
     const rows = items.map((p) => `<div class="pc-row">${items.length > 1 ? `<b>${esc(zname(p.slot))}</b>` : ''}<span class="was">${esc(t('before'))}: ${esc(stateTxt(p.before))}</span><span class="arrow">→</span><span class="now">${esc(stateTxt(p.after))}</span></div>`).join('');
-    const why = items.map((p) => p.correction ? (lang() === 'ru' ? `Говорящий поправил себя: учитывается последнее утверждение («${p.quote}»). «Чисто» не принимается, пока дверь заперта.` : `The speaker corrected themselves; the later statement counts (“${p.quote}”). A room behind a locked door cannot be reported clear.`) : (lang() === 'ru' ? `Цитата: «${p.quote}».` : `Grounded in the quote “${p.quote}”.`)).join(' ');
+    const why = items.map((p) => p.correction ? (lang() === 'de' ? `Die Person hat sich korrigiert: Es zählt die spätere Aussage („${p.quote}“). Ein verschlossener Raum gilt nicht als frei.` : `The speaker corrected themselves; the later statement counts (“${p.quote}”). A room behind a locked door cannot be reported clear.`) : (lang() === 'de' ? `Belegt durch das Zitat „${p.quote}“.` : `Grounded in the quote “${p.quote}”.`)).join(' ');
     const unc = [pr.issue, it.corroboration, it.identity, (it.priority_reasons || []).join('; ')].filter(Boolean).map(esc).join(' · ');
     const reportedAt = Date.parse(it.reported_on_phone_at);
     const receivedAt = Date.parse(it.received_at);
@@ -440,20 +551,23 @@ function renderCard() {
     const resolutionNote = it.resolution_note || [...(it.audit || [])].reverse().find(entry => entry.stage === 'coordinator_dismiss')?.detail;
     const tag = it.priority === 'P1' ? 'P1 · URGENT' : it.priority || '';
     safeFill(el, `<article class="report-card ${ready ? 'is-pending' : 'is-review'} pri-${it.priority || 'P3'}" data-report="${esc(it.id)}">
-      <header><span class="card-code">${esc(lang() === 'ru' ? 'Доклад с поля' : 'Field report')} · ${esc(it.callsign || '?')} · ${esc(fmtTime(it.received_at))}</span><span class="phase">${esc(tag)} · ${esc(({ APPLIED: t('applied'), DISMISSED: local('Dismissed', 'Отклонено'), CLARIFICATION_REQUESTED: local('Clarification requested', 'Запрошено уточнение'), KEPT_UNVERIFIED: local('Unverified', 'Без подтверждения') })[it.status] || (ready ? t('awaiting') : local('Needs review', 'Нужна проверка')))}</span></header>
-      <h2>${esc(typeof slot === 'number' ? zname(slot) : (lang() === 'ru' ? 'Место не названо' : 'Location not named'))}</h2>
-      ${delayed ? '<p class="small">' + esc(local('Recorded on the phone', 'Отмечено на телефоне')) + ' · ' + esc(fmtTime(it.reported_on_phone_at)) + ' / ' + esc(local('Received by the Mac', 'Получено штабом')) + ' · ' + esc(fmtTime(it.received_at)) + '</p>' : ''}
+      <header><span class="card-code">${esc(lang() === 'de' ? 'Meldung vor Ort' : 'Field report')} · ${esc(it.callsign || '?')} · ${esc(fmtTime(it.received_at))}</span><span class="phase">${esc(tag)} · ${esc(({ APPLIED: t('applied'), DISMISSED: local('Dismissed', 'Verworfen'), CLARIFICATION_REQUESTED: local('Clarification requested', 'Rückfrage gestellt'), KEPT_UNVERIFIED: local('Unverified', 'Unbestätigt') })[it.status] || (ready ? t('awaiting') : local('Needs review', 'Prüfung nötig')))}</span></header>
+      <h2>${esc(typeof slot === 'number' ? zname(slot) : (lang() === 'de' ? 'Ort nicht genannt' : 'Location not named'))}</h2>
+      ${delayed ? '<p class="small">' + esc(local('Recorded on the phone', 'Auf dem Telefon erfasst')) + ' · ' + esc(fmtTime(it.reported_on_phone_at)) + ' / ' + esc(local('Received by the Mac', 'Am Mac empfangen')) + ' · ' + esc(fmtTime(it.received_at)) + '</p>' : ''}
       <p class="report-quote">${it.signal ? marked : '“' + marked + '”'}</p>
-      ${it.speaker && it.speaker.readback && ['confirmed', 'rejected'].includes(it.speaker.state) ? `<p class="report-speaker sp-${esc(it.speaker.state)}">${it.speaker.state === 'confirmed' ? '✓ ' + esc(lang() === 'ru' ? `${it.callsign} подтвердил на телефоне: «${it.speaker.confirmed_text}»` : `${it.callsign} confirmed on the phone: “${it.speaker.confirmed_text}”`) : esc(lang() === 'ru' ? `${it.callsign} ответил «Нет, неверно» на прочтение «${it.speaker.confirmed_text}». Эту версию нельзя применить — попросите исправленный доклад.` : `${it.callsign} answered “No — not right” to “${it.speaker.confirmed_text}”. This version cannot be applied — ask for a corrected report.`)}</p>` : ''}
-      ${conflict ? '<p class="rq-conflict">' + esc(blocked ? local('Clear is blocked while help is outstanding in this room.', 'Применить «Чисто» можно после разбора запроса помощи в этой комнате.') :
-        local('Conflicting reports for this room. Review the individual accounts.', 'По комнате есть противоречивые доклады. Сверьте отдельные сообщения.')) + '</p>' : ''}
-      ${resolutionNote ? '<p class="small">' + esc(local('Coordinator’s reason', 'Причина решения координатора')) + ' · ' + esc(resolutionNote) + '</p>' : ''}
-      <div class="card-meta"><button class="small-action" id="playBtn" type="button" ${it.has_audio ? '' : 'disabled'}>▶ ${esc(t('play'))}</button><span class="mono">${esc(it.has_audio ? `${(it.transcription || {}).engine || ''} ${(it.transcription || {}).latency_s ? '· ' + it.transcription.latency_s + ' s' : ''}` : (it.signal ? local('Field button', 'Кнопка на телефоне') : local('Typed', 'Набран текстом')))}</span></div>
+      ${it.speaker && it.speaker.readback && ['confirmed', 'rejected'].includes(it.speaker.state) ? `<p class="report-speaker sp-${esc(it.speaker.state)}">${it.speaker.state === 'confirmed' ? '✓ ' + esc(lang() === 'de' ? `${it.callsign} bestätigt am Telefon: „${it.speaker.confirmed_text}“` : `${it.callsign} confirmed on the phone: “${it.speaker.confirmed_text}”`) : esc(lang() === 'de' ? `${it.callsign} hat „${it.speaker.confirmed_text}“ als falsch zurückgewiesen. Diese Version ist gesperrt. Korrigierte Meldung anfordern.` : `${it.callsign} answered “No — not right” to “${it.speaker.confirmed_text}”. This version cannot be applied — ask for a corrected report.`)}</p>` : ''}
+      ${conflict ? '<p class="rq-conflict">' + esc(blocked ? local('Clear is blocked while help is outstanding in this room.', '„Frei“ bleibt gesperrt, solange ein Hilferuf für diesen Raum offen ist.') :
+        local('Conflicting reports for this room. Review the individual accounts.', 'Widersprüchliche Raummeldungen. Einzelne Aussagen prüfen.')) + '</p>' : ''}
+      ${resolutionNote ? '<p class="small">' + esc(local('Coordinator’s reason', 'Begründung der Koordination')) + ' · ' + esc(resolutionNote) + '</p>' : ''}
+      <div class="card-meta"><button class="small-action" id="playBtn" type="button" ${it.has_audio ? '' : 'disabled'}>▶ ${esc(t('play'))}</button><span class="mono">${esc(it.has_audio ? `${(it.transcription || {}).engine || ''} ${(it.transcription || {}).latency_s ? '· ' + it.transcription.latency_s + ' s' : ''}` : (it.signal ? local('Field button', 'Telefontaste') : local('Typed', 'Textmeldung')))}</span></div>
       ${it.signal || it.transcription?.status === 'DONE' || pr.engine ? `<p class="evidence-source">${esc(reportSources(it, pr))}</p>` : ''}
-      ${rows ? `<div class="proposal"><div class="pl-h">${esc(t('proposed'))} </div>${rows}</div>` : `<div class="proposal empty">${esc(pr.issue || (lang() === 'ru' ? 'Предложения нет — уточните или оставьте непроверенным.' : 'No applicable proposal — clarify or keep unverified.'))}</div>`}
+      ${proposalPartners(it, pr)}
+      ${it.has_photo ? `<figure class="report-photo"><img src="/api/inbox/${esc(it.id)}/photo" alt="Room photo sent from the speaker's phone" loading="lazy"><figcaption>${esc('Room photo from the phone · stays on this Mac · not part of any export')}</figcaption></figure>` : ''}
+      ${S.replay == null && (it.has_photo || radioFacts(it).slot == null) && !['APPLIED', 'DISMISSED'].includes(it.status) ? `<div class="locate"><label for="locSel">${esc(it.coordinator_room ? `Room confirmed: ${it.coordinator_room.name}` : 'Which room is this? The speaker is told your choice.')}</label><div><select id="locSel"><option value="">Choose the room…</option>${S.manifest.zones.map((z) => `<option value="${z.slot}"${it.coordinator_room && it.coordinator_room.slot === z.slot ? ' selected' : ''}>${esc(z.name)}</option>`).join('')}</select><button class="small-action" id="locBtn" type="button">Confirm room</button></div></div>` : ''}
+      ${rows ? `<div class="proposal"><div class="pl-h">${esc(t('proposed'))} </div>${rows}</div>` : `<div class="proposal empty" title="${esc(pr.issue || '')}">${esc(it.priority === 'P1' || it.requires_help_resolution ? 'Urgent help request — needs your action: confirm the room or reply to the phone.' : 'No map change proposed — ask to clarify, reply to the phone, or keep unverified.')}</div>`}
       ${(why && rows) || unc ? `<details class="whyd"${S.detailOpen.has(it.id) ? ' open' : ''}><summary>${esc(t('why'))} · ${esc(t('uncertain'))}</summary>${why && rows ? `<p class="why">${esc(why)}</p>` : ''}${unc ? `<p class="unc"><b>${esc(t('uncertain'))}:</b> ${unc}</p>` : ''}</details>` : ''}
-      ${it.optical ? '<p class="small"><b>' + esc(local('Unsigned portable report','Анонимное сообщение с QR')) + '</b> · ' + esc(it.optical.room_slot == null ? local('room unknown','комната не указана') : zname(it.optical.room_slot)) + (it.optical.note && it.optical.kind !== 'text' ? ' · ' + esc(it.optical.note) : '') + '</p>' : ''}
-      <footer>${it.requires_help_resolution ? '<button class="ask-clarify" id="resolveHelpBtn" type="button">' + esc(local('Resolve help request', 'Закрыть запрос помощи')) + '</button>' : ''}<button class="ask-clarify" id="clarBtn" type="button" ${['APPLIED','DISMISSED'].includes(it.status) ? 'disabled' : ''}>${esc(t('clarify'))}</button><button class="ask-clarify" id="keepBtn" type="button" ${['APPLIED','DISMISSED'].includes(it.status) ? 'disabled' : ''}>${esc(t('keep'))}</button><button class="apply-report" id="applyBtn" type="button" ${ready && !it.apply_blocked ? '' : 'disabled'} ${it.apply_blocked ? `title="${esc(local('The speaker said this reading is not right', 'Говорящий ответил, что понято неверно'))}"` : ''}>${esc(t('apply'))} →</button></footer>
+      ${it.optical ? '<p class="small"><b>' + esc(local('Unsigned portable report','Unsignierte QR-Meldung')) + '</b> · ' + esc(it.optical.room_slot == null ? local('room unknown','Raum nicht angegeben') : zname(it.optical.room_slot)) + (it.optical.note && it.optical.kind !== 'text' ? ' · ' + esc(it.optical.note) : '') + '</p>' : ''}
+      <footer>${it.requires_help_resolution ? '<button class="ask-clarify" id="resolveHelpBtn" type="button">' + esc(local('Resolve help request', 'Hilferuf abschließen')) + '</button>' : ''}<button class="ask-clarify" id="clarBtn" type="button" ${['APPLIED','DISMISSED'].includes(it.status) ? 'disabled' : ''}>${esc(t('clarify'))}</button><button class="ask-clarify" id="keepBtn" type="button" ${['APPLIED','DISMISSED'].includes(it.status) ? 'disabled' : ''}>${esc(t('keep'))}</button><button class="apply-report" id="applyBtn" type="button" ${ready && !it.apply_blocked ? '' : 'disabled'} ${it.apply_blocked ? `title="${esc(local('The speaker said this reading is not right', 'Die meldende Person hat die Rückmeldung zurückgewiesen'))}"` : ''}>${esc(t('apply'))} →</button></footer>
     </article>`);
     const whyDetail = el.querySelector('.whyd');
     if (whyDetail) whyDetail.ontoggle = () => {
@@ -462,10 +576,16 @@ function renderCard() {
     };
     if (active?.id) document.getElementById(active.id)?.focus({preventScroll:true});
     else if (active?.tagName === 'SUMMARY') whyDetail?.querySelector('summary').focus({preventScroll:true});
-    $('playBtn').onclick = () => { const p = $('player'); p.src = `/api/inbox/${it.id}/audio`; p.play().catch(() => toast('Audio could not play')); };
+    $('playBtn').onclick = () => { playReport(it.id); };
+    { const rb = $('replyBox'); const can = S.replay == null && !['DISMISSED'].includes(it.status); rb.hidden = !can; if (can) safeFill(rb, `<details class="reply"><summary>💬 Reply to this phone · shown and spoken there</summary><div class="reply-quick">${['Help is on the way. Stay where you are.', 'Which room are you in? Read the sign on the nearest door.', 'Send a photo of what is around you.'].map((q) => `<button type="button" class="small-action" data-msg="${esc(q)}">${esc(q)}</button>`).join('')}</div><div><input id="msgIn" type="text" maxlength="200" placeholder="Type a short message or question…" autocomplete="off"><button class="small-action" id="msgSend" type="button">Send</button></div></details>`); else rb.replaceChildren(); }
+    { const sendMsg = async (text) => { if (!text.trim()) return; try { await api(`/api/inbox/${it.id}/message`, { method: 'POST', body: JSON.stringify({ text }) }); toast('Sent to the phone'); if ($('msgIn')) $('msgIn').value = ''; } catch (er) { toast(er.message, 'err'); } };
+      if ($('msgSend')) { $('msgSend').onclick = () => sendMsg($('msgIn').value); $('msgIn').onkeydown = (e) => { if (e.key === 'Enter') sendMsg($('msgIn').value); }; }
+      $('replyBox').querySelectorAll('[data-msg]').forEach((b) => { b.onclick = () => sendMsg(b.dataset.msg); }); }
+    if ($('locBtn')) $('locBtn').onclick = async () => { const v = $('locSel').value; if (v === '') { toast('Choose the room first', 'err'); return; }
+      try { const r = await api(`/api/inbox/${it.id}/locate`, { method: 'POST', body: JSON.stringify({ slot: Number(v) }) }); toast(`Room confirmed: ${r.room.name} — sent to the phone`); S.selRoom = r.room.slot; S.leaderSlot = r.room.slot; await refresh(true); } catch (er) { toast(er.message, 'err'); } };
     $('applyBtn').onclick = () => applyReport(it);
     if ($('resolveHelpBtn')) $('resolveHelpBtn').onclick = async () => {
-      const note = window.prompt(local('What resolved this individual request? Record the reason.', 'Почему этот запрос помощи можно закрыть? Запишите основание.'));
+      const note = window.prompt(local('What resolved this individual request? Record the reason.', 'Was hat diesen Hilferuf erledigt? Begründung dokumentieren.'));
       if (!note?.trim()) return;
       try {
         await api(`/api/inbox/${it.id}/dismiss`, { method: 'POST', body: JSON.stringify({note: note.trim()}) });
@@ -476,30 +596,37 @@ function renderCard() {
     return;
   }
   // an unsigned responder return waits for the coordinator: confirm → recheck required (never clear), or dismiss
-  const ret = S.replay == null && S.selRoom == null ? ((S.live.pending || [])[0] || null) : null;
+  const ret = S.replay == null && S.selRoom == null ? ((S.live?.pending || [])[0] || null) : null;
   if (ret) {
     S.leaderSlot = ret.slot;
-    safeFill(el, `<article class="report-card is-review" data-return="${esc(ret.id)}"><header><span class="card-code">${esc(lang() === 'ru' ? 'Возврат спасателя · без подписи' : 'Responder return · unsigned')} · ${esc(fmtTime(ret.since_iso))}</span><span class="phase">${esc(t('awaiting'))}</span></header>
+    safeFill(el, `<article class="report-card is-review" data-return="${esc(ret.id)}"><header><span class="card-code">${esc(lang() === 'de' ? 'Rückmeldung der Einsatzkraft · unsigniert' : 'Responder return · unsigned')} · ${esc(fmtTime(ret.since_iso))}</span><span class="phase">${esc(t('awaiting'))}</span></header>
       <h2>${esc(ret.name)}</h2><p class="report-quote">“${esc(ret.transcript)}”</p>
       <div class="proposal"><div class="pl-h">${esc(t('proposed'))}</div><div class="pc-row"><b>${esc(ret.name)}</b><span class="arrow">→</span><span class="now">${esc(t('states').UNCONFIRMED)}</span></div></div>
-      <p class="why small">${esc(lang() === 'ru' ? 'Возврат никогда не делает комнату «чистой»: подтверждение требует перепроверки; дым и запертая дверь сохраняются.' : 'A return never clears a room: confirming requests a recheck; smoke and lock flags stay.')}</p>
-      <footer><button class="ask-clarify" id="retDis" type="button">${esc(lang() === 'ru' ? 'Отклонить' : 'Dismiss')}</button><button class="apply-report" id="retOk" type="button">${esc(lang() === 'ru' ? 'Подтвердить → перепроверка' : 'Confirm → recheck')}</button></footer></article>`);
+      <p class="why small">${esc(lang() === 'de' ? 'Eine Rückmeldung setzt den Raum nicht auf „frei“. Bestätigung fordert eine Nachprüfung; Rauch- und Türmerkmale bleiben erhalten.' : 'A return never clears a room: confirming requests a recheck; smoke and lock flags stay.')}</p>
+      <footer><button class="ask-clarify" id="retDis" type="button">${esc(lang() === 'de' ? 'Verwerfen' : 'Dismiss')}</button><button class="apply-report" id="retOk" type="button">${esc(lang() === 'de' ? 'Bestätigen → nachprüfen' : 'Confirm → recheck')}</button></footer></article>`);
     const go = async (act) => { try { await api(`/api/sessions/${S.u}/responder-report/${ret.id}/${act}`, { method: 'POST', body: JSON.stringify({ reviewed_op_rev: S.live.op_rev }) }); await refresh(true); } catch (e) { toast(e.message, 'err'); } };
     $('retOk').onclick = () => go('confirm'); $('retDis').onclick = () => go('dismiss');
     return;
   }
   // a room card (selection without a pending report, or replay)
   const slot = S.selRoom;
-  if (slot == null || !v) { S.leaderSlot = null; safeFill(el, `<article class="room-card empty-card"><p>${esc(S.inboxStale ? local('Radio inbox unavailable', 'Очередь рации недоступна') : local('No field reports yet. Nothing on the map changes until you apply a report.', 'Докладов пока нет. Карта не меняется, пока вы не примените доклад.'))}</p><div class="empty-acts"><button class="action-red" id="emptyPhone" type="button">${esc(local('Connect a phone', 'Подключить телефон'))}</button><button class="action-paper" id="emptyDemo" type="button">▶ ${esc(local('Watch 60-second demo', 'Демо · 60 секунд'))}</button></div></article>`);
+  if (slot == null || !v) { S.leaderSlot = null; safeFill(el, `<article class="room-card empty-card"><p>${esc(S.inboxStale ? local('Radio inbox unavailable', 'Meldungseingang nicht erreichbar') : local('No field reports yet. Nothing on the map changes until you apply a report.', 'Noch keine Meldungen. Die Karte ändert sich erst nach Ihrer Freigabe.'))}</p><div class="empty-acts"><button class="action-red" id="emptyPhone" type="button">${esc(local('Connect a phone', 'Telefon verbinden'))}</button><button class="action-paper" id="emptyDemo" type="button">▶ ${esc(local('Watch product demo', 'Produktdemo'))}</button></div></article>`);
   if ($('emptyPhone')) $('emptyPhone').onclick = () => SH.open(ctx, 'radio');
-  if ($('emptyDemo')) $('emptyDemo').onclick = async () => { const m = await import('/atlas/demo.js'); m.openDemo(ctx); }; return; }
+  if ($('emptyDemo')) $('emptyDemo').onclick = async () => { const m = await import('/atlas/demo.js?v=20261129mac4'); m.openDemo(ctx); }; return; }
   S.leaderSlot = slot;
   const z = v.zones[slot]; const ev = (z.evidence || []).slice(0, 3);
-  safeFill(el, `<article class="room-card s-${z.inspection}"><header><span class="card-code">${esc(lang() === 'ru' ? 'Комната' : 'Room')} · ${esc(S.manifest.zones[slot].id)}</span><span class="phase">${S.replay != null ? esc(t('historical')) + ' · op ' + S.replay : 'op ' + v.op_rev}</span></header>
+  safeFill(el, `<article class="room-card s-${z.inspection}"><header><span class="card-code">${esc(lang() === 'de' ? 'Raum' : 'Room')} · ${esc(S.manifest.zones[slot].id)}</span><span class="phase">${S.replay != null ? esc(t('historical')) + ' · op ' + S.replay : 'op ' + v.op_rev}</span></header>
     <h2>${esc(zname(slot))}</h2><div class="state-line"><span class="dot"></span><b>${esc(stateTxt(z))}</b></div>
-    ${ev.length ? ev.map((e) => e.role === 'superseded' ? `<p class="report-quote small superseded"><s>“${esc(e.quote)}”</s> <span class="muted mono">${esc(lang() === 'ru' ? 'отозвано говорящим → «' + (e.superseded_by || '') + '»' : 'retracted by the speaker → “' + (e.superseded_by || '') + '”')}</span></p>` : `<p class="report-quote small">“${esc(e.quote)}” <span class="muted mono">${esc(e.callsign || '')} · ${esc(fmtTime(e.at))}</span></p>`).join('') : `<p class="muted">${esc(lang() === 'ru' ? 'Принятых докладов нет. Состояние неизвестно, а не безопасно.' : 'No accepted report. Unknown — not safe.')}</p>`}
-    ${(z.assigned || []).length ? `<p class="small">${esc(lang() === 'ru' ? 'Назначено' : 'Assigned')}: ${z.assigned.map((a) => esc(`${a.assignee} · ${a.task} · ${a.state}`)).join(', ')}</p>` : ''}
-    ${S.replay == null ? `<footer><button class="small-action" id="assignBtn" type="button">${esc(lang() === 'ru' ? 'Поручить проверку' : 'Assign a check')}</button><button class="small-action" id="recRoom" type="button">${esc(t('record'))}</button><button class="small-action" id="routeNow" type="button">🧭 ${esc(local('Route now', 'Маршрут сейчас'))}</button></footer><div id="routeOut" class="route-out" hidden aria-live="polite"></div>` : ''}</article>`);
+    ${ev.length ? ev.map((e) => e.role === 'superseded' ? `<p class="report-quote small superseded"><s>“${esc(e.quote)}”</s> <span class="muted mono">${esc(lang() === 'de' ? 'von der meldenden Person zurückgezogen → „' + (e.superseded_by || '') + '»' : 'retracted by the speaker → “' + (e.superseded_by || '') + '”')}</span></p>` : `<p class="report-quote small">“${esc(e.quote)}” <span class="muted mono">${esc(e.callsign || '')} · ${esc(fmtTime(e.at))}</span></p>`).join('') : `<p class="muted">${esc(lang() === 'de' ? 'Keine bestätigte Meldung. Zustand unbekannt, nicht als sicher bewertet.' : 'No accepted report. Unknown — not safe.')}</p>`}
+    ${(z.assigned || []).length ? `<p class="small">${esc(lang() === 'de' ? 'Zugewiesen' : 'Assigned')}: ${z.assigned.map((a) => esc(`${a.assignee} · ${a.task} · ${a.state}`)).join(', ')}</p>` : ''}
+    ${S.replay == null ? `<footer><button class="small-action" id="assignBtn" type="button">${esc(lang() === 'de' ? 'Prüfung zuweisen' : 'Assign a check')}</button><button class="small-action" id="recRoom" type="button">${esc(t('record'))}</button><button class="small-action" id="routeNow" type="button">🧭 ${esc(local('Route now', 'Aktuelle Weghinweise'))}</button></footer><div id="routeOut" class="route-out" hidden aria-live="polite"></div>
+    <section class="room-hist" id="roomHist"></section>
+    <details class="landmarks" id="lmBox"><summary>Landmarks · how people describe this room</summary><p class="small" id="lmAuto"></p><label for="lmIn" class="small">Up to three short phrases, comma-separated (for example: red sofa, piano, big window)</label><div><input id="lmIn" type="text" maxlength="130" autocomplete="off"><button class="small-action" id="lmSave" type="button">Save</button></div></details>` : ''}</article>`);
+  if ($('roomHist')) { const hist = (S.inbox || []).filter((x) => reportSlot(x) === slot || ((x.proposal || {}).items || []).some((p) => p.slot === slot)).sort((p, q) => Date.parse(q.received_at || 0) - Date.parse(p.received_at || 0));
+    safeFill($('roomHist'), `<h3>History of this room <span>${hist.length} report${hist.length === 1 ? '' : 's'}</span></h3>` + (hist.length ? messageRows(hist, null) : '<p class="small">No report has named this room yet.</p>')); wireMessageRows($('roomHist')); }
+  if ($('lmBox')) { $('lmBox').ontoggle = async () => { if (!$('lmBox').open) return; try { const d = await api(`/api/landmarks?session_uuid=${S.u}`); const z = d.zones.find((x) => x.slot === slot) || { auto: [], custom: [] };
+      $('lmAuto').textContent = z.auto.length ? `From the plan: ${z.auto.join(', ')}` : 'Nothing derived from the plan for this room.'; $('lmIn').value = z.custom.join(', '); } catch (er) { $('lmAuto').textContent = er.message; } };
+    $('lmSave').onclick = async () => { try { const r = await api('/api/landmarks', { method: 'POST', body: JSON.stringify({ session_uuid: S.u, slot, words: $('lmIn').value.split(',').map((x) => x.trim()).filter(Boolean) }) }); $('lmIn').value = r.custom.join(', '); toast('Landmarks saved'); } catch (er) { toast(er.message, 'err'); } }; }
   if ($('routeNow')) $('routeNow').onclick = () => routeNow(slot);
   if ($('assignBtn')) $('assignBtn').onclick = () => SH.open(ctx, 'team', { slot });
   if ($('recRoom')) $('recRoom').onclick = () => SH.open(ctx, 'record', { slot });
@@ -508,13 +635,13 @@ function renderCard() {
 async function routeNow(slot) {
   const out = $('routeOut'); if (!out) return;
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-  out.hidden = false; out.replaceChildren(el('p', 'small', local('Checking…', 'Проверяю…')));
+  out.hidden = false; out.replaceChildren(el('p', 'small', local('Checking…', 'Wird geprüft…')));
   try {
     const g = await api(`/api/sessions/${encodeURIComponent(S.u)}/guidance?slot=${slot}&lang=${lang()}`);
-    const parts = [el('p', 'small muted', `${local('Confirmed revision', 'Подтверждённая сводка')} #${g.op_rev} · ${g.status}`), el('p', 'route-head', g.headline)];
+    const parts = [el('p', 'small muted', `${local('Confirmed revision', 'Bestätigte Revision')} #${g.op_rev} · ${g.status}`), el('p', 'route-head', g.headline)];
     if ((g.path_rooms || []).length > 1) parts.push(el('p', 'small', g.path_rooms.join(' → ')));
     parts.push(el('p', 'small', g.advice));
-    const say = el('button', 'small-action', `🔊 ${local('Speak (local voice)', 'Озвучить (локальный голос)')}`); say.type = 'button';
+    const say = el('button', 'small-action', `🔊 ${local('Speak (local voice)', 'Vorlesen (lokale Stimme)')}`); say.type = 'button';
     say.onclick = async () => {
       say.disabled = true;
       try {
@@ -525,12 +652,12 @@ async function routeNow(slot) {
           if (a.ok) { await new Audio(URL.createObjectURL(await a.blob())).play().catch(() => {}); break; }
           await new Promise((res) => setTimeout(res, 400));
         }
-      } catch (e) { say.textContent = `🔊 ${local('voice unavailable', 'голос недоступен')}: ${e.message}`; }
+      } catch (e) { say.textContent = `🔊 ${local('voice unavailable', 'Sprachausgabe nicht verfügbar')}: ${e.message}`; }
       finally { say.disabled = false; }
     };
     parts.push(say);
     out.replaceChildren(...parts);
-  } catch (e) { out.replaceChildren(el('p', 'small', `${local('Route summary unavailable', 'Сводка недоступна')}: ${e.message}`)); }
+  } catch (e) { out.replaceChildren(el('p', 'small', `${local('Route summary unavailable', 'Weghinweise nicht verfügbar')}: ${e.message}`)); }
 }
 function renderHandoff() {
   const el = $('handoff'); const p = S.preview;
@@ -539,12 +666,12 @@ function renderHandoff() {
   let focus = '';
   if (p.kind === 'groups') {
     const gi = slot != null ? p.slot_group[String(slot)] : null; const g = gi != null ? p.groups[gi] : null;
-    const codeTxt = { 0: lang() === 'ru' ? 'не всё проверено' : 'not all checked', 1: lang() === 'ru' ? 'чисто' : 'clear', 3: lang() === 'ru' ? 'перепроверка' : 'recheck', 6: lang() === 'ru' ? 'человек где-то в секторе' : 'person somewhere in this sector' };
-    focus = g ? `<div class="ho-focus"><b>${esc(lang() === 'ru' ? 'Сектор' : 'Sector')} ${g.index + 1} · ${esc(g.name)}</b> — ${esc(codeTxt[g.code])} · ${g.checked}/${g.members} ${esc(lang() === 'ru' ? 'проверено' : 'checked')}</div>` : '';
+    const codeTxt = { 0: lang() === 'de' ? 'nicht vollständig geprüft' : 'not all checked', 1: lang() === 'de' ? 'frei' : 'clear', 3: lang() === 'de' ? 'nachprüfen' : 'recheck', 6: lang() === 'de' ? 'Person im Sektor gemeldet' : 'person somewhere in this sector' };
+    focus = g ? `<div class="ho-focus"><b>${esc(lang() === 'de' ? 'Sektor' : 'Sector')} ${g.index + 1} · ${esc(g.name)}</b> — ${esc(codeTxt[g.code])} · ${g.checked}/${g.members} ${esc(lang() === 'de' ? 'geprüft' : 'checked')}</div>` : '';
     const gc = p.group_counts;
-    safeFill(el, `<section class="handoff-mini"><div class="hm-h"><span class="section-tag"><i>/</i> ${esc(t('respWould'))}</span><span class="mono">op ${p.op_rev} · 16 ${esc(lang() === 'ru' ? 'секторов' : 'sectors')}</span></div>
+    safeFill(el, `<section class="handoff-mini"><div class="hm-h"><span class="section-tag"><i>/</i> ${esc(t('respWould'))}</span><span class="mono">op ${p.op_rev} · 16 ${esc(lang() === 'de' ? 'Sektoren' : 'sectors')}</span></div>
       <div class="hm-grid">${p.groups.map((g) => `<span class="sq c${g.code}${g.index === (slot != null ? p.slot_group[String(slot)] : -1) ? ' on' : ''}" title="${esc(g.name)}">${g.index + 1}</span>`).join('')}</div>
-      ${focus}<p class="small muted">${esc(lang() === 'ru' ? `Секторов: чисто ${gc.clear} · перепроверка ${gc.recheck} · человек ${gc.person} · не всё проверено ${gc.unknown} (из 16). Комнат на Mac: ${p.n}.` : `Sectors: clear ${gc.clear} · recheck ${gc.recheck} · person ${gc.person} · unresolved ${gc.unknown} (of 16). Rooms on this Mac: ${p.n}.`)} ${esc(t('respNote'))}.</p>
+      ${focus}<p class="small muted">${esc(lang() === 'de' ? `Sektoren: frei ${gc.clear} · nachprüfen ${gc.recheck} · Person ${gc.person} · ungeklärt ${gc.unknown} (von 16). Räume auf diesem Mac: ${p.n}.` : `Sectors: clear ${gc.clear} · recheck ${gc.recheck} · person ${gc.person} · unresolved ${gc.unknown} (of 16). Rooms on this Mac: ${p.n}.`)} ${esc(t('respNote'))}.</p>
       <button class="small-action" id="hoOpen" type="button">${esc(t('share'))} →</button></section>`);
   } else {
     safeFill(el, `<section class="handoff-mini"><div class="hm-h"><span class="section-tag"><i>/</i> ${esc(t('respWould'))}</span><span class="mono">op ${p.op_rev}</span></div><p class="small">${esc(p.label)}</p><button class="small-action" id="hoOpen" type="button">${esc(t('share'))} →</button></section>`);
@@ -555,8 +682,15 @@ function renderHandoff() {
   disclosure.className = 'preview-fold'; disclosure.open = !!S.previewExpanded;
   const label = document.createElement('summary');
   label.replaceChildren(...summary.childNodes); summary.remove();
-  disclosure.append(label, previewBody);
-  el.append(disclosure);
+  // Keep the actual compact sector map visible while its explanation stays collapsible.
+  const grid = previewBody.querySelector('.hm-grid');
+  if (grid) grid.remove();
+  const explanation = document.createElement('div');
+  explanation.className = 'preview-explanation';
+  explanation.append(...previewBody.childNodes);
+  disclosure.append(label, explanation);
+  previewBody.append(disclosure);
+  if (grid) previewBody.append(grid);
   disclosure.ontoggle = () => { if (disclosure.isConnected) S.previewExpanded = disclosure.open; };
   $('hoOpen').onclick = () => SH.open(ctx, 'share');
 }
@@ -564,12 +698,12 @@ function renderRows() {
   const el = $('rows'); const v = shown(); if (!v) return;
   ['tQueue', 'tRooms', 'tAct'].forEach((id, i) => $(id).setAttribute('aria-pressed', String(['queue', 'rooms', 'activity'][i] === S.tab)));
   const pend = pendingItems();
-  $('ledgerCount').textContent = local(`Awaiting review · ${pend.length} / Total · ${(S.inbox || []).length}`, `На проверке · ${pend.length} / Всего · ${(S.inbox || []).length}`);
+  $('ledgerCount').textContent = local(`Awaiting review · ${pend.length} / Total · ${(S.inbox || []).length}`, `Zur Prüfung · ${pend.length} / Gesamt · ${(S.inbox || []).length}`);
   if (S.inboxStale && !S.inboxUpdated) $('ledgerCount').textContent = '—';
   if (S.tab === 'queue') {
     renderRadioQueue(el, S.radio, {
       text: local, esc, roomName: zname, time: fmtTime, status: reportStatus,
-      selected: currentReport()?.id, opened: S.queueOpen, stale: S.inboxStale,
+      selected: currentReport()?.id, opened: S.queueOpen, stale: S.inboxStale, sender: senderName, senderKey,
       updated: S.inboxUpdated, empty: t('noPending')
     });
   } else if (S.tab === 'rooms') {
@@ -577,21 +711,21 @@ function renderRows() {
   } else {
     safeFill(el, [...S.tl].reverse().map((e) => `<button class="event-row" data-op="${e.op_rev}" type="button"><span class="pri mono">op ${e.op_rev}</span><div><b>${esc(e.label)}</b><small>${esc(e.kind)} · ${esc(fmtTime(e.at))}</small></div></button>`).join(''));
   }
-  filterRoomIndex(el, S.manifest.zones, S.tab === 'rooms', lang() === 'ru', S.u);
-  el.querySelectorAll('[data-rep]').forEach((b) => { b.onclick = () => { S.selReport = b.dataset.rep; const it = S.inbox.find((x) => x.id === S.selReport); const s0 = ((it.proposal || {}).items || [])[0]; S.selRoom = s0 ? s0.slot : radioFacts(it).slot; renderAll(); }; });
+  filterRoomIndex(el, S.manifest.zones, S.tab === 'rooms', lang() === 'de', S.u);
+  el.querySelectorAll('[data-rep]').forEach((b) => { b.onclick = () => openReport(b.dataset.rep); });
   el.querySelectorAll('[data-slot]').forEach((b) => { b.onclick = () => selectRoom(+b.dataset.slot, true); });
   el.querySelectorAll('[data-op]').forEach((b) => { b.onclick = () => setReplay(+b.dataset.op); });
 }
 
 function renderAll() {
   if (!S.u || !S.live) return;
-  chrome(); renderHeader(); renderCard(); spatialChrome().then(() => { if (immersive()) immersiveInsets(); }).catch(() => {});
+  chrome(); renderHeader(); renderModeCard(); renderSituation(); renderCard(); spatialChrome().then(syncStage).catch(() => {});
   const detail = $('card').querySelector('.report-card,.room-card:not(.empty-card)');
   const jump = $('readRoom');
   jump.hidden = !detail;
   if (detail) {
     const title = detail.querySelector('h2')?.textContent;
-    const action = detail.matches('.report-card') ? local('View report', 'К докладу') : local('Room details', 'О комнате');
+    const action = detail.matches('.report-card') ? local('View report', 'Zur Meldung') : local('Room details', 'Raumdetails');
     jump.textContent = [action, title].filter(Boolean).join(' · ') + ' →';
   }
   renderHandoff(); renderRows(); renderView(); paintScene(); placeOverlay();
@@ -600,11 +734,11 @@ function renderAll() {
 // ------------------------------------------------------------------ selection, decisions
 function selectRoom(slot, user = false) {
   if (slot == null) { S.selRoom = null; S.selReport = null; renderAll(); return; }
-  S.selRoom = slot; S.selReport = null; if (user && S.scene) S.scene.select(slot); renderAll();
+  S.selRoom = slot; S.selReport = null; if (user && S.scene) S.scene.select(slot); renderAll(); if (user) revealInspectorSelection();
 }
 async function applyReport(it) {
   if (S.busy) return; S.busy = true;
-  const b = $('applyBtn'); if (b) { b.disabled = true; b.textContent = lang() === 'ru' ? 'Применяю…' : 'Applying…'; }
+  const b = $('applyBtn'); if (b) { b.disabled = true; b.textContent = lang() === 'de' ? 'Wird übernommen…' : 'Applying…'; }
   try {
     const r = await api(`/api/inbox/${it.id}/apply`, { method: 'POST', body: JSON.stringify({ expected_op_rev: S.live.op_rev, request_id: 'ap' + it.id.slice(-10) }) });
     const slot = (((it.proposal || {}).items || [])[0] || {}).slot;
@@ -612,7 +746,7 @@ async function applyReport(it) {
     await refresh(true);
     toast(`${t('applied')} · op ${r.op_rev ?? S.live.op_rev} · ${typeof slot === 'number' ? zname(slot) : ''}`, 'ok');
   } catch (e) {
-    toast((lang() === 'ru' ? 'Не применено: ' : 'Not applied: ') + e.message, 'err'); await refresh(true);
+    toast((lang() === 'de' ? 'Nicht übernommen: ' : 'Not applied: ') + e.message, 'err'); await refresh(true);
   } finally { S.busy = false; }
 }
 async function decide(it, act) {
@@ -636,18 +770,18 @@ function renderView() {
 }
 // ------------------------------------------------------------------ spatial chrome: world switch, offline proof, incident-type pills, technology strip
 const REGIME = {
-  none: ['🏢', 'Routine sweep: rooms are checked one by one; nothing is assumed clear.', 'Обычный обход: комнаты проверяются по одной, ничего не считается чистым заранее.'],
-  fire: ['🔥', 'Fire & smoke: smoke and locked doors are separate facts; any route stays guidance from a reviewed site profile.', 'Пожар и дым: дым и запертые двери — отдельные факты; маршрут — только подсказка из проверенного профиля здания.'],
-  earthquake: ['🌍', 'Earthquake: active shaking and post-shaking are separate phases; rechecks queue after shaking, no structural verdict from a voice report.', 'Землетрясение: толчки и после толчков — разные фазы; перепроверки после толчков, без выводов о прочности по голосу.'],
-  shelter: ['🚀', 'Air alert / shelter: shelter status and missing people come first; a shelter target needs site approval.', 'Воздушная тревога / укрытие: статус укрытия и недостающие люди — первыми; место укрытия задаёт только здание.'],
-  blackout: ['⚡', 'Blackout: shows who still reaches this Mac, queued drafts and the age of the last map.', 'Блэкаут: кто ещё достаёт до Mac, ожидающие черновики и возраст последней карты.'],
+  none: ['🏢', 'Routine sweep: rooms are checked one by one; nothing is assumed clear.', 'Rundgang: Räume einzeln prüfen; kein Raum gilt vorab als frei.'],
+  fire: ['🔥', 'Fire & smoke: smoke and locked doors are separate facts; any route stays guidance from a reviewed site profile.', 'Brand und Rauch: Rauch und verschlossene Türen getrennt erfassen. Weghinweise stammen aus dem geprüften Standortprofil.'],
+  earthquake: ['🌍', 'Earthquake: active shaking and post-shaking are separate phases; rechecks queue after shaking, no structural verdict from a voice report.', 'Erdbeben: Erschütterung und Nachphase trennen. Danach nachprüfen; Sprachmeldungen belegen keine Gebäudestatik.'],
+  shelter: ['🚀', 'Air alert / shelter: shelter status and missing people come first; a shelter target needs site approval.', 'Luftalarm / Schutzraum: Schutzstatus und vermisste Personen zuerst. Schutzziele benötigen eine Standortfreigabe.'],
+  blackout: ['⚡', 'Blackout: shows who still reaches this Mac, queued drafts and the age of the last map.', 'Stromausfall: Verbindung zum Mac, wartende Entwürfe und Alter der letzten Karte anzeigen.'],
 };
 let healthCache = null;
 async function spatialChrome() {
   const world = (S.scene && S.scene.getWorld && S.scene.getWorld()) || (() => { try { return localStorage.getItem('sweep.atlas.world') || 'hologram'; } catch { return 'hologram'; } })();
   document.body.dataset.world = world;
-  const wname = { hologram: local('4D Hologram', '4D Голограмма'), apple: local('Apple 3D', 'Apple 3D'), twilight: local('Evening', 'Вечер') };
-  document.querySelectorAll('.world-switch [data-world]').forEach((b) => { b.textContent = ({ hologram: '✦ ', apple: '☀ ', twilight: '◐ ' })[b.dataset.world] + wname[b.dataset.world]; b.setAttribute('aria-pressed', String(b.dataset.world === world)); b.title = { apple: local('Daylight model', 'Дневной макет'), hologram: local('4D hologram', '4D голограмма'), twilight: local('Evening model', 'Вечерний макет') }[b.dataset.world]; b.onclick = () => { if (S.scene && S.scene.setWorld) S.scene.setWorld(b.dataset.world); else { try { localStorage.setItem('sweep.atlas.world', b.dataset.world); } catch { /* */ } } spatialChrome(); }; });
+  const wname = { hologram: local('4D Hologram', '4D-Hologramm'), apple: local('Apple 3D', 'Apple 3D'), twilight: local('Evening', 'Abend') };
+  document.querySelectorAll('.world-switch [data-world]').forEach((b) => { b.textContent = ({ hologram: '✦', apple: '☀', twilight: '◐' })[b.dataset.world]; b.setAttribute('aria-label', wname[b.dataset.world]); b.setAttribute('aria-pressed', String(b.dataset.world === world)); b.title = { apple: local('Daylight model', 'Tagesansicht'), hologram: local('4D hologram', '4D-Hologramm'), twilight: local('Evening model', 'Abendansicht') }[b.dataset.world]; b.onclick = () => { if (S.scene && S.scene.setWorld) S.scene.setWorld(b.dataset.world); else { try { localStorage.setItem('sweep.atlas.world', b.dataset.world); } catch { /* */ } } spatialChrome().then(syncStage).catch(() => {}); }; });
   const mode = S.live ? S.live.mode : 'none', names = t('modes');
   const cur = REGIME[mode] || REGIME.none, locked = S.replay != null || !S.live;
   safeFill($('regimes'), `<button type="button" class="regime-cur" aria-haspopup="true" aria-expanded="false" ${locked ? 'disabled' : ''}><span aria-hidden="true">${cur[0]}</span> ${esc(names[mode] || mode)} ▾</button><div class="regime-menu" role="menu" hidden>`
@@ -656,15 +790,16 @@ async function spatialChrome() {
   rCur.onclick = () => { rMenu.hidden = !rMenu.hidden; rCur.setAttribute('aria-expanded', String(!rMenu.hidden)); };
   if (!$('regimes').dataset.outside) { $('regimes').dataset.outside = '1'; document.addEventListener('pointerdown', (e) => { const m = $('regimes').querySelector('.regime-menu'); if (m && !m.hidden && !$('regimes').contains(e.target)) { m.hidden = true; $('regimes').querySelector('.regime-cur')?.setAttribute('aria-expanded', 'false'); } }, true); }
   $('regimes').querySelectorAll('[data-mode]').forEach((b) => { b.onclick = () => { rMenu.hidden = true; if (b.dataset.mode === mode) return; const ms = $('modeSel'); ms.value = b.dataset.mode; ms.dispatchEvent(new Event('change')); }; });
-  $('regimeLine').textContent = (REGIME[mode] || REGIME.none)[lang() === 'ru' ? 2 : 1];
+  $('regimeLine').textContent = (REGIME[mode] || REGIME.none)[lang() === 'de' ? 2 : 1];
   if (!healthCache || Date.now() - healthCache.t > 30000) {
     const [h, st] = await Promise.all([api('/api/health').catch(() => null), api('/api/stack').catch(() => null)]); healthCache = { t: Date.now(), h, st };
+    if (S.u && S.live && $('start').hidden) renderCard();
   }
   const h = healthCache.h || {};
   const local0 = h.egress_policy === 'LOCAL_ONLY';
   const bridge = h.public_bridge === true;          // phones reach this Mac through a public HTTPS tunnel: processing stays local, transport does not
   $('netBadge').className = 'net-badge ' + (local0 && !bridge ? 'ok' : 'warn');
-  safeFill($('netBadge'), bridge ? `● ${esc(local('Local processing · phones via public HTTPS bridge', 'Обработка на Mac · телефоны через публичный HTTPS-мост'))} <small>${esc(local('cloud AI calls', 'облачные ИИ-вызовы'))} ${esc(String(h.incident_cloud_calls ?? 0))}</small>` : local0 ? `● ${esc(local('Offline · 0 cloud', 'Офлайн · 0 облака'))} <small>LOCAL_ONLY · ${esc(local('cloud calls', 'облако'))} ${esc(String(h.incident_cloud_calls ?? 0))}</small>` : `● ${esc(local('Network policy unknown', 'Политика сети неизвестна'))}`);
+  safeFill($('netBadge'), bridge ? `● ${esc(local('Local AI', 'KI auf dem Mac'))}<span class="nb-more"> · ${esc(local('HTTPS bridge', 'HTTPS-Tunnel'))}</span> <small>${esc(local('cloud AI calls', 'Cloud-KI-Aufrufe'))} ${esc(String(h.incident_cloud_calls ?? 0))}</small>` : local0 ? `● ${esc(local('Offline', 'Offline'))}<span class="nb-more"> · ${esc(local('0 cloud', '0 Cloud-Aufrufe'))}</span> <small>LOCAL_ONLY · ${esc(local('cloud calls', 'Cloud-Aufrufe'))} ${esc(String(h.incident_cloud_calls ?? 0))}</small>` : `● ${esc(local('Network policy unknown', 'Netzwerkregeln unbekannt'))}`);
   const stOf = (x) => (x && x.state) || 'off';
   const pill = (icon, name, status, lvl) => `<span class="tp tp-${lvl}" title="${esc(status)}"><b>${icon} ${esc(name)}</b><small>${esc(status)}</small></span>`;
   const qw = ((h.Qwen || {}).detail || '').replace(/^model /, '').replace(/-Q4_K_M\.gguf$|\.gguf$/, '') || 'Qwen';
@@ -674,31 +809,30 @@ async function spatialChrome() {
   const distilOn = /distil/i.test((h.Qwen || {}).detail || '');
   const aik = h.Aikido || {};
   safeFill($('techStrip'), [
-    chip('distil', '🧪', 'Distil Labs', distilOn ? local('4B LoRA · local', '4B LoRA · локально') : (st2.distil || {}).state === 'measured' ? local('measured · idle', 'замерена') : local('student pending', 'модель ожидается'), distilOn ? 'on' : 'plan'),
-    chip('gemini', '✦', 'Gemini', (st2.gemini || {}).state === 'ready' ? local('plan & review', 'план и разбор') : local('not configured', 'не настроено'), (st2.gemini || {}).state === 'ready' ? 'on' : 'off'),
-    chip('clickhouse', '🗄', 'ClickHouse', stOf(h.chDB) === 'ready' ? local('chDB journal', 'журнал chDB') : local('off', 'выкл.'), stOf(h.chDB) === 'ready' ? 'on' : 'off'),
-    chip('gradium', '🔊', 'Gradium', stOf(h.Phonon) === 'ready' ? local('Phonon voice', 'голос Phonon') : local('captions only', 'только субтитры'), stOf(h.Phonon) === 'ready' ? 'on' : 'off'),
-    chip('f13', '◇', 'F13', (h.F13 || {}).state === 'used' ? local('API verified', 'API подтверждён') : local('local .svg sheet', 'локальная схема .svg'), (h.F13 || {}).state === 'used' ? 'on' : 'plan'),
-    chip('aikido', '🛡', 'Aikido', aik.state === 'verified' ? `${local('scan', 'скан')}: ${aik.open_issues} ${local('open', 'открыто')}` : local('scan pending', 'скан ожидается'), aik.state === 'verified' && aik.open_issues === 0 ? 'on' : 'plan'),
+    chip('distil', '🧪', 'Distil Labs', distilOn ? local('4B LoRA · local', '4B LoRA · lokal') : (st2.distil || {}).state === 'measured' ? local('measured · idle', 'gemessen · inaktiv') : local('student pending', 'Modell ausstehend'), distilOn ? 'on' : 'plan'),
+    chip('gemini', '✦', 'Gemini', (st2.gemini || {}).state === 'ready' ? local('plan & review', 'Plan & Auswertung') : local('not configured', 'nicht eingerichtet'), (st2.gemini || {}).state === 'ready' ? 'on' : 'off'),
+    chip('clickhouse', '🗄', 'ClickHouse', stOf(h.chDB) === 'ready' ? local('chDB journal', 'chDB-Protokoll') : local('off', 'aus'), stOf(h.chDB) === 'ready' ? 'on' : 'off'),
+    chip('gradium', '🔊', 'Gradium', stOf(h.Phonon) === 'ready' ? local('Phonon voice', 'Phonon-Stimme') : local('captions only', 'nur Untertitel'), stOf(h.Phonon) === 'ready' ? 'on' : 'off'),
+    chip('aikido', '🛡', 'Aikido', aik.state === 'verified' ? `${local('archived scan', 'Archivscan')}: ${aik.open_issues} ${local('open', 'offen')}` : local('scan pending', 'Scan ausstehend'), aik.state === 'verified' && aik.open_issues === 0 ? 'on' : 'plan'),
   ].join(''));
-  $('techStrip').title = local('Doors, trees and furniture in 3D are an illustration, not surveyed exits.', 'Двери, деревья и мебель в 3D — иллюстрация, а не проверенные выходы.');
+  $('techStrip').removeAttribute('title');
 }
 function renderSource() {
   const el = $('sourceView'); if (el.dataset.for === S.sess.sha) return; el.dataset.for = S.sess.sha;
   const g = S.geo || {};
   if (g.template === 'kalle-code-1og-full') {
-    safeFill(el, `<div class="src-pick"><button type="button" data-src="code" aria-pressed="true">${lang() === 'ru' ? 'Названия комнат (CODE)' : 'Room names (CODE plan)'}</button><button type="button" data-src="escape" aria-pressed="false">${lang() === 'ru' ? 'План эвакуации' : 'Posted escape plan'}</button></div><img id="srcImg" src="/atlas/source/code-room-plan.jpg" alt="Photograph of the CODE floor plan with room names"><p class="small muted">${esc(lang() === 'ru' ? 'Фотографии-источники. Геометрия модели обведена по ним вручную; без обмеров.' : 'Source photographs. The model geometry was traced from them; not surveyed.')}</p>`);
+    safeFill(el, `<div class="src-pick"><button type="button" data-src="code" aria-pressed="true">${lang() === 'de' ? 'Raumnamen (CODE-Plan)' : 'Room names (CODE plan)'}</button><button type="button" data-src="escape" aria-pressed="false">${lang() === 'de' ? 'Fluchtplan' : 'Posted escape plan'}</button></div><img id="srcImg" src="/atlas/source/code-room-plan.jpg" alt="Photograph of the CODE floor plan with room names"><p class="small muted">${esc(lang() === 'de' ? 'Quellfotos. Modellgeometrie anhand der Bilder nachgezeichnet, nicht vermessen.' : 'Source photographs. The model geometry was traced from them; not surveyed.')}</p>`);
     el.querySelectorAll('[data-src]').forEach((b) => { b.onclick = () => { el.querySelectorAll('[data-src]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); $('srcImg').src = b.dataset.src === 'code' ? '/atlas/source/code-room-plan.jpg' : '/atlas/source/kalle-escape-plan.jpg'; $('srcImg').classList.toggle('rot-ccw', b.dataset.src === 'escape'); }; });
   } else if (g.source && g.source.draft) {
-    safeFill(el, `<img src="/api/plan/drafts/${esc(g.source.draft)}/image/rectified" alt="Rectified photograph of the imported plan"><p class="small muted">${esc(lang() === 'ru' ? 'Выпрямленное фото, из которого утверждена модель.' : 'Rectified photograph the approved model was traced from.')}</p>`);
-  } else safeFill(el, `<p class="pad">${esc(lang() === 'ru' ? 'Для этого здания нет исходного фото.' : 'No source photograph is stored for this building.')}</p>`);
+    safeFill(el, `<img src="/api/plan/drafts/${esc(g.source.draft)}/image/rectified" alt="Rectified photograph of the imported plan"><p class="small muted">${esc(lang() === 'de' ? 'Entzerrtes Quellfoto des freigegebenen Modells.' : 'Rectified photograph the approved model was traced from.')}</p>`);
+  } else safeFill(el, `<p class="pad">${esc(lang() === 'de' ? 'Kein Quellfoto für dieses Gebäude gespeichert.' : 'No source photograph is stored for this building.')}</p>`);
 }
 async function setReplay(op) {
   if (op == null || op >= S.live.op_rev) { S.replay = null; S.v = null; renderAll(); return; }
   S.v = await api(`/api/v10/state?session_uuid=${S.u}&at=${op}`); S.replay = S.v.op_rev;      // a gap in op numbers lands on the snapshot actually in force
   $('histRange').max = String(S.live.op_rev); $('histRange').value = String(S.v.op_rev);
   const ev = S.tl.find((e) => e.op_rev === op) || {};
-  $('histInfo').textContent = `op ${S.v.op_rev} · ${fmtTime(S.v.at)} · ${ev.label || ''} · ${lang() === 'ru' ? 'только чтение' : 'read-only'}`;
+  $('histInfo').textContent = `op ${S.v.op_rev} · ${fmtTime(S.v.at)} · ${ev.label || ''} · ${lang() === 'de' ? 'schreibgeschützt' : 'read-only'}`;
   if (S.view !== 'building' && S.view !== 'rooms') S.view = 'building';
   renderAll();
 }
@@ -716,13 +850,29 @@ async function recoverIncident(u, error) {
   await showStart('replace', { kind: missing ? 'missing' : 'offline', session: u });
 }
 
+async function renderStartPartners() {
+  const target = $('startPartners'); if (!target) return;
+  const stack = await api('/api/stack').catch(() => ({}));
+  if (!target.isConnected) return;
+  const d = stack.distil || {}, a = stack.aikido || {};
+  const f1 = Number.isFinite(d.measured?.f1) ? ` · ${(d.measured.f1 * 100).toFixed(1)}% F1` : '';
+  const cards = [
+    ['distil', `⚡ Distil Labs${f1}`, d.state === 'ready'],
+    ['gradium', '🔊 Gradium Phonon 31M', stack.partners?.find(p => p.partner === 'Gradium')?.state === 'ready'],
+    ['clickhouse', '🗄 ClickHouse chDB', stack.partners?.find(p => p.partner === 'ClickHouse')?.state === 'ready'],
+    ['aikido', `🛡 Aikido${a.state === 'verified' ? ' · ' + a.open_issues + local(' open at scanned revision', ' offen im Archivscan') : ''}`, a.state === 'verified'],
+    ['gemini', '✦ Google DeepMind Gemini', stack.gemini?.state === 'ready']
+  ];
+  safeFill(target, cards.map(([key,label,ready]) => `<button type="button" data-partner="${key}" class="partner-chip ${ready ? 'is-ready' : ''}" aria-label="${esc(label + ' — ' + local('inspect status', 'Status prüfen'))}">${esc(label)}</button>`).join(''));
+}
+
 async function showStart(navigation = 'push', issue = null) {
   const gen = ++S.gen;
   if (S.u) resumeSession = S.u;
   S.u = null; const el = $('start'); el.hidden = false;
   saveRoute(navigation);
 
-  safeFill(el, `<div class="start-in" role="status">${esc(local('Opening SWEEP…', 'Открываем SWEEP…'))}</div>`);
+  safeFill(el, `<div class="start-in" role="status">${esc(local('Opening SWEEP…', 'SWEEP wird geöffnet…'))}</div>`);
   const options = {signal: AbortSignal.timeout(10000)};
   const [inc, ven] = await Promise.all([
     api('/api/incidents', options).catch(() => ({incidents: [], unavailable: true})),
@@ -733,24 +883,25 @@ async function showStart(navigation = 'push', issue = null) {
   if (resumeSession && !inc.unavailable && !inc.incidents.some(row => row.session_uuid === resumeSession)) resumeSession = null;
   if (!issue && (inc.unavailable || ven.unavailable)) issue = {kind: 'offline'};
   const notices = {
-    missing: local('This incident is missing from this console. Choose a recent incident or open a KALLE drill.', 'На этом пульте нет инцидента из ссылки. Выберите недавний инцидент или откройте учения KALLE.'),
-    offline: local('Could not reach this console. Reconnect to the Mac and try again.', 'Связь с пультом прервалась. Восстановите соединение с Mac и повторите.'),
-    creation: local('Creation could not be confirmed. Refresh recent incidents before starting another one.', 'Не удалось подтвердить создание. Обновите список инцидентов, прежде чем создавать ещё один.')
+    missing: local('This incident is missing from this console. Choose a recent incident or open a KALLE drill.', 'Dieser Vorfall fehlt auf dieser Konsole. Letzten Vorfall wählen oder KALLE-Übung öffnen.'),
+    offline: local('Could not reach this console. Reconnect to the Mac and try again.', 'Konsole nicht erreichbar. Verbindung zum Mac herstellen und erneut versuchen.'),
+    creation: local('Creation could not be confirmed. Refresh recent incidents before starting another one.', 'Erstellung nicht bestätigt. Vorfallliste aktualisieren, bevor Sie einen weiteren anlegen.')
   };
-  const retryLabel = issue?.kind === 'creation' ? local('Refresh incidents', 'Обновить список') : local('Try again', 'Повторить');
+  const retryLabel = issue?.kind === 'creation' ? local('Refresh incidents', 'Liste aktualisieren') : local('Try again', 'Erneut versuchen');
   const notice = issue ? `<div class="entry-status" role="alert"><span>${esc(notices[issue.kind])}</span>${issue.kind === 'missing' ? '' : `<button class="route-back" id="stRetry" type="button">${esc(retryLabel)}</button>`}</div>` : '';
-  safeFill(el, `<div class="start-in"><div class="start-nav">${resumeSession ? `<button class="route-back" id="stResume" type="button">${esc(local('← Back to current floor', '← Назад к текущему этажу'))}</button>` : ''}<button id="stLang" type="button" class="route-language">${lang() === 'en' ? 'RU' : 'EN'}</button></div><div class="start-brand">SWEEP<span>.</span></div><h1>${esc(t('startH'))}</h1><div class="start-hero"><button class="action-red start-demo" id="stDemo" type="button">▶ ${esc(local('Watch the 60-second demo', 'Смотреть демо · 60 секунд'))}</button><span class="small muted">${esc(local('A phone becomes a field radio · recorded drill, nothing in your incidents changes', 'Телефон становится рацией · записанное учение, ваши инциденты не меняются'))}</span><span class="start-links"><a href="/atlas/evidence.html" id="stEvidence">${esc(local('Drill evidence', 'Документы учения'))}</a> · <a href="/atlas/evidence.html#technology" id="stTech">${esc(local('Technology & partners', 'Технологии и партнёры'))}</a> · <a href="/atlas/evidence.html?${resumeSession ? `session=${encodeURIComponent(resumeSession)}&` : ''}lang=${lang()}#compliance" id="stCompliance">${esc(local('Compliance', 'Соответствие'))}</a></span></div>${notice}
+  safeFill(el, `<div class="start-in"><div class="start-nav">${resumeSession ? `<button class="route-back" id="stResume" type="button">${esc(local('← Back to current floor', '← Zur aktuellen Etage'))}</button>` : ''}<button id="stLang" type="button" class="route-language">${lang() === 'en' ? 'DE' : 'EN'}</button></div><div class="start-brand">SWEEP<span>.</span></div><h1>${esc(t('startH'))}</h1><p class="start-lede"><b>${esc(t('startWho'))}</b> ${esc(t('startWhat'))}</p><div class="start-hero"><button class="action-red start-demo" id="stDemo" type="button">▶ ${esc(local('Watch the product demo', 'Produktdemo ansehen'))}</button><span class="small muted">${esc(local('One voice report, one correction, one map · a recorded drill, your incidents stay untouched', 'Vom Telefon zur bestätigten Karte · aufgezeichnete Übung in einem separaten Vorfall'))}</span><span class="start-links"><a href="/atlas/evidence.html" id="stEvidence">${esc(local('Drill evidence', 'Übungsnachweise'))}</a> · <a href="/atlas/evidence.html#technology" id="stTech">${esc(local('Technology & partners', 'Technologie & Partner'))}</a> · <a href="/atlas/evidence.html?${resumeSession ? `session=${encodeURIComponent(resumeSession)}&` : ''}lang=${lang()}#compliance" id="stCompliance">${esc(local('🛡 Audit & Legal Pack', '🛡 Prüf- & Rechtspaket'))}</a></span></div><div id="startPartners" class="start-partners" aria-label="Technology partners"></div>${notice}
     <div class="start-cards">
-      <button class="start-card" id="stPrep" type="button"><span class="n">01</span><b>${esc(t('prepare'))}</b><p>${esc(t('prepareP'))}</p><span class="go">${lang() === 'ru' ? 'Камера или файл →' : 'Camera or file →'}</span></button>
+      <button class="start-card" id="stPrep" type="button"><span class="n">01</span><b>${esc(t('prepare'))}</b><p>${esc(t('prepareP'))}</p><span class="prepare-partner">✦ Powered by Google DeepMind · Gemini Vision</span><span class="go">${lang() === 'de' ? 'Kamera oder Datei →' : 'Camera or file →'}</span></button>
       <button class="start-card red" id="stDrill" type="button"><span class="n">02</span><b>${esc(t('drill'))}</b><p>${esc(t('drillP'))}</p><span class="go">KALLE · 1. OG →</span></button>
     </div>
-    <div class="start-live"><b>${esc(t('newLive'))}</b><p class="small muted">${esc(t('liveP'))}</p><div class="live-row"><select id="stVenue">${ven.venues.filter((x) => x.kind === 'preset').sort((a, b) => (b.id === 'kalle-code-1og-full') - (a.id === 'kalle-code-1og-full')).map((x) => `<option value="preset:${esc(x.id)}">${esc(x.name)} · ${x.zones}</option>`).join('')}${(ven.plans || []).map((p) => `<option value="plan:${esc(p.key)}">${esc(p.name)} · v${p.version} · ${p.zones} (${lang() === 'ru' ? 'утверждено' : 'approved'} ${esc(p.reviewer)})</option>`).join('')}</select><button class="action-paper" id="stLive" type="button">${esc(t('newLive'))}</button></div></div>
-    <div class="start-recent"><b>${esc(t('recent'))}</b>${inc.incidents.slice(0, 8).map((x) => `<button class="event-row" data-u="${esc(x.session_uuid)}" type="button"><span class="pri">${x.origin === 'simulation' ? (lang() === 'ru' ? 'УЧ' : 'DRILL') : 'LIVE'}</span><div><b>${esc(x.name.split('—')[0])}</b><small>${esc(fmtTime(x.created_at))} · op ${x.op_rev} · ${esc(x.mode)}</small></div><span class="st">${esc(t('resume'))} →</span></button>`).join('') || '<p class="muted small">—</p>'}</div></div>`);
+    <div class="start-live"><b>${esc(t('newLive'))}</b><p class="small muted">${esc(t('liveP'))}</p><div class="live-row"><select id="stVenue">${ven.venues.filter((x) => x.kind === 'preset').sort((a, b) => (b.id === 'kalle-code-1og-full') - (a.id === 'kalle-code-1og-full')).map((x) => `<option value="preset:${esc(x.id)}">${esc(x.name)} · ${x.zones}</option>`).join('')}${(ven.plans || []).map((p) => `<option value="plan:${esc(p.key)}">${esc(p.name)} · v${p.version} · ${p.zones} (${lang() === 'de' ? 'freigegeben' : 'approved'} ${esc(p.reviewer)})</option>`).join('')}</select><button class="action-paper" id="stLive" type="button">${esc(t('newLive'))}</button></div></div>
+    <div class="start-recent"><b>${esc(t('recent'))}</b>${inc.incidents.slice(0, 8).map((x) => `<button class="event-row" data-u="${esc(x.session_uuid)}" type="button"><span class="pri">${x.origin === 'simulation' ? (lang() === 'de' ? 'ÜBUNG' : 'DRILL') : 'LIVE'}</span><div><b>${esc(x.name.split('—')[0])}</b><small>${esc(fmtTime(x.created_at))} · op ${x.op_rev} · ${esc(x.mode)}</small></div><span class="st">${esc(t('resume'))} →</span></button>`).join('') || '<p class="muted small">—</p>'}</div></div>`);
   if ($('stRetry')) $('stRetry').onclick = () => issue.session ? openIncident(issue.session) : showStart('replace');
   if ($('stResume')) $('stResume').onclick = () => openIncident(resumeSession);
-  $('stLang').onclick = () => { setLang(lang() === 'en' ? 'ru' : 'en'); chrome(); showStart('replace', issue); };
+  $('stLang').onclick = () => { setLang(lang() === 'en' ? 'de' : 'en'); chrome(); showStart('replace', issue); };
+  void renderStartPartners();
   $('stPrep').onclick = () => openPrepare(ctx);
-  $('stDemo').onclick = async () => { const m = await import('/atlas/demo.js'); m.openDemo(ctx); };
+  $('stDemo').onclick = async () => { const m = await import('/atlas/demo.js?v=20261129mac4'); m.openDemo(ctx); };
   $('stDrill').onclick = () => openDrill();
   $('stLive').disabled = !$('stVenue').value;
   $('stLive').onclick = () => {
@@ -765,12 +916,12 @@ async function createIncident(path, body) {
   creatingIncident = true;
   const gen = S.gen;
   const drill = path === '/api/drill';
-  if (drill) toast(local('Preparing the drill…', 'Готовлю учения…'));
+  if (drill) toast(local('Preparing the drill…', 'Übung wird vorbereitet…'));
   try {
     const result = await api(path, {method: 'POST', ...(body && {body: JSON.stringify(body)}), signal: AbortSignal.timeout(90000)});
     if (gen !== S.gen) return;
     const opened = await openIncident(result.session_uuid, {quiet: drill});
-    if (opened && drill) toast(local('Drill opened. One report is waiting for review.', 'Учения открыты. Один доклад ждёт проверки.'));
+    if (opened && drill) toast(local('Drill opened. One report is waiting for review.', 'Übung geöffnet. Eine Meldung wartet auf Prüfung.'));
   } catch {
     if (gen === S.gen) await showStart('replace', {kind: 'creation'});
   } finally { creatingIncident = false; }
@@ -836,18 +987,42 @@ function wireHistory() {
 function wire() {
   wireHistory();
   $('navBack').onclick = floorBack;
-  $('routeLanguage').onclick = () => { setLang(lang() === 'en' ? 'ru' : 'en'); renderAll(); };
+  $('routeLanguage').onclick = () => { setLang(lang() === 'en' ? 'de' : 'en'); renderAll(); };
   $('floorHelp').onclick = () => SH.open(ctx, 'instructions');
   $('floorTech').onclick = () => SH.open(ctx, 'tech');
   $('readRoom').onclick = () => {
     const card = $('card'); card.tabIndex = -1; card.focus({ preventScroll: true }); card.scrollIntoView({ block: 'start' });
   };
-  $('langEn').onclick = () => { setLang('en'); renderAll(); chrome(); }; $('langRu').onclick = () => { setLang('ru'); renderAll(); chrome(); };
-  $('toolRadio').onclick = () => SH.open(ctx, 'radio'); $('toolInstr').onclick = () => SH.open(ctx, 'instructions'); $('toolAI').onclick = () => SH.open(ctx, 'ai');
+  $('langEn').onclick = () => { setLang('en'); renderAll(); chrome(); }; $('langRu').onclick = () => { setLang('de'); renderAll(); chrome(); };
+  $('toolRadio').onclick = () => SH.open(ctx, 'radio'); $('toolInstr').onclick = () => SH.open(ctx, 'instructions');
+  const aiTool = $('toolAI');
+  aiTool.setAttribute('aria-controls', 'copilot'); aiTool.setAttribute('aria-expanded', 'false');
+  aiTool.onclick = () => {
+    // The existing history sheet supplies `at`; keep its revision-bound answers.
+    if (S.replay != null) { SH.open(ctx, 'ai'); return; }
+    const tab = $('copilotTab'), drawer = $('copilot');
+    if (!tab || !drawer) { SH.open(ctx, 'ai'); return; }
+    if (!aiTool.dataset.drawerWired) {
+      aiTool.dataset.drawerWired = '1';
+      new MutationObserver(() => {
+        aiTool.setAttribute('aria-expanded', String(!drawer.hidden));
+        if (drawer.hidden && drawer.contains(document.activeElement)) (aiTool.offsetParent ? aiTool : tab).focus({ preventScroll: true });
+      }).observe(drawer, { attributes: true, attributeFilter: ['hidden'] });
+    }
+    tab.click();
+  };
   $('shareBtn').onclick = () => SH.open(ctx, 'share'); $('radioBtn').onclick = () => SH.open(ctx, 'radio');
-  $('demoLaunch').onclick = async () => { const m = await import('/atlas/demo.js'); m.openDemo(ctx); };
+  $('demoLaunch').onclick = async () => { const m = await import('/atlas/demo.js?v=20261129mac4'); m.openDemo(ctx); };
   initInfoTips();
-  if (new URLSearchParams(location.search).get('demo') === '1') setTimeout(async () => { const m = await import('/atlas/demo.js'); m.openDemo(ctx); }, 600);   // deep link for a jury screen / kiosk $('recordBtn').onclick = () => SH.open(ctx, 'record', { slot: S.selRoom });
+  const launchParams = new URLSearchParams(location.search);
+  if (launchParams.get('demo') === '1') setTimeout(async () => {
+    const m = await import('/atlas/demo.js?v=20261129mac4');
+    m.openDemo(ctx, launchParams.get('chapter'));
+  }, 600);   // deep link for a jury screen / kiosk
+  $('recordBtn').onclick = () => { $('moreMenu').open = false; SH.open(ctx, 'record', { slot: S.selRoom }); };
+  $('camMore').onclick = () => { const tools = $('mapTools'), open = !tools.classList.contains('cam-open'); tools.classList.toggle('cam-open', open); $('camMore').setAttribute('aria-expanded', String(open)); syncStage(); };
+  $('moreMenu').addEventListener('click', (event) => { if (event.target.closest('button') && !event.target.closest('summary')) $('moreMenu').open = false; });
+  document.addEventListener('pointerdown', (event) => { if ($('moreMenu').open && !$('moreMenu').contains(event.target)) $('moreMenu').open = false; }, true);
   $('toolFinish').onclick = () => SH.open(ctx, 'finish');
   $('incidentMenu').addEventListener('click', (event) => {
     if (event.target.closest('button')) $('incidentMenu').open = false;
@@ -857,7 +1032,7 @@ function wire() {
   });
   $('toolPrepare').onclick = () => openPrepare(ctx); $('toolDrill').onclick = () => openDrill(); $('toolHome').onclick = () => showStart();
   $('railTeam').onclick = () => SH.open(ctx, 'team'); $('railTech').onclick = () => SH.open(ctx, 'tech');
-  $('vBuilding').onclick = () => { S.view = 'building'; renderAll(); }; $('vRooms').onclick = () => { S.view = 'rooms'; renderAll(); };
+  $('vBuilding').onclick = () => { S.view = 'building'; if (!S.scene) buildScene(); renderAll(); }; $('vRooms').onclick = () => { S.view = 'rooms'; renderAll(); };
   $('vSource').onclick = () => { S.view = 'source'; renderAll(); }; $('vReplay').onclick = () => { if (S.view === 'source') S.view = 'building'; setReplay(Math.max(0, S.live.op_rev - 1)); };
   $('histRange').oninput = (e) => setReplay(+e.target.value); $('histLive').onclick = () => setReplay(null);
   $('tQueue').onclick = () => { S.tab = 'queue'; renderRows(); }; $('tRooms').onclick = () => { S.tab = 'rooms'; renderRows(); }; $('tAct').onclick = () => { S.tab = 'activity'; renderRows(); };
@@ -868,13 +1043,14 @@ function wire() {
   };
   $('phaseSel').onchange = async (e) => { try { await api(`/api/sessions/${S.u}/protocol`, { method: 'POST', body: JSON.stringify({ protocol: 'earthquake', phase: e.target.value, v9: true, expected_op_rev: S.live.op_rev }) }); await refresh(true); } catch (er) { toast(er.message, 'err'); } };
   document.querySelectorAll('[data-cam]').forEach((b) => { b.onclick = () => cam(b.dataset.cam); });
-  $('expandBtn').onclick = () => { S.expanded = !S.expanded; document.body.classList.toggle('expanded', S.expanded); chrome(); setTimeout(() => S.scene && S.scene.resize(), 60); };
+  $('expandBtn').onclick = () => { S.expanded = !S.expanded; document.body.classList.toggle('expanded', S.expanded); chrome(); syncStage(); };
   $('stage').addEventListener('keydown', (e) => {
     const k = { ArrowLeft: 'rotL', ArrowRight: 'rotR', ArrowUp: 'tiltU', ArrowDown: 'tiltD', '+': 'in', '=': 'in', '-': 'out', f: 'fit', F: 'fit', Enter: 'focus' }[e.key];
     if (k) { e.preventDefault(); cam(k); }
   });
   let wide = window.matchMedia('(min-width: 901px)').matches;
-  window.addEventListener('resize', () => { immersiveInsets(); const w = window.matchMedia('(min-width: 901px)').matches; if (w !== wide) { wide = w; renderCard(); } placeOverlay(); });
+  window.addEventListener('resize', () => { const w = window.matchMedia('(min-width: 901px)').matches; if (w !== wide) { wide = w; renderCard(); } syncStage(); });
+  if (window.ResizeObserver) new ResizeObserver(syncStage).observe($('stage'));      // grid, breakpoint, expand and world changes all end up here
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(true); });
 }
 function cam(k) {
@@ -905,7 +1081,7 @@ function cam(k) {
   const u = q.get('session') || resumeSession;
   if (u) {
     $('start').hidden = false;
-    safeFill($('start'), `<div class="start-in" role="status">${esc(local('Opening the floor…', 'Открываем этаж…'))}</div>`);
+    safeFill($('start'), `<div class="start-in" role="status">${esc(local('Opening the floor…', 'Etage wird geöffnet…'))}</div>`);
     await openIncident(u, {quiet: true, navigation: 'replace'});
   }
   else await showStart('replace');

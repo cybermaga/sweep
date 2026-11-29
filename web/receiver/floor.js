@@ -166,7 +166,7 @@
 
   // A responder may set a private, session-local orientation mark by reading a door sign.
   let myMark = null;
-  const floorText = (en, ru) => document.getElementById('rxSteps')?.lang === 'ru' ? ru : en;
+  const floorText = (en, ru) => document.getElementById('rxSteps')?.lang === 'de' ? ru : en;
   function floorPriority(roomState) {
     if (roomState.insp === 'PERSON_INSIDE') return 0;
     if (roomState.smoke || roomState.locked) return 1;
@@ -192,14 +192,14 @@
       .sort((a, b) => floorPriority(sts[a.slot]) - floorPriority(sts[b.slot]) || a.slot - b.slot);
     function finding(z) {
       const st = sts[z.slot], facts = [];
-      if (st.insp === 'PERSON_INSIDE') facts.push(floorText('Person reported', 'Сообщили о человеке'));
-      if (st.smoke) facts.push(floorText('Smoke reported', 'Сообщили о дыме'));
-      if (st.locked) facts.push(floorText('Door locked', 'Дверь заперта'));
-      if (st.insp === 'UNCONFIRMED') facts.push(floorText('Recheck required', 'Нужна перепроверка'));
+      if (st.insp === 'PERSON_INSIDE') facts.push(floorText('Person reported', 'Person gemeldet'));
+      if (st.smoke) facts.push(floorText('Smoke reported', 'Rauch gemeldet'));
+      if (st.locked) facts.push(floorText('Door locked', 'Tür verschlossen'));
+      if (st.insp === 'UNCONFIRMED') facts.push(floorText('Recheck required', 'Nachprüfung nötig'));
       return `<button type="button" class="fvFinding ${fill(st)}" data-slot="${z.slot}"><strong>${esc(z.name)}</strong><span>${facts.join(' · ')}</span></button>`;
     }
     const namedFindings = findings.length && !expired
-      ? `<section class="fvFindings" aria-label="${floorText('Reported priorities','По последним докладам')}">${finding(findings[0])}${findings.length > 1 ? `<details><summary>${floorText('More rooms with reports','Ещё помещения с докладами')} (${findings.length - 1})</summary>${findings.slice(1).map(finding).join('')}</details>` : ''}</section>` : '';
+      ? `<section class="fvFindings" aria-label="${floorText('Reported priorities','Zuletzt gemeldete Prioritäten')}">${finding(findings[0])}${findings.length > 1 ? `<details><summary>${floorText('More rooms with reports','Weitere Räume mit Meldungen')} (${findings.length - 1})</summary>${findings.slice(1).map(finding).join('')}</details>` : ''}</section>` : '';
     const q = S.q.trim().toLowerCase();
     const rows = m.zones.filter((z) => !q || String(z.slot + 1) === q || z.name.toLowerCase().includes(q));
     const counts = { NO_REPORT: 0, UNCONFIRMED: 0, REPORTED_CLEAR: 0, PERSON_INSIDE: 0 }; sts.forEach((s) => counts[s.insp]++);
@@ -240,7 +240,7 @@
       <ul class="fvFacts"><li>Smoke: <b>${ss.smoke ? 'reported' : 'not reported'}</b></li><li>Door: <b>${ss.locked ? 'reported locked' : 'no locked-door report'}</b></li>
       ${f.mode !== 'none' ? `<li>Policy (${esc(f.mode)}${f.phase ? ' · ' + esc(f.phase) : ''}): <b>${ss.excluded ? 'excluded from paths' : 'not excluded'}${ss.target ? ' · eligible target (demo)' : ''}${ss.exposed ? ' · exposed' : ''}</b></li>` : '<li>Mode: <b>none selected</b></li>'}
       <li>Observed: <b>${esc(fmtAge(f.ages[sel.slot]))}</b></li></ul>
-      <button type="button" id="fvMark" class="fvMark" aria-pressed="${!!isMarked}">${isMarked ? floorText('Remove my mark','Убрать мою отметку') : floorText('Mark myself here','Я здесь')}</button><small class="fvPrivate">${floorText('Manual mark on this phone only','Ручная отметка только на этом телефоне')}</small>
+      <button type="button" id="fvMark" class="fvMark" aria-pressed="${!!isMarked}">${isMarked ? floorText('Remove my mark','Meine Markierung entfernen') : floorText('Mark myself here','Hier markieren')}</button><small class="fvPrivate">${floorText('Manual mark on this phone only','Manuelle Markierung nur auf diesem Telefon')}</small>
       <p class="fvNote">Last-known snapshot, not live. Who reported and the exact words are not carried by this snapshot.</p>
       ${ss.insp === 'PERSON_INSIDE' ? `<button class="fvBtn" id="fvEvac">Report person evacuated</button><div id="fvRet" hidden><canvas id="fvRetQr" width="260" height="260"></canvas><p class="small">Show this QR to the coordinator. Unsigned return: it becomes a pending review, never a clearance.</p></div>` : ''}</div>` : '';
     el.hidden = false;
@@ -250,7 +250,7 @@
         Mode: <b>${esc(f.mode)}${f.phase ? ' · ' + esc(f.phase) : ''}</b> · last-known, not live · coordinator selection cannot change this phone until you scan again</div>
       ${S.reason ? `<p class="fvErr" role="alert">Last scan rejected: ${esc(S.reason)}. Previous valid snapshot kept.</p>` : ''}
       ${namedFindings}
-      ${currentMark ? `<p class="fvMyPlace">${floorText('Your last mark','Ваша последняя отметка')} · ${esc(m.zones[currentMark.slot].name)} · ${esc(new Date(currentMark.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))}</p>` : ''}
+      ${currentMark ? `<p class="fvMyPlace">${floorText('Your last mark','Ihre letzte Markierung')} · ${esc(m.zones[currentMark.slot].name)} · ${esc(new Date(currentMark.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))}</p>` : ''}
       <div class="fvCounts"><span class="sp">${counts.PERSON_INSIDE}<small>Person</small></span><span class="sr">${counts.UNCONFIRMED}<small>Recheck</small></span><span class="sc">${counts.REPORTED_CLEAR}<small>Clear</small></span><span class="su">${counts.NO_REPORT}<small>No report</small></span></div>
       <div class="fvTabs" role="tablist"><button role="tab" id="fvTabMap" aria-selected="${S.view === 'map'}">Map</button><button role="tab" id="fvTabList" aria-selected="${S.view === 'list'}">Rooms</button></div>
       ${S.view === 'map' ? `<div class="fvMap"><div class="fvMapScroll" id="fvMapScroll"><svg id="fvSvg" style="width:${S.zoom*100}%" viewBox="${x0 - 1} ${y0 - 1} ${x1 - x0 + 2} ${layout.bottom - y0 + 2}" role="group" aria-label="Floor plan"><defs><pattern id="fvHatch" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#8A5800" stroke-width=".6"/></pattern></defs><g id="fvPan">${rooms}${leaders.join('')}${captions.join('')}</g></svg></div>

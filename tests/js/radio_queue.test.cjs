@@ -6,6 +6,25 @@ const source = readFileSync(path.join(__dirname, '../../web/atlas/radio-queue.js
 const esm = import('data:text/javascript;base64,' + source.toString('base64'));
 const start = '2026-11-28T10:00:01Z';
 
+test('extraction readiness never labels a rejected or awaiting read-back ready to apply', async () => {
+  const {reportReviewState, buildRadioQueue} = await esm;
+  const report = {id:'rejected', priority:'P2', status:'PROPOSAL_READY', received_at:start,
+    proposal:{proposal_id:'p1', status:'READY_TO_APPLY', items:[]},
+    speaker:{proposal_id:'p1', state:'rejected', readback:{kind:'confirm'}}, apply_blocked:'speaker_disputed'};
+  assert.equal(reportReviewState(report), 'correct');
+  assert.equal(reportReviewState({...report, apply_blocked:null}), 'correct');
+  const waiting = {...report, apply_blocked:null, speaker:{...report.speaker, state:'awaiting'}};
+  assert.equal(reportReviewState(waiting), 'waiting');
+  const confirmed = {...waiting, speaker:{...waiting.speaker, state:'confirmed'}};
+  assert.equal(reportReviewState(confirmed), 'ready');
+  assert.equal(reportReviewState({...confirmed, speaker:{...confirmed.speaker, proposal_id:'older'}}), 'waiting');
+  assert.equal(reportReviewState({...confirmed, status:'APPLIED'}), 'review');
+  assert.equal(reportReviewState({...confirmed, speaker:null}), 'ready'); // typed proposals without a speaker gate
+  assert.equal(reportReviewState({...confirmed, proposal:{...confirmed.proposal, disputed:true}}), 'correct');
+  const urgent = {...report, id:'help', priority:'P1', requires_help_resolution:true};
+  assert.equal(buildRadioQueue([confirmed, urgent]).next.id, 'help');
+});
+
 function signal(id, kind, slot = 3, at = start, overrides = {}) {
   const priorities = {locked: 'P2', smoke: 'P2', outside: 'P3', help: 'P1'};
   return { id, priority: priorities[kind], status: 'NEEDS_REVIEW', received_at: at,

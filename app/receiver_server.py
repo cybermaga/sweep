@@ -26,8 +26,10 @@ import urllib.error  # noqa: E402
 from app import safehttp  # noqa: E402
 
 CONSOLE_PORT = int(os.environ.get("SWEEP_CONSOLE_PORT", "8091"))
-PROXY_GET = {"/api/venue-key", "/api/vapid-public-key", "/api/wallet-pass/status", "/api/wallet-pass", "/api/protocol"}
-PROXY_POST = {"/api/occupant-report", "/api/push/subscribe"}
+# Token-less legacy routes are closed on the phone proxy: /api/protocol exposed the primary route (which can reveal PERSON_INSIDE)
+# and /api/occupant-report accepted reports without a field token. Phones use the token-scoped /api/field/* routes instead.
+PROXY_GET = {"/api/venue-key", "/api/vapid-public-key", "/api/wallet-pass/status", "/api/wallet-pass"}
+PROXY_POST = {"/api/push/subscribe"}
 _RATE: dict = {}
 _RATE_LOCK = threading.Lock()
 _FIELD_SCOPES = OrderedDict()
@@ -173,7 +175,7 @@ class Handler(BaseHTTPRequestHandler):
     # Nothing else under /api/ is reachable from the LAN; the console refuses coordinator routes that arrive with X-Sweep-Proxy.
     FIELD_GET = {"/api/field/approved", "/api/plan/phone-status"}
     FIELD_POST = {"/api/field/guidance", "/api/field/checkins", "/api/field/door-sign", "/api/field/upload", "/api/field/visitor-join", "/api/plan/phone-upload",
-                  "/api/field/mine", "/api/field/answer"}
+                  "/api/field/mine", "/api/field/answer", "/api/field/readback-audio", "/api/field/photo"}
     # Atlas addendum: the "Photograph this plan" link adds exactly two more token-scoped paths (photo upload ≤ 25 MB, link status).
     # They carry a plan photo to the Mac in preparation mode; no incident data is readable through them.
 
@@ -185,6 +187,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(400, b'{"error":"invalid content length"}', "application/json")
         if not 0 <= n <= (25_000_000 if path == "/api/plan/phone-upload" else 1_600_000):
             return self._send(413, b'{"error":"request too large"}', "application/json")
+        if path == "/api/field/photo" and not 2_000 <= n <= 620_000:
+            return self._send(413, b'{"error":"invalid room photo size"}', "application/json")
         if path == "/api/field/door-sign" and not 0 < n <= 1_200_000:
             return self._send(413, b'{"error":"invalid door-sign photo size"}', "application/json")
         joining = path == "/api/field/visitor-join"
@@ -224,7 +228,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(429, b'{"error":"rate limit"}', "application/json")
         data = self.rfile.read(n) if n else None
         hdrs = {"X-Sweep-Proxy": "receiver", "Content-Type": self.headers.get("Content-Type", "application/octet-stream")}
-        for h in ("X-Field-Token", "X-Idem-Key", "X-Field-Observed-Ms", "X-Plan-Token", "X-Filename", "X-Field-Room-Slot", "X-Field-Room-Source", "X-Field-Lang"):
+        for h in ("X-Field-Token", "X-Idem-Key", "X-Field-Observed-Ms", "X-Plan-Token", "X-Filename", "X-Field-Room-Slot", "X-Field-Room-Source", "X-Field-Lang", "X-Report-Id"):
             if self.headers.get(h):
                 hdrs[h] = self.headers[h][:120]
         try:

@@ -143,8 +143,8 @@ def check_v4(host, port, results):
     results.append(("wallet .pkpass signer is pure Python (no subprocess import)", "import subprocess" not in wp and "from subprocess" not in wp, ""))
     sys.path.insert(0, str(ROOT))
     from app import receiver_server as RS
-    results.append(("receiver LAN proxy: exactly 5 GET (read-only) + 2 POST allow-listed paths", RS.PROXY_GET == {"/api/venue-key", "/api/vapid-public-key", "/api/wallet-pass/status", "/api/wallet-pass", "/api/protocol"}
-                    and RS.PROXY_POST == {"/api/occupant-report", "/api/push/subscribe"}, ""))
+    results.append(("receiver LAN proxy: exactly 4 GET (read-only) + 1 POST allow-listed token-less paths; /api/protocol and /api/occupant-report are closed", RS.PROXY_GET == {"/api/venue-key", "/api/vapid-public-key", "/api/wallet-pass/status", "/api/wallet-pass"}
+                    and RS.PROXY_POST == {"/api/push/subscribe"}, ""))
     from app import webpush as W
     evil = ["http://fcm.googleapis.com/x", "https://evil.example/fcm.googleapis.com", "https://127.0.0.1/x", "https://fcm.googleapis.com.evil.com/x", "https://user@fcm.googleapis.com/x"]
     results.append(("Web Push endpoints allow-listed (no SSRF to arbitrary hosts)", W.endpoint_allowed("https://web.push.apple.com/Q1") and not any(W.endpoint_allowed(e) for e in evil), ""))

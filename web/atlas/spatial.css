@@ -2,13 +2,13 @@
    the evening model (body[data-world]). System fonts only (SF Pro on Apple devices); no web font downloads. */
 :root {
   --sp-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Helvetica Neue", Arial, "Golos Text", sans-serif;
-  --sp-bg: linear-gradient(155deg, #dde6f2 0%, #eef3f9 48%, #e2e9f4 100%);
-  --sp-glass: rgba(255, 255, 255, .72); --sp-glass-strong: rgba(255, 255, 255, .86); --sp-edge: rgba(255, 255, 255, .9); --sp-line: rgba(15, 23, 42, .08);
-  --sp-ink: #0f172a; --sp-sub: #475569; --sp-mute: #64748b; --sp-blue: #0a84ff; --sp-green: #16a34a; --sp-amber: #d97706; --sp-red: #e11d48;
-  --sp-shadow: 0 10px 30px rgba(15, 23, 42, .10), 0 1px 0 rgba(255, 255, 255, .7) inset;
+  --sp-bg: radial-gradient(circle at 50% 30%, #0f1a2b 0%, #070c15 60%, #06090e 100%);
+  --sp-glass: rgba(12, 22, 38, .76); --sp-glass-strong: rgba(17, 28, 46, .88); --sp-edge: rgba(56, 189, 248, .22); --sp-line: rgba(148, 197, 255, .14);
+  --sp-ink: #e8f1ff; --sp-sub: #b7c6dc; --sp-mute: #8aa0bd; --sp-blue: #0a84ff; --sp-green: #16a34a; --sp-amber: #d97706; --sp-red: #e11d48;
+  --sp-shadow: 0 12px 34px rgba(0, 0, 0, .45), 0 1px 0 rgba(125, 211, 252, .10) inset;
   --sans: var(--sp-font); --editorial: var(--sp-font); --display: var(--sp-font);
 }
-body[data-world="hologram"], body[data-world="twilight"] {
+body[data-world="hologram"], body:not([data-world="hologram"]) {
   --sp-bg: radial-gradient(circle at 50% 30%, #0f1a2b 0%, #070c15 60%, #04070d 100%);
   --sp-glass: rgba(15, 25, 42, .66); --sp-glass-strong: rgba(17, 28, 46, .84); --sp-edge: rgba(125, 211, 252, .22); --sp-line: rgba(148, 197, 255, .14);
   --sp-ink: #e8f1ff; --sp-sub: #b7c6dc; --sp-mute: #8aa0bd; --sp-shadow: 0 12px 34px rgba(0, 0, 0, .45), 0 1px 0 rgba(125, 211, 252, .12) inset;
@@ -17,51 +17,45 @@ body[data-world="twilight"] { --sp-bg: radial-gradient(circle at 50% 30%, #1b253
 body { font-family: var(--sp-font); background: var(--sp-bg) fixed; color: var(--sp-ink); -webkit-font-smoothing: antialiased; }
 body h1, body h2, body h3, .start-brand, .report-card h2, .room-card h2, #railVenue { font-family: var(--sp-font) !important; letter-spacing: -.02em; }
 /* frosted panels */
-.route-strip, .command-head, #floor-panel, #card .report-card, #card .room-card, .spatial-bar, .tech-strip, .sheet, #sheet > *, .start-card, .start-live, .start-recent, .start-hero {
+#card .report-card, #card .room-card, .tech-strip, .sheet, #sheet > *, .start-card, .start-live, .start-recent, .start-hero {
   background: var(--sp-glass) !important; backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5);
   border: 1px solid var(--sp-edge) !important; box-shadow: var(--sp-shadow); color: var(--sp-ink); }
-#floor-panel, #card .report-card, #card .room-card, .start-card, .start-live, .start-recent, .start-hero { border-radius: 20px !important; }
-.route-strip { border-radius: 0 0 18px 18px !important; }
-@media (min-width: 1100px) { .route-strip { padding-right: 190px !important; } }       /* the demo launcher never covers EN/RU or Team */
-.command-head { border-radius: 18px !important; margin: 10px 12px 0; }
-body[data-world="hologram"] .muted, body[data-world="twilight"] .muted, body[data-world="hologram"] .small, body[data-world="twilight"] .small { color: var(--sp-mute) !important; }
-body[data-world="hologram"] #desk, body[data-world="twilight"] #desk, body[data-world="hologram"] .edition, body[data-world="twilight"] .edition, body[data-world="hologram"] .layout, body[data-world="twilight"] .layout { background: transparent !important; color: var(--sp-ink); }
-body[data-world="hologram"] button:not(.action-red):not(.apply-report):not(#demoLaunch), body[data-world="twilight"] button:not(.action-red):not(.apply-report):not(#demoLaunch) { color: var(--sp-ink); }
-body[data-world="hologram"] .action-paper, body[data-world="twilight"] .action-paper, body[data-world="hologram"] .small-action, body[data-world="twilight"] .small-action, body[data-world="hologram"] [data-cam], body[data-world="twilight"] [data-cam] { background: rgba(255,255,255,.06) !important; border-color: var(--sp-line) !important; }
+#card .report-card, #card .room-card, .start-card, .start-live, .start-recent, .start-hero { border-radius: 20px !important; }
+body[data-world="hologram"] .muted, body:not([data-world="hologram"]) .muted, body[data-world="hologram"] .small, body:not([data-world="hologram"]) .small { color: var(--sp-mute) !important; }
+body[data-world="hologram"] #desk, body:not([data-world="hologram"]) #desk, body[data-world="hologram"] .edition, body:not([data-world="hologram"]) .edition, body[data-world="hologram"] .layout, body:not([data-world="hologram"]) .layout { background: transparent !important; color: var(--sp-ink); }
+body[data-world="hologram"] button:not(.action-red):not(.apply-report):not(#demoLaunch), body:not([data-world="hologram"]) button:not(.action-red):not(.apply-report):not(#demoLaunch) { color: var(--sp-ink); }
+body[data-world="hologram"] .action-paper, body:not([data-world="hologram"]) .action-paper, body[data-world="hologram"] .small-action, body:not([data-world="hologram"]) .small-action, body[data-world="hologram"] [data-cam], body:not([data-world="hologram"]) [data-cam] { background: rgba(255,255,255,.06) !important; border-color: var(--sp-line) !important; }
 /* buttons */
 .action-red { background: linear-gradient(180deg, #ff3b55, #e11d48) !important; border-radius: 14px !important; box-shadow: 0 6px 16px rgba(225, 29, 72, .28) !important; }
 .action-paper, .small-action, [data-cam], .plan-toggle button { border-radius: 12px !important; background: var(--sp-glass-strong) !important; border: 1px solid var(--sp-line) !important; color: var(--sp-ink) !important; }
 .apply-report:not(:disabled) { background: linear-gradient(180deg, #2f95ff, #0a6cff) !important; color: #fff !important; border-radius: 14px !important; box-shadow: 0 8px 20px rgba(10, 132, 255, .3) !important; }
 .plan-toggle button[aria-selected="true"], .plan-toggle button.on { background: var(--sp-ink) !important; color: var(--sp-glass-strong) !important; }
 #demoLaunch { font-family: var(--sp-font) !important; background: #0f172a !important; border-color: #0f172a !important; border-radius: 999px !important; }
-body[data-world="hologram"] #demoLaunch, body[data-world="twilight"] #demoLaunch { background: #e8f1ff !important; color: #0b1220 !important; border-color: #e8f1ff !important; }
-/* spatial bar: worlds · offline proof · incident types · one-line rule */
-.spatial-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 8px; padding: 6px 8px; border-radius: 16px; box-shadow: none !important; }
+body[data-world="hologram"] #demoLaunch, body:not([data-world="hologram"]) #demoLaunch { background: #e8f1ff !important; color: #0b1220 !important; border-color: #e8f1ff !important; }
 .world-switch { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(15, 23, 42, .06); border: 1px solid var(--sp-line); }
 .world-switch button { min-height: 36px; padding: 4px 12px; border: 0; border-radius: 999px; background: transparent; font: 600 13px/1 var(--sp-font); color: var(--sp-sub); cursor: pointer; }
 .world-switch button[aria-pressed="true"] { background: var(--sp-ink); color: var(--sp-glass-strong); box-shadow: 0 2px 8px rgba(0,0,0,.18); }
 .net-badge { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 12px; border-radius: 999px; font: 700 12px/1 var(--sp-font); letter-spacing: .02em; text-transform: uppercase; }
 .net-badge small { font-weight: 600; text-transform: none; opacity: .75; }
 .net-badge.ok { color: #047857; background: rgba(16, 185, 129, .14); border: 1px solid rgba(16, 185, 129, .35); }
-body[data-world="hologram"] .net-badge.ok, body[data-world="twilight"] .net-badge.ok { color: #6ee7b7; }
+body[data-world="hologram"] .net-badge.ok, body:not([data-world="hologram"]) .net-badge.ok { color: #6ee7b7; }
 .net-badge.warn { color: #92400e; background: rgba(245, 158, 11, .15); border: 1px solid rgba(245, 158, 11, .4); }
 .regimes { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .regimes button { min-height: 36px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--sp-line); background: var(--sp-glass-strong); font: 600 13px/1 var(--sp-font); color: var(--sp-ink); cursor: pointer; }
 .regimes button[aria-pressed="true"] { background: var(--sp-blue); color: #fff; border-color: var(--sp-blue); }
 .regimes button:disabled { opacity: .55; cursor: default; }
 .ctx-line { flex: 1 1 100%; margin: 0; font-size: 12.5px; color: var(--sp-sub); }
-.spatial-bar .regimes button, .spatial-bar .world-switch button { min-height: 32px; padding: 3px 10px; font-size: 12.5px; } .spatial-bar .net-badge { min-height: 30px; font-size: 11px; }
 .world-switch button:focus-visible, .regimes button:focus-visible { outline: 3px solid var(--sp-blue); outline-offset: 2px; }
 /* technology strip with true statuses */
 .tech-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; margin: 8px 0 0; padding: 8px; border-radius: 16px; }
 .tp { display: inline-flex; flex-direction: column; gap: 1px; padding: 5px 10px; border-radius: 12px; border: 1px solid var(--sp-line); background: var(--sp-glass-strong); font: 12px/1.2 var(--sp-font); }
 .tp b { font-weight: 650; color: var(--sp-ink); } .tp small { color: var(--sp-mute); }
 .tp-on { border-color: rgba(16, 185, 129, .35); } .tp-on small { color: #047857; }
-body[data-world="hologram"] .tp-on small, body[data-world="twilight"] .tp-on small { color: #6ee7b7; }
+body[data-world="hologram"] .tp-on small, body:not([data-world="hologram"]) .tp-on small { color: #6ee7b7; }
 .tp-plan { border-style: dashed; } .tp-off { opacity: .6; }
 .tp-note { flex: 1 1 100%; font-size: 11.5px; color: var(--sp-mute); }
 /* stage */
-#stage { border-radius: 18px; overflow: hidden; background: var(--sp-bg); }
+#stage { overflow: hidden; background: var(--sp-bg); }
 #labels .room-label, #labels > * { font-family: var(--sp-font) !important; }
 #sourceView img.rot-ccw, #srcImg.rot-ccw { transform: rotate(-90deg); object-fit: contain; max-height: none; }
 /* start screen */
@@ -69,129 +63,34 @@ body[data-world="hologram"] .tp-on small, body[data-world="twilight"] .tp-on sma
 .start-brand { font-weight: 800 !important; }
 .start-card b { font-family: var(--sp-font) !important; font-weight: 700; }
 .start-hero { padding: 14px 16px; }
-body[data-world="hologram"] .start-in, body[data-world="twilight"] .start-in { color: var(--sp-ink); }
-@media (max-width: 900px) { .route-strip { padding-right: 12px !important; } .spatial-bar { margin: 8px; } .ctx-line { font-size: 12px; } }
+body[data-world="hologram"] .start-in, body:not([data-world="hologram"]) .start-in { color: var(--sp-ink); }
+@media (max-width: 900px) { .ctx-line { font-size: 12px; } }
 /* one type family across the console (labels, 2D plan, lens, quotes, metrics) */
 :root { --serif: var(--sp-font); }
 #labels .lbl, #labels .lbl b, #labels .lbl strong, figure.room-lens figcaption strong, #plan2d .room text, .report-quote, .level, #aiOut blockquote, .metrics b, .metrics strong { font-family: var(--sp-font) !important; }
 #labels .lbl[data-slot] { border-radius: 10px !important; background: var(--sp-glass-strong) !important; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--sp-edge) !important; box-shadow: 0 4px 14px rgba(15,23,42,.12) !important; color: var(--sp-ink) !important; }
 #labels .lbl[data-slot] small { color: var(--sp-mute) !important; }
 .report-quote { font-style: normal !important; }
-
-/* ================= full-screen spatial layout (≥1100 px): the building fills the screen, everything else floats on glass ================= */
-@media (min-width: 1100px) {
-  body.immersive { overflow: hidden; }
-  body.immersive .layout, body.immersive .edition, body.immersive #desk { background: transparent !important; }
-  body.immersive #stage { position: fixed !important; inset: 0 !important; z-index: 0; border-radius: 0 !important; height: auto !important; width: auto !important; max-height: none !important; margin: 0 !important; }
-  body.immersive #stage > canvas { width: 100% !important; height: 100% !important; }
-  body.immersive #leader { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 4; pointer-events: none; }
-  /* top bar 1: brand · back · tools · team · language (the demo button stays top-right) */
-  body.immersive .route-strip { position: fixed !important; top: 10px; left: 12px; right: 206px; z-index: 6; border-radius: 999px !important; padding: 4px 10px !important; min-height: 48px; display: flex; align-items: center; }
-  /* top bar 2: venue + live counts + main actions */
-  body.immersive .command-head { position: fixed !important; top: 66px; left: 12px; right: 476px; z-index: 6; margin: 0 !important; padding: 8px 16px !important; display: flex !important; align-items: center; gap: 18px; border-radius: 22px !important; min-height: 0; }
-  body.immersive .command-head h1#railVenue { font-size: 26px !important; line-height: 1 !important; margin: 0 !important; }
-  body.immersive .command-head .metrics { gap: 14px; } body.immersive .command-head .metrics b, body.immersive .command-head .metrics strong { font-size: 26px !important; }
-  body.immersive .command-head .head-actions { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
-  /* top bar 3: worlds · offline proof · incident types */
-  body.immersive #spatialBar { position: fixed !important; top: 160px; left: 12px; right: 476px; z-index: 6; margin: 0 !important; box-shadow: var(--sp-shadow) !important; }
-  /* the report column floats on the right */
-  body.immersive #report-desk { position: fixed !important; top: 66px; right: 12px; bottom: 76px; width: 452px; z-index: 6; overflow-y: auto; padding: 12px !important;
-    background: var(--sp-glass) !important; backdrop-filter: blur(24px) saturate(1.5); -webkit-backdrop-filter: blur(24px) saturate(1.5); border: 1px solid var(--sp-edge); border-radius: 22px; box-shadow: var(--sp-shadow); }
-  body.immersive #report-desk #card .report-card, body.immersive #report-desk #card .room-card { box-shadow: none !important; }
-  /* bottom dock: camera tools centred; view switch left; tools right */
-  body.immersive #mapTools { position: fixed !important; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 6; padding: 6px 8px; border-radius: 999px;
-    background: var(--sp-glass) !important; backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5); border: 1px solid var(--sp-edge); box-shadow: var(--sp-shadow); display: flex; gap: 6px; align-items: center; }
-  body.immersive .floor-info { position: fixed !important; bottom: 14px; left: 12px; z-index: 6; padding: 4px; border-radius: 999px; background: var(--sp-glass) !important; backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); border: 1px solid var(--sp-edge); box-shadow: var(--sp-shadow); }
-  body.immersive .floor-info .venue-caption { display: none; }
-  body.immersive .plan-toggle button { border-radius: 999px !important; }
-  body.immersive .desk-footer { position: fixed !important; bottom: 14px; right: 12px; width: 452px; z-index: 6; padding: 4px 10px; border-radius: 999px; background: var(--sp-glass) !important; backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); border: 1px solid var(--sp-edge); box-shadow: var(--sp-shadow); display: flex; align-items: center; justify-content: flex-end; }
-  body.immersive .desk-footer .context-line { display: none; }
-  /* technology strip just above the dock, left of the report column */
-  body.immersive #techStrip { position: fixed !important; bottom: 70px; left: 12px; right: 476px; z-index: 5; margin: 0 !important; padding: 6px !important; background: var(--sp-glass) !important; }
-  body.immersive #techStrip .tp { padding: 3px 8px; } body.immersive #techStrip .tp-note { display: none; }
-  body.immersive #hist:not([hidden]) { position: fixed !important; bottom: 128px; left: 50%; transform: translateX(-50%); z-index: 7; padding: 8px 14px; border-radius: 16px; background: var(--sp-glass-strong) !important; backdrop-filter: blur(22px); border: 1px solid var(--sp-edge); box-shadow: var(--sp-shadow); }
-  /* quiet the paper-era chrome that the floating panels replace */
-  body.immersive #floor-panel { position: static !important; background: transparent !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; padding: 0 !important; }
-  body.immersive .floor-heading, body.immersive .map-rule, body.immersive .floor-guide, body.immersive #radio-history, body.immersive .ledger-title { display: none !important; }
-  body.immersive #hint:not([hidden]) { position: fixed; bottom: 128px; left: 50%; transform: translateX(-50%); z-index: 7; }
-  body.immersive.expanded #report-desk, body.immersive.expanded .command-head, body.immersive.expanded #spatialBar, body.immersive.expanded #techStrip { display: none !important; }
-  body[data-world="hologram"].immersive, body[data-world="twilight"].immersive { background: #04070d; }
-}
-@media (min-width: 1100px) {
-  body.immersive .command-head { padding: 6px 14px !important; gap: 14px; }
-  body.immersive .command-head .studio-venue { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  body.immersive .command-head h1#railVenue { font-size: 22px !important; }
-  body.immersive .command-head .studio-venue > :not(h1):not(.signal-type) { font-size: 12.5px !important; }
-  body.immersive .command-head .metrics b, body.immersive .command-head .metrics strong { font-size: 22px !important; }
-  body.immersive .command-head .metrics small, body.immersive .command-head .metrics span { font-size: 11px !important; }
-  body.immersive .command-head .head-actions button { min-height: 38px !important; padding: 6px 12px !important; font-size: 13px !important; }
-  body.immersive #techStrip { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  body.immersive #techStrip .tp { flex: 0 0 auto; }
-  body.immersive #spatialBar .ctx-line { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-}
 /* ---------- dark worlds: one readable dark-glass palette for every floating panel ---------- */
-body[data-world="hologram"], body[data-world="twilight"] { color-scheme: dark; }
-:is(body[data-world="hologram"], body[data-world="twilight"]) :is(.command-head, .route-strip, #report-desk, .desk-footer, .floor-info, #mapTools, #spatialBar, #techStrip, #sheet) :is(h1, h2, h3, h4, p, span:not(.net-badge):not([class*="pri"]):not(.tag), strong, small, div, a, label, summary, li, dt, dd, td, th, em, i, button, select, input):not(.metrics *):not(.qr-block *):not(.action-red):not(.apply-report):not(.net-badge *):not([aria-pressed="true"]):not([aria-selected="true"]):not(.phase) { color: var(--sp-ink) !important; }
-:is(body[data-world="hologram"], body[data-world="twilight"]) :is(.muted, small, .small, .mono, .card-code, .k) { color: var(--sp-mute) !important; }
-:is(body[data-world="hologram"], body[data-world="twilight"]) #card :is(article, .report-card, .room-card, .empty-card, section, details, .why, .rq-conflict) { background: rgba(255, 255, 255, .05) !important; border-color: var(--sp-line) !important; color: var(--sp-ink) !important; }
-:is(body[data-world="hologram"], body[data-world="twilight"]) :is(#report-desk, #handoff, #rows) :is(article, section, details, div.handoff-mini, .row, .event-row) { background-color: transparent !important; border-color: var(--sp-line) !important; }
-:is(body[data-world="hologram"], body[data-world="twilight"]) :is(select, input, .zoom-box, .zoom-box button, [data-cam], .plan-toggle button, .action-paper, .small-action, .route-language, #railTeam, .studio-brand) { background: rgba(255, 255, 255, .07) !important; color: var(--sp-ink) !important; border-color: var(--sp-line) !important; }
-:is(body[data-world="hologram"], body[data-world="twilight"]) .studio-brand span, :is(body[data-world="hologram"], body[data-world="twilight"]) #railVenue { color: #f1f6ff !important; }
-:is(body[data-world="hologram"], body[data-world="twilight"]) .world-switch button[aria-pressed="true"], :is(body[data-world="hologram"], body[data-world="twilight"]) .plan-toggle button[aria-selected="true"] { background: #e8f1ff !important; color: #0b1220 !important; }
-:is(body[data-world="hologram"], body[data-world="twilight"]) .regimes button[aria-pressed="true"] { background: var(--sp-blue) !important; color: #fff !important; }
-:is(body[data-world="hologram"], body[data-world="twilight"]) .metrics :is(small, span:not(b)) { color: var(--sp-mute) !important; }
-:is(body[data-world="hologram"], body[data-world="twilight"]) .metrics b:not([class]) { color: #f1f6ff; }
-:is(body[data-world="hologram"], body[data-world="twilight"]) .report-quote s { color: #8aa0bd !important; }
+body[data-world="hologram"], body:not([data-world="hologram"]) { color-scheme: dark; }
+:is(body[data-world="hologram"], body:not([data-world="hologram"])) :is( #report-desk, #mapTools, #techStrip, #sheet) :is(h1, h2, h3, h4, p, span:not(.net-badge):not([class*="pri"]):not(.tag), strong, small, div, a, label, summary, li, dt, dd, td, th, em, i, button, select, input):not(.metrics *):not(.qr-block *):not(.action-red):not(.apply-report):not(.net-badge *):not([aria-pressed="true"]):not([aria-selected="true"]):not(.phase) { color: var(--sp-ink) !important; }
+:is(body[data-world="hologram"], body:not([data-world="hologram"])) :is(.muted, small, .small, .mono, .card-code, .k) { color: var(--sp-mute) !important; }
+:is(body[data-world="hologram"], body:not([data-world="hologram"])) #card :is(article, .report-card, .room-card, .empty-card, section, details, .why, .rq-conflict) { background: rgba(255, 255, 255, .05) !important; border-color: var(--sp-line) !important; color: var(--sp-ink) !important; }
+:is(body[data-world="hologram"], body:not([data-world="hologram"])) :is(#report-desk, #handoff, #rows) :is(article, section, details, div.handoff-mini, .row, .event-row) { background-color: transparent !important; border-color: var(--sp-line) !important; }
+:is(body[data-world="hologram"], body:not([data-world="hologram"])) :is(select, input, .zoom-box, .zoom-box button, [data-cam], .plan-toggle button, .action-paper, .small-action, .route-language, #railTeam, .studio-brand) { background: rgba(255, 255, 255, .07) !important; color: var(--sp-ink) !important; border-color: var(--sp-line) !important; }
+:is(body[data-world="hologram"], body:not([data-world="hologram"])) .studio-brand span, :is(body[data-world="hologram"], body:not([data-world="hologram"])) #railVenue { color: #f1f6ff !important; }
+:is(body[data-world="hologram"], body:not([data-world="hologram"])) .world-switch button[aria-pressed="true"], :is(body[data-world="hologram"], body:not([data-world="hologram"])) .plan-toggle button[aria-selected="true"] { background: #e8f1ff !important; color: #0b1220 !important; }
+:is(body[data-world="hologram"], body:not([data-world="hologram"])) .regimes button[aria-pressed="true"] { background: var(--sp-blue) !important; color: #fff !important; }
+:is(body[data-world="hologram"], body:not([data-world="hologram"])) .metrics :is(small, span:not(b)) { color: var(--sp-mute) !important; }
+:is(body[data-world="hologram"], body:not([data-world="hologram"])) .metrics b:not([class]) { color: #f1f6ff; }
+:is(body[data-world="hologram"], body:not([data-world="hologram"])) .report-quote s { color: #8aa0bd !important; }
 :is(body[data-world="hologram"], body[data-world="twilight"]) #labels .lbl[data-slot] { background: rgba(12, 22, 38, .82) !important; color: #e8f1ff !important; border-color: rgba(125, 211, 252, .25) !important; }
 /* venue heading uses ::first-line; dark worlds need it explicitly */
-:is(body[data-world="hologram"], body[data-world="twilight"]) #railVenue::first-line { color: #f1f6ff !important; }
-body.immersive #railVenue::first-line { font-size: 26px !important; font-family: var(--sp-font) !important; }
-/* selected pills keep their own contrast in every world */
-body #spatialBar .world-switch button[aria-pressed="true"] { background: var(--sp-ink) !important; color: var(--sp-glass-strong) !important; }
-:is(body[data-world="hologram"], body[data-world="twilight"]) #spatialBar .world-switch button[aria-pressed="true"] { background: #e8f1ff !important; color: #0b1220 !important; }
-body .floor-info .plan-toggle { background: transparent !important; border: 0 !important; }
-:is(body[data-world="hologram"], body[data-world="twilight"]) .floor-info .plan-toggle button[aria-selected="true"] { background: #e8f1ff !important; color: #0b1220 !important; }
-:is(body[data-world="hologram"], body[data-world="twilight"]) #card .phase { color: #fde68a !important; background: rgba(217, 119, 6, .22) !important; }
-/* ================= reference layout (≥1100 px): three top pills · incident sub-row · floating report · bottom dock · camera rail ================= */
-.sp-top[hidden], .sp-sub[hidden], .sp-dock[hidden], .sp-rail[hidden] { display: none !important; }
-@media (min-width: 1100px) {
-  body.immersive .route-strip, body.immersive .command-head, body.immersive #spatialBar { display: none !important; }
-  .sp-top { position: fixed; top: 12px; left: 14px; right: 214px; z-index: 9; display: flex; gap: 12px; align-items: center; pointer-events: none; }
-  .sp-top > * { pointer-events: auto; }
-  .sp-pill { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 6px 14px; border-radius: 999px; background: var(--sp-glass); backdrop-filter: blur(24px) saturate(1.5); -webkit-backdrop-filter: blur(24px) saturate(1.5); border: 1px solid var(--sp-edge); box-shadow: var(--sp-shadow); color: var(--sp-ink); }
-  .sp-brand { flex: 0 1 auto; min-width: 0; } .sp-brand .studio-brand { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; display: flex; align-items: center; gap: 6px; font: 800 15px/1 var(--sp-font) !important; letter-spacing: .04em; }
-  .sp-brand .studio-brand i { width: 10px; height: 10px; border-radius: 50%; background: #10b981; box-shadow: 0 0 10px #10b981; display: inline-block; }
-  .sp-brand .studio-brand span { color: var(--sp-ink) !important; }
-  .sp-venue { font: 500 12px/1.2 var(--sp-font); color: var(--sp-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
-  .sp-brand #navBack { order: -1; min-height: 34px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--sp-line); background: transparent; color: var(--sp-ink); font: 600 12px/1 var(--sp-font); }
-  .sp-brand #netBadge { min-height: 28px; padding: 3px 10px; font-size: 10.5px; } .sp-brand #netBadge small { display: none; }
-  .sp-world { margin: 0 auto; padding: 5px; } .sp-world .world-switch { background: transparent; border: 0; padding: 0; gap: 4px; }
-  .sp-world .world-switch button { min-height: 38px; padding: 6px 14px; font-size: 13.5px; }
-  .sp-counts { flex: 0 0 auto; } .sp-counts .metrics { display: flex; gap: 0; align-items: center; }
-  .sp-counts .metrics > * { display: inline-flex !important; align-items: baseline; gap: 6px; padding: 0 12px; border-left: 1px solid var(--sp-line); border-top: 0 !important; min-height: 0 !important; }
-  .sp-counts .metrics > *:first-child { border-left: 0; }
-  .sp-counts .metrics b, .sp-counts .metrics strong { font: 700 20px/1 var(--sp-font) !important; } .sp-counts .metrics small, .sp-counts .metrics span:not(b) { font: 500 12px/1 var(--sp-font) !important; text-transform: none; color: var(--sp-sub); }
-  .sp-counts .metrics .of, .sp-counts .metrics [class*="total"] { display: none !important; }
-  .sp-counts #routeLanguage { min-height: 32px; min-width: 40px; border-radius: 999px; border: 1px solid var(--sp-line); background: transparent; color: var(--sp-ink); font: 700 12px/1 var(--sp-font); }
-  .sp-sub { position: fixed; top: 74px; left: 14px; right: 490px; z-index: 8; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
-  .sp-sub .regimes button { min-height: 32px; padding: 3px 11px; font-size: 12.5px; background: var(--sp-glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-color: var(--sp-edge); }
-  .sp-sub .ctx-line { flex: 1 1 100%; font-size: 12px; color: var(--sp-sub); text-shadow: 0 1px 2px rgba(0,0,0,.15); }
-  body.immersive #report-desk { top: 76px !important; bottom: 84px !important; }
-  .sp-dock { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 9; gap: 4px; padding: 6px 8px; max-width: calc(100vw - 520px); overflow-x: auto; scrollbar-width: none; }
-  .sp-dock > button, .sp-dock > span > button { min-height: 38px; padding: 6px 14px; border-radius: 999px !important; border: 0 !important; background: transparent !important; box-shadow: none !important; font: 600 13px/1 var(--sp-font) !important; color: var(--sp-ink) !important; white-space: nowrap; }
-  .sp-dock > button:hover, .sp-dock > span > button:hover { background: rgba(127,127,127,.14) !important; }
-  .sp-dock #toolShare { display: contents; }
-  .sp-rail { position: fixed; left: 14px; top: 50%; transform: translateY(-50%); z-index: 8; }
-  .sp-rail #mapTools { position: static !important; transform: none !important; flex-direction: column; border-radius: 22px; padding: 6px; }
-  .sp-rail #mapTools .zoom-box { display: flex; flex-direction: column; } .sp-rail #mapTools button { min-width: 40px; }
-  body.immersive .floor-info { bottom: 16px; left: 14px; }
-  body.immersive #techStrip { left: 14px; right: 490px; bottom: 78px; background: transparent !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; padding: 0 !important; }
-  body.immersive #techStrip .tp { background: var(--sp-glass) !important; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-color: var(--sp-edge) !important; }
-  body.immersive .desk-footer { bottom: 16px; }
-}
+:is(body[data-world="hologram"], body:not([data-world="hologram"])) #railVenue::first-line { color: #f1f6ff !important; }
+:is(body[data-world="hologram"], body:not([data-world="hologram"])) #card .phase { color: #fde68a !important; background: rgba(217, 119, 6, .22) !important; }
 /* status-coloured room labels (as in the reference) */
 #labels .lbl.s-PERSON_INSIDE { background: linear-gradient(180deg, #e11d48, #be123c) !important; color: #fff !important; border-color: #fb7185 !important; }
-#labels .lbl.s-REPORTED_CLEAR { background: linear-gradient(180deg, #0f7a52, #065f46) !important; color: #fff !important; border-color: #34d399 !important; }
+#labels .lbl.s-REPORTED_CLEAR { background: linear-gradient(180deg, #5a9a00, #447500) !important; color: #fff !important; border-color: #92c353 !important; }
 #labels .lbl.s-UNCONFIRMED { background: linear-gradient(180deg, #b45309, #92400e) !important; color: #fff !important; border-color: #f59e0b !important; }
 #labels .lbl.has-prop { background: linear-gradient(180deg, #a16207, #854d0e) !important; color: #fff !important; border: 1.5px solid #fbbf24 !important; box-shadow: 0 0 0 3px rgba(56,189,248,.45), 0 0 18px rgba(251,191,36,.45) !important; }
 #labels .lbl:is(.s-PERSON_INSIDE, .s-REPORTED_CLEAR, .s-UNCONFIRMED, .has-prop) :is(b, small, span, .map-code) { color: #fff !important; }
@@ -199,232 +98,151 @@ body .floor-info .plan-toggle { background: transparent !important; border: 0 !i
 #labels .lbl:is(.s-PERSON_INSIDE, .s-REPORTED_CLEAR, .s-UNCONFIRMED, .has-prop) .f { background: rgba(255,255,255,.18) !important; color: #fff !important; }
 :is(body[data-world="hologram"], body[data-world="twilight"]) #labels .lbl:not(.notice):not(.has-prop):not(.s-PERSON_INSIDE):not(.s-REPORTED_CLEAR):not(.s-UNCONFIRMED) { background: transparent !important; border: 0 !important; box-shadow: none !important; color: rgba(191,219,254,.75) !important; }
 @media (min-width: 1100px) {
-  .sp-top, .sp-top * { white-space: nowrap; }
-  .sp-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .sp-id .sp-venue { max-width: 230px; }
-  .sp-brand #navBack { width: 34px; height: 34px; min-height: 34px; padding: 0; overflow: hidden; font-size: 0 !important; border-radius: 50%; display: inline-grid; place-items: center; }
-  .sp-brand #navBack::before { content: '←'; font: 700 16px/1 var(--sp-font); color: var(--sp-ink); }
-  .sp-brand #netBadge { flex: 0 0 auto; }
-  .sp-world .world-switch button { padding: 6px 12px; }
-  .sp-sub { top: 74px; right: 490px; }
-  .sp-sub .floor-info { position: static !important; padding: 3px; border-radius: 999px; background: var(--sp-glass) !important; border: 1px solid var(--sp-edge); box-shadow: none; }
-  .sp-sub .floor-info .venue-caption { display: none; } .sp-sub .plan-toggle button { min-height: 30px !important; padding: 3px 10px !important; font-size: 12px !important; }
-  .sp-rail { top: 168px; transform: none; }
-  .sp-rail #mapTools button { min-height: 34px !important; font-size: 12px !important; padding: 4px 6px !important; } .sp-rail #mapTools #fitBtn { font-size: 11px !important; }
-  .sp-dock { left: calc((100vw - 476px) / 2); max-width: calc(100vw - 520px); }
   #labels .lbl[data-slot].s-PERSON_INSIDE { background: linear-gradient(180deg, #e11d48, #be123c) !important; color: #fff !important; border-color: #fb7185 !important; }
-  #labels .lbl[data-slot].s-REPORTED_CLEAR { background: linear-gradient(180deg, #0f7a52, #065f46) !important; color: #fff !important; border-color: #34d399 !important; }
+  #labels .lbl[data-slot].s-REPORTED_CLEAR { background: linear-gradient(180deg, #5a9a00, #447500) !important; color: #fff !important; border-color: #92c353 !important; }
   #labels .lbl[data-slot].s-UNCONFIRMED { background: linear-gradient(180deg, #b45309, #92400e) !important; color: #fff !important; border-color: #f59e0b !important; }
   #labels .lbl[data-slot].has-prop { background: linear-gradient(180deg, #a16207, #854d0e) !important; color: #fff !important; border: 1.5px solid #fbbf24 !important; box-shadow: 0 0 0 3px rgba(56,189,248,.45), 0 0 18px rgba(251,191,36,.45) !important; }
 }
 #labels .lbl[data-slot]:is(.s-PERSON_INSIDE, .s-REPORTED_CLEAR, .s-UNCONFIRMED, .has-prop) * { color: #fff !important; }
-@media (min-width: 1100px) {
-  body.immersive .sp-rail #mapTools { position: static !important; transform: none !important; left: auto !important; bottom: auto !important; }
-  body.immersive .sp-sub .floor-info { position: static !important; bottom: auto !important; left: auto !important; order: 3; }
-  .sp-sub .ctx-line { order: 9; }
-  .sp-sub .regimes button[aria-pressed="true"] { background: var(--sp-blue) !important; color: #fff !important; border-color: var(--sp-blue) !important; }
-  .sp-counts .metric-of { display: none !important; }
-  .sp-id { flex: 0 0 auto; min-width: 150px; justify-content: center; }
-  .sp-brand .studio-brand span { font: 800 15px/1 var(--sp-font) !important; letter-spacing: .05em !important; }
-  .sp-brand .studio-brand::before, .sp-brand .studio-brand::after { display: none !important; }
-  .sp-brand { gap: 12px; }
-}
-@media (min-width: 1100px) {
-  .sp-id .studio-brand { order: -1; } .sp-id { min-width: 0; max-width: 220px; }
-  .sp-brand { flex: 0 0 auto; } .sp-world { flex: 0 0 auto; margin: 0 auto; } .sp-counts { flex: 0 0 auto; }
-  .sp-counts .metrics > * { padding: 0 9px; } .sp-counts .metrics b { font-size: 18px !important; }
-  .sp-rail { top: 196px; }
-  .sp-dock > button, .sp-dock > span > button { padding: 6px 10px; font-size: 12.5px !important; }
-}
 html body #labels .lbl[data-slot].s-PERSON_INSIDE { background: linear-gradient(180deg, #e11d48, #be123c) !important; border-color: #fb7185 !important; }
-html body #labels .lbl[data-slot].s-REPORTED_CLEAR { background: linear-gradient(180deg, #0f7a52, #065f46) !important; border-color: #34d399 !important; }
+html body #labels .lbl[data-slot].s-REPORTED_CLEAR { background: linear-gradient(180deg, #5a9a00, #447500) !important; border-color: #92c353 !important; }
 html body #labels .lbl[data-slot].s-UNCONFIRMED { background: linear-gradient(180deg, #b45309, #92400e) !important; border-color: #f59e0b !important; }
 html body #labels .lbl[data-slot].has-prop { background: linear-gradient(180deg, #a16207, #854d0e) !important; border: 1.5px solid #fbbf24 !important; box-shadow: 0 0 0 3px rgba(56,189,248,.45), 0 0 18px rgba(251,191,36,.45) !important; }
 html body #labels .lbl[data-slot]:is(.s-PERSON_INSIDE, .s-REPORTED_CLEAR, .s-UNCONFIRMED, .has-prop), html body #labels .lbl[data-slot]:is(.s-PERSON_INSIDE, .s-REPORTED_CLEAR, .s-UNCONFIRMED, .has-prop) * { color: #fff !important; }
-@media (min-width: 1100px) { .sp-dock #toolShare { display: inline-flex !important; } }
 
 /* QR cards stay paper-white in every world: keep their text dark so captions under the code stay readable. */
-body[data-world="hologram"] .qr-block, body[data-world="twilight"] .qr-block { color: #1c232b; }
-body[data-world="hologram"] .qr-block .small, body[data-world="twilight"] .qr-block .small,
-body[data-world="hologram"] .qr-block .muted, body[data-world="twilight"] .qr-block .muted,
-body[data-world="hologram"] .qr-block p, body[data-world="twilight"] .qr-block p,
-body[data-world="hologram"] .qr-block .sender-state, body[data-world="twilight"] .qr-block .sender-state { color: #3d4650 !important; }
-body[data-world="hologram"] .qr-block .qr-line, body[data-world="twilight"] .qr-block .qr-line { color: #1c232b; background: #f1f3f5; }
-body[data-world="hologram"] .qr-block .qr-badge, body[data-world="twilight"] .qr-block .qr-badge { color: #fff; }
-body[data-world="hologram"] #sheet#sheet .qr-block .action-paper, body[data-world="twilight"] #sheet#sheet .qr-block .action-paper,
-body[data-world="hologram"] #sheet#sheet .qr-block .small-action, body[data-world="twilight"] #sheet#sheet .qr-block .small-action { background: #f1f3f5 !important; color: #1c232b !important; border-color: #c9d1da !important; }
+body[data-world="hologram"] .qr-block, body:not([data-world="hologram"]) .qr-block { color: #1c232b; }
+body[data-world="hologram"] .qr-block .small, body:not([data-world="hologram"]) .qr-block .small, body[data-world="hologram"] .qr-block .muted, body:not([data-world="hologram"]) .qr-block .muted, body[data-world="hologram"] .qr-block p, body:not([data-world="hologram"]) .qr-block p, body[data-world="hologram"] .qr-block .sender-state, body:not([data-world="hologram"]) .qr-block .sender-state { color: #3d4650 !important; }
+body[data-world="hologram"] .qr-block .qr-line, body:not([data-world="hologram"]) .qr-block .qr-line { color: #1c232b; background: #f1f3f5; }
+body[data-world="hologram"] .qr-block .qr-badge, body:not([data-world="hologram"]) .qr-block .qr-badge { color: #fff; }
+body[data-world="hologram"] #sheet#sheet .qr-block .action-paper, body:not([data-world="hologram"]) #sheet#sheet .qr-block .action-paper, body[data-world="hologram"] #sheet#sheet .qr-block .small-action, body:not([data-world="hologram"]) #sheet#sheet .qr-block .small-action { background: #f1f3f5 !important; color: #1c232b !important; border-color: #c9d1da !important; }
 /* Sheet header strip: dark glass in dark worlds (it was light text on the paper colour). */
-:is(body[data-world="hologram"], body[data-world="twilight"]) .paper-sheet > header { background: rgba(11, 18, 32, .94) !important; border-radius: 12px; }
+:is(body[data-world="hologram"], body:not([data-world="hologram"])) .paper-sheet > header { background: rgba(11, 18, 32, .94) !important; border-radius: 12px; }
 /* While a sheet is open, the floating demo button must not cover the sheet's close button. */
 body:has(#sheet:not([hidden]) .paper-sheet) #demoLaunch { visibility: hidden; }
 /* "i" badges: one small cyan disc next to each feature; one shared popover in the console's glass. */
 html body button.info-tip.info-tip { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 18px !important; height: 18px !important; min-height: 0 !important; min-width: 0 !important;
   padding: 0 !important; margin: 0 4px !important; border-radius: 50% !important; border: 1px solid rgba(56, 189, 248, .55) !important; background: rgba(56, 189, 248, .16) !important;
   color: #7dd3fc !important; font: italic 700 11px/1 Georgia, "Times New Roman", serif !important; cursor: help; vertical-align: middle; box-shadow: none !important; }
-html body:not([data-world="hologram"]):not([data-world="twilight"]) button.info-tip.info-tip { color: #0369a1 !important; background: rgba(14, 165, 233, .12) !important; border-color: rgba(2, 132, 199, .5) !important; }
 html body button.info-tip.info-tip:hover, html body button.info-tip.info-tip:focus-visible { background: rgba(56, 189, 248, .32) !important; outline: none; }
 #infoPop { position: fixed; z-index: 10000; /* superseded below */ max-width: 300px; padding: 12px 14px; border-radius: 14px; background: rgba(11, 18, 32, .96); color: #e8f1ff;
   border: 1px solid rgba(125, 211, 252, .35); box-shadow: 0 16px 40px rgba(0, 0, 0, .5); font: 13px/1.45 var(--sp-font, -apple-system, sans-serif); }
 #infoPop b { display: block; margin-bottom: 4px; color: #7dd3fc; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
 #infoPop p { margin: 0; color: #e8f1ff !important; }
 @media print { .info-tip, #infoPop { display: none !important; } }
-/* In the dock and the camera rail the badge sits on the button's corner and takes no width, so nothing is pushed off-screen. */
-/* dock badges sit in the normal flow now (no negative-margin overlap) */
-
-/* ================= Sapphire hologram palette (28.11): one dark-blue glass system on start, prepare, sheets and demo =================
+/* In the dock and the camera rail the badge sits on the button's corner and takes no width, so nothing is pushed off-screen. *//* dock badges sit in the normal flow now (no negative-margin overlap) *//* ================= Sapphire hologram palette (28.11): one dark-blue glass system on start, prepare, sheets and demo =================
    Dark worlds only (hologram / evening). Paper stays only where content is paper: .qr-block cards, the evidence print preview, door labels. */
 @media screen {
   body[data-world="hologram"] { --sp-bg: radial-gradient(circle at 50% 22%, #102038 0%, #070d18 58%, #04070d 100%); --sp-glass: rgba(12, 22, 38, .76); --sp-edge: rgba(56, 189, 248, .24); }
-  :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) { --sw-bg: radial-gradient(circle at 50% 22%, #102038 0%, #070d18 58%, #04070d 100%); --sw-card: rgba(12, 22, 38, .76); --sw-edge: rgba(56, 189, 248, .24);
+  :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) { --sw-bg: radial-gradient(circle at 50% 22%, #102038 0%, #070d18 58%, #04070d 100%); --sw-card: rgba(12, 22, 38, .76); --sw-edge: rgba(56, 189, 248, .24);
     --sw-ink: #e8f1ff; --sw-sub: #94a3b8; --sw-link: #38bdf8; --sw-well: #08111f; --sw-accent: linear-gradient(180deg, #2f95ff, #0a6cff); }
 
   /* ---- start screen ---- */
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start { background: var(--sw-bg) !important; color: var(--sw-ink);
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #start { background: var(--sw-bg) !important; color: var(--sw-ink);
     --paper: #070d18; --paper2: var(--sw-card); --ink: var(--sw-ink); --muted: var(--sw-sub); --line: var(--sw-edge); --soft: rgba(56, 189, 248, .12); }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start :is(.start-card, .start-card.red, .start-live, .start-recent, .start-hero) {
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #start :is(.start-card, .start-card.red, .start-live, .start-recent, .start-hero) {
     background: var(--sw-card) !important; border: 1px solid var(--sw-edge) !important; box-shadow: 0 12px 34px rgba(0, 0, 0, .45), 0 1px 0 rgba(56, 189, 248, .10) inset !important; color: var(--sw-ink) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start .start-card:hover { border-color: rgba(56, 189, 248, .55) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start :is(.start-brand, .start-in h1, .start-card b, .start-live > b, .start-recent > b, .event-row b) { color: #ffffff !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start :is(p, .muted, .small, small, .event-row small) { color: var(--sw-sub) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start :is(.go, .start-card.red .go, .event-row .st, .start-links a, a) { color: var(--sw-link) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start .start-nav { border-bottom-color: var(--sw-edge) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start :is(.route-language, .route-back, .action-paper, select) { background: rgba(255, 255, 255, .06) !important; color: var(--sw-ink) !important; border: 1px solid var(--sw-edge) !important; border-radius: 10px; text-decoration: none; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start option { background: #0b1424; color: var(--sw-ink); }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start .event-row { background: transparent !important; border-bottom-color: rgba(56, 189, 248, .16) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start .event-row:hover { background: rgba(56, 189, 248, .08) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start .event-row .pri { color: var(--sw-ink) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start #stPrep::after { border-color: var(--sw-edge); }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #start .start-card:hover { border-color: rgba(56, 189, 248, .55) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #start :is(.start-brand, .start-in h1, .start-card b, .start-live > b, .start-recent > b, .event-row b) { color: #ffffff !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #start :is(p, .muted, .small, small, .event-row small) { color: var(--sw-sub) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #start :is(.go, .start-card.red .go, .event-row .st, .start-links a, a) { color: var(--sw-link) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #start .start-nav { border-bottom-color: var(--sw-edge) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #start :is(.route-language, .route-back, .action-paper, select) { background: rgba(255, 255, 255, .06) !important; color: var(--sw-ink) !important; border: 1px solid var(--sw-edge) !important; border-radius: 10px; text-decoration: none; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #start option { background: #0b1424; color: var(--sw-ink); }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #start .event-row { background: transparent !important; border-bottom-color: rgba(56, 189, 248, .16) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #start .event-row:hover { background: rgba(56, 189, 248, .08) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #start .event-row .pri { color: var(--sw-ink) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #start #stPrep::after { border-color: var(--sw-edge); }
   /* brand: large white word, sapphire dot (every world keeps the dot sapphire; light world keeps dark ink) */
   html body #start .start-brand { font-size: clamp(64px, 7.4vw, 104px) !important; font-weight: 800 !important; letter-spacing: -.06em; }
   html body #start .start-brand span { color: #38bdf8 !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #start .start-in h1 { color: #e8f1ff !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #start .start-in h1 { color: #e8f1ff !important; }
 
   /* ---- prepare a building (plan-prep.css / plan-editor.css load later, hence html body #sheet specificity) ---- */
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep { background: var(--sw-bg) !important; color: var(--sw-ink);
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep { background: var(--sw-bg) !important; color: var(--sw-ink);
     --paper: #070d18; --paper2: var(--sw-card); --ink: var(--sw-ink); --muted: var(--sw-sub); --line: var(--sw-edge); --soft: rgba(56, 189, 248, .12); --amberbg: rgba(245, 158, 11, .14); }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep :is(.prep-h, .prep-body, .ed-cap, .ed-frame, .ed-bar, .ed-panes, .ed-cap-side, .ed-frame-side) { background: transparent !important; border-color: var(--sw-edge) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .prep-h { background: rgba(7, 13, 24, .72) !important; border-bottom: 1px solid var(--sw-edge) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed-bar { background: rgba(7, 13, 24, .45) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep :is(.ed-pane, .ed-pane > header, .ed-room, .ed-side .dapprove, .ed-orig, .prep-sample, .corners aside, .drop, .tm, .tm.none, .d3, .seg, .ed-path) {
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep :is(.prep-h, .prep-body, .ed-cap, .ed-frame, .ed-bar, .ed-panes, .ed-cap-side, .ed-frame-side) { background: transparent !important; border-color: var(--sw-edge) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep .prep-h { background: rgba(7, 13, 24, .72) !important; border-bottom: 1px solid var(--sw-edge) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep .ed-bar { background: rgba(7, 13, 24, .45) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep :is(.ed-pane, .ed-pane > header, .ed-room, .ed-side .dapprove, .ed-orig, .prep-sample, .corners aside, .drop, .tm, .tm.none, .d3, .seg, .ed-path) {
     background: var(--sw-card) !important; border-color: var(--sw-edge) !important; color: var(--sw-ink) !important; box-shadow: none !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed-room { border-top: 3px solid #38bdf8 !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed-pane > header { background: rgba(255, 255, 255, .03) !important; border-bottom: 1px solid rgba(56, 189, 248, .16) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep :is(.ed-hero, .ed-frame-img, .ed-fit) { background: var(--sw-well) !important; border-color: var(--sw-edge) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed-3d { background: radial-gradient(ellipse at 48% 35%, #13233c 0%, #08111f 80%) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep :is(.ed-hero figcaption, .ed-3d .d3-note, .d3-note, .ed-cam button, .ed-tag > span) { background: rgba(11, 18, 32, .9) !important; border: 1px solid var(--sw-edge) !important; color: var(--sw-ink) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep :is(h1, h2, h3, .ed-name, .prep-intro h2, .drop b) { color: #ffffff !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep :is(p, .muted, .small, small, .ed-meta, .ed-legend, .ed-cap-side h3, .ed-pane > footer, .prep-steps, .prep-steps li, .drop span, .ed-path, .ed-cap-side > p, .prep-intro p) { color: var(--sw-sub) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .prep-steps li.on { color: #ffffff !important; border-bottom-color: #38bdf8 !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .prep-steps li.on::after { background: #38bdf8 !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep :is(a, .linkish, .ed-kicker, .go) { color: var(--sw-link) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed-live-dot { background: #38bdf8 !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep :is(input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) { background: rgba(255, 255, 255, .06) !important; color: var(--sw-ink) !important; border: 1px solid var(--sw-edge) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep option { background: #0b1424; color: var(--sw-ink); }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep table.clist tr.on { background: rgba(56, 189, 248, .14) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep :is(table.clist td, .dlist tr) { border-color: rgba(56, 189, 248, .14) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed-legend .lg-acc { border-top-color: #e8f1ff !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed .seltag text { stroke: #070d18 !important; fill: #ffffff !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed .seltag tspan { fill: #94a3b8 !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep .ed-room { border-top: 3px solid #38bdf8 !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep .ed-pane > header { background: rgba(255, 255, 255, .03) !important; border-bottom: 1px solid rgba(56, 189, 248, .16) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep :is(.ed-hero, .ed-frame-img, .ed-fit) { background: var(--sw-well) !important; border-color: var(--sw-edge) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep .ed-3d { background: radial-gradient(ellipse at 48% 35%, #13233c 0%, #08111f 80%) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep :is(.ed-hero figcaption, .ed-3d .d3-note, .d3-note, .ed-cam button, .ed-tag > span) { background: rgba(11, 18, 32, .9) !important; border: 1px solid var(--sw-edge) !important; color: var(--sw-ink) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep :is(h1, h2, h3, .ed-name, .prep-intro h2, .drop b) { color: #ffffff !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep :is(p, .muted, .small, small, .ed-meta, .ed-legend, .ed-cap-side h3, .ed-pane > footer, .prep-steps, .prep-steps li, .drop span, .ed-path, .ed-cap-side > p, .prep-intro p) { color: var(--sw-sub) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep .prep-steps li.on { color: #ffffff !important; border-bottom-color: #38bdf8 !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep .prep-steps li.on::after { background: #38bdf8 !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep :is(a, .linkish, .ed-kicker, .go) { color: var(--sw-link) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep .ed-live-dot { background: #38bdf8 !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep :is(input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) { background: rgba(255, 255, 255, .06) !important; color: var(--sw-ink) !important; border: 1px solid var(--sw-edge) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep option { background: #0b1424; color: var(--sw-ink); }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep table.clist tr.on { background: rgba(56, 189, 248, .14) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep :is(table.clist td, .dlist tr) { border-color: rgba(56, 189, 248, .14) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep .ed-legend .lg-acc { border-top-color: #e8f1ff !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep .ed .seltag text { stroke: #070d18 !important; fill: #ffffff !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep .ed .seltag tspan { fill: #94a3b8 !important; }
   /* review states inside the editor (not incident statuses): dark-glass variants of the same hues */
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed-state.s-accepted { background: rgba(56, 189, 248, .18) !important; color: #e8f1ff !important; border: 1px solid var(--sw-edge) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep :is(.ed-state.s-review, .ed-state.s-proposed) { background: rgba(245, 158, 11, .14) !important; color: #fcd34d !important; border-color: #c27a12 !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed-state.s-unidentified { background: rgba(249, 115, 22, .14) !important; color: #fdba74 !important; border-color: #e07b1a !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed-state.s-rejected { color: var(--sw-sub) !important; border-color: var(--sw-edge) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .prep-manual-hint { background: rgba(245, 158, 11, .12) !important; color: #fde68a !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .drop:focus-within, html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .prep .ed-choose:focus-within { outline-color: #38bdf8 !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep .ed-state.s-accepted { background: rgba(56, 189, 248, .18) !important; color: #e8f1ff !important; border: 1px solid var(--sw-edge) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep :is(.ed-state.s-review, .ed-state.s-proposed) { background: rgba(245, 158, 11, .14) !important; color: #fcd34d !important; border-color: #c27a12 !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep .ed-state.s-unidentified { background: rgba(249, 115, 22, .14) !important; color: #fdba74 !important; border-color: #e07b1a !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep .ed-state.s-rejected { color: var(--sw-sub) !important; border-color: var(--sw-edge) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep .prep-manual-hint { background: rgba(245, 158, 11, .12) !important; color: #fde68a !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep .drop:focus-within, html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .prep .ed-choose:focus-within { outline-color: #38bdf8 !important; }
 
   /* ---- modal sheets ---- */
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .paper-sheet { background: var(--sw-card) !important; border: 1px solid var(--sw-edge) !important;
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .paper-sheet { background: var(--sw-card) !important; border: 1px solid var(--sw-edge) !important;
     --paper: #070d18; --paper2: rgba(12, 22, 38, .94); --ink: var(--sw-ink); --muted: var(--sw-sub); --line: var(--sw-edge); --soft: rgba(56, 189, 248, .12); }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .paper-sheet .qr-block { --ink: #1c232b; --muted: #3d4650; --line: #c9d1da; --paper2: #fff; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #sheet .paper-sheet :is(a:not(.action-red):not(.small-action):not(.action-paper)) { color: var(--sw-link) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .paper-sheet .qr-block { --ink: #1c232b; --muted: #3d4650; --line: #c9d1da; --paper2: #fff; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #sheet .paper-sheet :is(a:not(.action-red):not(.small-action):not(.action-paper)) { color: var(--sw-link) !important; }
 
   /* ---- 60-second demo ---- */
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #demo { background: var(--sw-bg) !important; --stone: #94a3b8; --line: var(--sw-edge); }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #demo :is(.dm-top, .dm-card, .dm-end, .dm-credit, .dm-counts, .dm-rev) { background: var(--sw-card) !important; border-color: var(--sw-edge) !important; color: var(--sw-ink); }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #demo .dm-top { background: rgba(7, 13, 24, .72) !important; border-bottom: 1px solid var(--sw-edge) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #demo .dm-cap { background: rgba(7, 13, 24, .94) !important; color: #e8f1ff !important; border-top: 1px solid var(--sw-edge); }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #demo :is(.cap-src, .cap-tr) { color: #94a3b8 !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #demo .dm-progress > i { background: #38bdf8 !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #demo .dm-chap:hover { color: #38bdf8 !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #demo .dm-entry { background: radial-gradient(circle at 50% 30%, #13233c, #070d18) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #demo .dm-prep p { color: #e8f1ff; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #demo .dm-ctl button:not([aria-pressed="true"]):not(.dm-enable), html :is(body[data-world="hologram"], body[data-world="twilight"], body[data-world="apple"]) #demo .end-acts button:not(.action-red) { background: rgba(255, 255, 255, .06) !important; color: #e8f1ff !important; border: 1px solid var(--sw-edge) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #demo { background: var(--sw-bg) !important; --stone: #94a3b8; --line: var(--sw-edge); }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #demo :is(.dm-top, .dm-card, .dm-end, .dm-credit, .dm-counts, .dm-rev) { background: var(--sw-card) !important; border-color: var(--sw-edge) !important; color: var(--sw-ink); }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #demo .dm-top { background: rgba(7, 13, 24, .72) !important; border-bottom: 1px solid var(--sw-edge) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #demo .dm-cap { background: rgba(7, 13, 24, .94) !important; color: #e8f1ff !important; border-top: 1px solid var(--sw-edge); }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #demo :is(.cap-src, .cap-tr) { color: #94a3b8 !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #demo .dm-progress > i { background: #38bdf8 !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #demo .dm-chap:hover { color: #38bdf8 !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #demo .dm-entry { background: radial-gradient(circle at 50% 30%, #13233c, #070d18) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #demo .dm-prep p { color: #e8f1ff; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #demo .dm-ctl button:not([aria-pressed="true"]):not(.dm-enable), html :is(body[data-world="hologram"], body:not([data-world="hologram"]), body[data-world="apple"]) #demo .end-acts button:not(.action-red) { background: rgba(255, 255, 255, .06) !important; color: #e8f1ff !important; border: 1px solid var(--sw-edge) !important; }
 
   /* ---- primary accent: one sapphire-blue gradient (red / amber / green remain for incident statuses only) ---- */
-  html body :is(.action-red, #stDemo, .ed-choose, .dm-ctl .dm-enable):not(:disabled),
-  html:not(#sw-a):not(#sw-b) body #sheet .prep :is(.action-red, .ed-choose):not(:disabled) {
+  html body :is(.action-red, #stDemo, .ed-choose, .dm-ctl .dm-enable):not(:disabled), html:not(#sw-a):not(#sw-b) body #sheet .prep :is(.action-red, .ed-choose):not(:disabled) {
     background: linear-gradient(180deg, #2f95ff, #0a6cff) !important; color: #ffffff !important; border-color: #0a6cff !important; box-shadow: 0 8px 20px rgba(10, 108, 255, .32) !important; }
   html body :is(.action-red, #stDemo, .ed-choose, .dm-ctl .dm-enable):not(:disabled):hover { background: linear-gradient(180deg, #4aa3ff, #1a78ff) !important; }
   html body .ed-choose :is(b, span) { color: #ffffff !important; }
-  html:not(#sw-a):not(#sw-b) :is(body[data-world="hologram"], body[data-world="twilight"]) :is(button, [role="tab"]):is([aria-pressed="true"], [aria-selected="true"]):not(.info-tip) {
+  html:not(#sw-a):not(#sw-b) :is(body[data-world="hologram"], body:not([data-world="hologram"])) :is(button, [role="tab"]):is([aria-pressed="true"], [aria-selected="true"]):not(.info-tip) {
     background: linear-gradient(180deg, #2f95ff, #0a6cff) !important; color: #ffffff !important; border-color: #0a6cff !important; box-shadow: 0 4px 12px rgba(10, 108, 255, .28) !important; }
-  html:not(#sw-a):not(#sw-b) :is(body[data-world="hologram"], body[data-world="twilight"]) :is(button, [role="tab"]):is([aria-pressed="true"], [aria-selected="true"]):not(.info-tip) * { color: #ffffff !important; }
+  html:not(#sw-a):not(#sw-b) :is(body[data-world="hologram"], body:not([data-world="hologram"])) :is(button, [role="tab"]):is([aria-pressed="true"], [aria-selected="true"]):not(.info-tip) * { color: #ffffff !important; }
 
   /* ---- console header brand: large white SWEEP with a sapphire dot ---- */
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) .studio-brand span { color: #ffffff !important; }
-  html body .sp-brand .studio-brand span::after { content: '.'; color: #38bdf8; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) .sp-brand .studio-brand i { background: #38bdf8 !important; box-shadow: 0 0 10px rgba(56, 189, 248, .8) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"])) .studio-brand span { color: #ffffff !important; }
 
   /* ---- floating demo launcher: hidden over the start screen (as over sheets); sapphire in dark worlds ---- */
   body:has(#start:not([hidden])) #demoLaunch { visibility: hidden; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #demoLaunch { background: linear-gradient(180deg, #2f95ff, #0a6cff) !important; color: #ffffff !important; border-color: rgba(56, 189, 248, .45) !important; box-shadow: 0 8px 22px rgba(10, 108, 255, .35) !important; }
-}
-
-/* ---- console top bar fits beside the demo launcher (EN and RU, 1280–1440 px and up) ---- */
-@media (min-width: 1100px) {
-  html body .sp-top { gap: 8px; right: 206px; }
-  html body .sp-brand { flex: 0 1 auto; min-width: 0; gap: 8px; padding: 6px 12px 6px 8px; }
-  html body .sp-id { flex: 0 1 auto; min-width: 74px; max-width: 200px; }
-  html body .sp-id .sp-venue { max-width: 100%; font-size: 11.5px; }
-  html body .sp-brand .studio-brand span { font: 800 20px/1 var(--sp-font) !important; letter-spacing: .02em !important; }
-  html body .sp-brand #netBadge { padding: 3px 8px; letter-spacing: 0; }
-  html body .sp-world { padding: 4px; margin: 0 auto; }
-  html body .sp-world .world-switch button { min-height: 36px; padding: 5px 9px; font-size: 12.5px; }
-  html body .sp-counts { padding: 6px 10px; gap: 6px; }
-  html body .sp-counts .metrics > * { padding: 0 6px; gap: 4px; }
-  html body .sp-counts .metrics b, html body .sp-counts .metrics strong { font-size: 18px !important; }
-  html body .sp-counts .metrics span:not(b), html body .sp-counts .metrics small { font-size: 11px !important; }
-  html body .sp-counts #routeLanguage { min-width: 34px; min-height: 30px; padding: 0 6px; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"])) #demoLaunch { background: linear-gradient(180deg, #2f95ff, #0a6cff) !important; color: #ffffff !important; border-color: rgba(56, 189, 248, .45) !important; box-shadow: 0 8px 22px rgba(10, 108, 255, .35) !important; }
 }
 @media (min-width: 1100px) and (max-width: 1365px) {
-  html body .sp-id .sp-venue { display: none; }
-  html body .sp-id { min-width: 0; }
-  html body .sp-world .world-switch button { padding: 5px 7px; font-size: 12px; }
-  html body .sp-counts .metrics > * { padding: 0 5px; }
-  html body .sp-counts .metrics span:not(b), html body .sp-counts .metrics small { font-size: 10.5px !important; }
   html body #demoLaunch { padding: 6px 12px; font-size: 13px; min-height: 40px; }
 }
 @media screen {
-  /* the brand sits directly on the pill (no inner box), the report tabs keep a rounded active pill */
-  html:not(#sw-a):not(#sw-b) body .sp-brand .studio-brand { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
-  html:not(#sw-a):not(#sw-b) :is(body[data-world="hologram"], body[data-world="twilight"]) .tab-line button { border-radius: 999px !important; padding: 5px 11px !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .prep .ed-path b { color: #38bdf8 !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) :is(#start, #sheet, #demo) :focus-visible { outline-color: #38bdf8 !important; }
+  html:not(#sw-a):not(#sw-b) :is(body[data-world="hologram"], body:not([data-world="hologram"])) .tab-line button { border-radius: 999px !important; padding: 5px 11px !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"])) #sheet .prep .ed-path b { color: #38bdf8 !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"])) :is(#start, #sheet, #demo) :focus-visible { outline-color: #38bdf8 !important; }
 }
 @media screen {
   /* the entrance poster in the demo is paper with a QR code: keep it white with dark text in every world */
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #demo .poster { background: #ffffff !important; color: #0f172a !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #demo .poster :is(h3, .poster-s) { color: #0f172a !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #demo .poster :is(.poster-k, .poster-n) { color: #475569 !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"])) #demo .poster { background: #ffffff !important; color: #0f172a !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"])) #demo .poster :is(h3, .poster-s) { color: #0f172a !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"])) #demo .poster :is(.poster-k, .poster-n) { color: #475569 !important; }
 }
 @media screen {
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #sheet .paper-sheet textarea { background: rgba(255, 255, 255, .06) !important; color: #e8f1ff !important; border: 1px solid var(--sw-edge) !important; }
-  html :is(body[data-world="hologram"], body[data-world="twilight"]) #demo .dm-card .ok { color: #7dd3fc !important; }
-}
-@media (min-width: 1100px) and (max-width: 1365px) {
-  /* venue line hidden here: the brand keeps its own width, the offline badge stays compact */
-  html body .sp-id { flex: 0 0 auto; min-width: auto; }
-  html body .sp-brand .studio-brand span { font-size: 18px !important; }
-  html body .sp-brand { gap: 6px; padding: 6px 10px 6px 6px; }
-  html body .sp-brand #netBadge { font-size: 10px; padding: 3px 7px; }
-}
-@media (min-width: 1100px) { html body .sp-brand #navBack { flex: 0 0 34px; } }
-@media (min-width: 1100px) and (max-width: 1365px) { html body .sp-brand { flex: 0 0 auto; } }
-@media (min-width: 1100px) and (max-width: 1365px) {
-  html body .sp-top { gap: 6px; }
-  html body .sp-world .world-switch button { padding: 5px 6px; }
-  html body .sp-counts { padding: 6px 8px; }
-  html body .sp-counts .metrics > * { padding: 0 4px; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"])) #sheet .paper-sheet textarea { background: rgba(255, 255, 255, .06) !important; color: #e8f1ff !important; border: 1px solid var(--sw-edge) !important; }
+  html :is(body[data-world="hologram"], body:not([data-world="hologram"])) #demo .dm-card .ok { color: #7dd3fc !important; }
 }
 
 /* Apple 3D only relights the building: the sheets keep the sapphire interface (same rules as the dark worlds, literal colours). */
@@ -437,33 +255,18 @@ html body button.info-tip.info-tip:hover, html body button.info-tip.info-tip:foc
 }
 
 /* partner popover (shared by console, plan editor, demo and evidence page) */
-#infoPop { position: fixed; z-index: 2147483000; max-width: 340px; padding: 12px 14px; border-radius: 14px; background: rgba(9, 16, 28, .97) !important; color: #e8f1ff !important;
-  border: 1px solid rgba(56, 189, 248, .4); box-shadow: 0 18px 44px rgba(0, 0, 0, .55); font: 13px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif; }
-#infoPop .ip-strip { margin: -12px -14px 10px; padding: 8px 14px; border-radius: 14px 14px 0 0; background: linear-gradient(90deg, rgba(47, 149, 255, .28), rgba(10, 108, 255, .12));
-  border-bottom: 1px solid rgba(56, 189, 248, .35); color: #ffffff !important; font-weight: 800; font-size: 12px; letter-spacing: .01em; }
-#infoPop b { display: block; margin-bottom: 4px; color: #7dd3fc !important; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
-#infoPop p { margin: 0 0 6px; color: #e8f1ff !important; }
-#infoPop .ip-status { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid rgba(56, 189, 248, .18); font-size: 12px; }
-#infoPop .ip-status.ok { color: #6ee7b7 !important; } #infoPop .ip-status.pending { color: #fcd34d !important; }
+#infoPop { position: fixed; z-index: 2147483000; max-width: 340px; padding: 12px 14px; border-radius: 16px; background: rgba(34, 36, 42, .88) !important; color: #f5f5f7 !important;
+  border: 1px solid rgba(255,255,255,.10); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); box-shadow: inset 0 1px 0 #ffffff0f, 0 22px 54px #0009; font: 13px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif; }
+#infoPop .ip-strip { margin: -12px -14px 10px; padding: 8px 14px; border-radius: 16px 16px 0 0; background: rgba(255,255,255,.04);
+  border-bottom: 1px solid rgba(255,255,255,.10); color: #ffffff !important; font-weight: 700; font-size: 12px; letter-spacing: .01em; }
+#infoPop b { display: block; margin-bottom: 4px; color: #f5f5f7 !important; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+#infoPop p { margin: 0 0 6px; color: #f5f5f7 !important; }
+#infoPop .ip-status { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.10); font-size: 12px; }
+#infoPop .ip-status.ok { color: #30d158 !important; } #infoPop .ip-status.pending { color: #ff9f0a !important; }
 .info-tip:focus-visible { outline: 2px solid #38bdf8 !important; outline-offset: 2px; }
 
 /* ===== Clean focus: one dock, folded camera, regime capsule, six partner chips (28 Nov) ===== */
 @media (min-width: 1100px) {
-  body.immersive .desk-footer { display: none !important; }                         /* its actions live in the dock and in "More ▾" */
-  .sp-dock { display: flex; align-items: center; flex-wrap: nowrap; overflow: visible !important; }
-  .sp-dock > button, .sp-dock > a, .sp-dock > span > button, .sp-dock > .sp-more > summary { min-height: 38px; padding: 6px 12px; border-radius: 999px !important; border: 0 !important;
-    background: transparent !important; box-shadow: none !important; font: 600 13px/1 var(--sp-font) !important; color: var(--sp-ink) !important; text-decoration: none !important;
-    white-space: nowrap; display: inline-flex; align-items: center; cursor: pointer; }
-  .sp-dock > button:hover, .sp-dock > a:hover, .sp-dock > .sp-more > summary:hover { background: rgba(127, 127, 127, .14) !important; }
-  .sp-dock #toolShare { display: inline-flex; }
-  .sp-dock > .info-tip { margin: 0 4px 0 -2px !important; }
-  .sp-more { position: relative; } .sp-more > summary { list-style: none; } .sp-more > summary::-webkit-details-marker { display: none; }
-  .sp-more-list { position: absolute; bottom: calc(100% + 10px); right: 0; min-width: 230px; display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: 16px;
-    background: rgba(9, 16, 28, .97) !important; border: 1px solid rgba(56, 189, 248, .3); box-shadow: 0 18px 44px rgba(0, 0, 0, .5); z-index: 30; }
-  .sp-more-list > button, .sp-more-list summary, .sp-more-list details button { justify-content: flex-start; text-align: left; width: 100%; min-height: 36px; padding: 6px 12px !important;
-    border-radius: 10px !important; border: 0 !important; background: transparent !important; color: #e8f1ff !important; font: 600 13px/1.2 var(--sp-font) !important; cursor: pointer; }
-  .sp-more-list > button:hover, .sp-more-list summary:hover, .sp-more-list details button:hover { background: rgba(56, 189, 248, .14) !important; }
-  .sp-more-list .incident-menu { position: static; } .sp-more-list .incident-menu > div { position: static !important; display: flex; flex-direction: column; box-shadow: none !important; background: transparent !important; border: 0 !important; padding: 0 0 0 10px !important; }
   /* camera: zoom / fit / expand visible, rotate · tilt · focus behind 🎥 ⋯ */
   #mapTools .map-tool[data-cam] { display: none !important; }
   #mapTools.cam-open .map-tool[data-cam] { display: inline-flex !important; }
@@ -474,19 +277,9 @@ html body button.info-tip.info-tip:hover, html body button.info-tip.info-tip:foc
     background: rgba(9, 16, 28, .97) !important; border: 1px solid rgba(56, 189, 248, .3); box-shadow: 0 18px 44px rgba(0, 0, 0, .5); }
   #regimes .regime-menu[hidden] { display: none !important; }
   #regimes .regime-menu button { justify-content: flex-start; width: 100%; }
-  /* six partner chips: one line, never clipped, between the left edge and the report desk */
-  body.immersive #techStrip { display: flex !important; flex-wrap: nowrap !important; gap: 6px; overflow: visible !important; right: auto !important; max-width: calc(100vw - 520px); }
-  body.immersive #techStrip .tp { flex: 0 1 auto; min-width: 0; padding: 3px 9px !important; cursor: help; }
-  body.immersive #techStrip .tp small { display: block; max-width: 13ch; overflow: hidden; text-overflow: clip; white-space: nowrap; font-size: 10.5px; }
-  body.immersive #techStrip .tp b { white-space: nowrap; font-size: 12px; }
-  body.immersive #techStrip .tp:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
 }
-@media (min-width: 1100px) and (max-width: 1365px) {
-  body.immersive #techStrip .tp small { display: none; }                         /* name + status dot colour only on narrow laptops */
-  .sp-dock > button, .sp-dock > a, .sp-dock > .sp-more > summary { padding: 6px 9px; font-size: 12.5px !important; }
-  .sp-dock { max-width: none !important; }                                         /* the report desk ends above the dock */
+@media (min-width: 1100px) and (max-width: 1365px) {                                         /* the report desk ends above the dock */
 }
-@media (min-width: 1100px) { .sp-dock { max-width: none !important; } }
 /* phone-width console: the demo is on the start screen; the floating button must not cover the header */
 @media (max-width: 1099px) { body:not(:has(#start:not([hidden]))) #demoLaunch { display: none !important; } }
 /* "View report / Room details" jump bar: readable in every world */
@@ -506,17 +299,13 @@ html body button.info-tip.info-tip:hover, html body button.info-tip.info-tip:foc
 
 /* ---------------------------------------------------------------- Tactical radar (4D Hologram): obsidian ground, blind-spot board, legend, radio words */
 body[data-world="hologram"] { --sp-bg: radial-gradient(circle at 50% 44%, #0a1018 0%, #05080d 62%, #020407 100%); --sp-edge: rgba(52, 211, 153, .2); --sp-line: rgba(52, 211, 153, .14); }
-body[data-world="hologram"] #stage { background-image: linear-gradient(rgba(52,211,153,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(52,211,153,.045) 1px, transparent 1px), radial-gradient(circle at 50% 44%, #0a1018 0%, #05080d 62%, #020407 100%) !important; background-size: 40px 40px, 40px 40px, auto !important; }
+body[data-world="hologram"] #stage { background-image: linear-gradient(rgba(146,195,83,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(146,195,83,.04) 1px, transparent 1px), radial-gradient(circle at 50% 44%, #0a1018 0%, #05080d 62%, #020407 100%) !important; background-size: 40px 40px, 40px 40px, auto !important; }
 .metrics .m-board b { color: #f59e0b !important; }
 .metrics .m-board span { display: inline-flex !important; flex-direction: column; line-height: 1.05 !important; }
 .metrics .m-board em { font-style: normal; font-weight: 800; letter-spacing: .06em; color: var(--sp-ink); }
 .metrics .m-board i { font-style: normal; font-weight: 600; letter-spacing: .08em; font-size: .82em; color: var(--sp-mute); }
 body[data-world="hologram"] .metrics .m-board b { color: #fbbf24 !important; text-shadow: 0 0 14px rgba(245,158,11,.45); }
 body[data-world="hologram"] .metrics .m-REPORTED_CLEAR b { color: #34d399 !important; } body[data-world="hologram"] .metrics .m-PERSON_INSIDE b { color: #fb7185 !important; }
-@media (min-width: 1100px) {
-  .sp-counts .metrics .m-board b { font-size: 30px !important; }
-  .sp-counts .metrics .m-board span, .sp-counts .metrics .m-board span * { font-size: 10.5px !important; }
-}
 .tac-bar { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 0; font: 600 12px/1.2 var(--sp-font); color: var(--sp-sub); pointer-events: none; }
 .tac-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; letter-spacing: .06em; font-size: 11px; }
 .tac-legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
@@ -526,9 +315,3 @@ body[data-world="apple"] .tac-no i { background: #fff; outline-color: #94a3b8; }
 .tac-radio { padding: 7px 12px; border-radius: 12px; background: var(--sp-glass); border: 1px solid var(--sp-edge); color: var(--sp-ink); font-weight: 500; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .tac-radio b { font-weight: 700; color: var(--sp-sub); } .tac-radio q { font-style: italic; } .tac-radio span { color: var(--sp-mute); }
 body[data-world="hologram"] .tac-radio { background: rgba(5, 12, 10, .78); border-color: rgba(52, 211, 153, .32); } body[data-world="hologram"] .tac-radio b { color: #6ee7b7; }
-@media (min-width: 1100px) {
-  body.immersive .tac-bar { position: fixed; left: 14px; right: 490px; bottom: 126px; z-index: 5; margin: 0; align-items: flex-start; }
-  body.immersive .tac-legend { padding: 5px 10px; border-radius: 999px; background: var(--sp-glass); border: 1px solid var(--sp-edge); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-  body.immersive .tac-radio { max-width: min(760px, 100%); }
-  body.immersive.expanded .tac-bar { display: none; }
-}

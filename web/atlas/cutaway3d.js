@@ -34,10 +34,10 @@ const PAL = {
     door: [0xc28e5c, 0x000000, 0], frame: 0x7b8798, furn: [0xd2dae5, 0.95], stair: 0xd2dae5, lift: [0x60a5fa, 0.28], court: 0xc5d8c8, leaf: [0x3d7a54, 0x000000, 0], crown: [0x64748b, 0.55],
     floor: 0xffffff, open: 0xeef2f6, clearF: 0xe2f1e7, personF: 0xf7dcdf, bloom: false, decor: false, shadow: true, ol: [0x94a3b8, C.clear, C.recheck, C.person], olOp: 0.6, tac: false },
   // tactical radar: obsidian ground, matte graphite blind spots with a light wire edge, emerald clear, amber recheck/locked, scarlet person
-  hologram: { bg: 'radial-gradient(circle at 50% 44%, #0a1018 0%, #05080d 62%, #020407 100%)', exposure: 0.9, hemi: [0x94a3b8, 0x020407, 0.32], sun: [0xcbd5e1, 0.45], rim: [0x34d399, 0.4],
-    slabTop: 0x0b1016, slabSide: 0x05080d, corridor: 0x10161d, wall: [0x222a33, 0.55], cap: 0x46525e, capE: 0x0b1f18, spandrel: 0x141a21, mullion: 0x3c4a57, glass: [0x10b981, 0.1],
-    door: [0x34d399, 0x047857, 0.35], frame: 0x4b5a68, furn: [0x1f2830, 0.5], stair: 0x2a343e, lift: [0x0f3d2e, 0.1], court: 0x06140f, leaf: [0x10b981, 0x065f46, 0.3], crown: [0xb6c2cf, 0.55],
-    floor: 0x161b21, open: 0x12171d, clearF: 0x10b981, personF: 0x7f1d2d, bloom: true, decor: true, shadow: false, ol: [0xe2e8f0, 0x34d399, 0xf59e0b, 0xf43f5e], olOp: 0.92, tac: true },
+  hologram: { bg: 'radial-gradient(circle at 50% 44%, #0a1018 0%, #05080d 62%, #020407 100%)', exposure: 0.9, hemi: [0x94a3b8, 0x020407, 0.32], sun: [0xcbd5e1, 0.45], rim: [0x92c353, 0.35],
+    slabTop: 0x0b1016, slabSide: 0x05080d, corridor: 0x10161d, wall: [0x222a33, 0.55], cap: 0x46525e, capE: 0x0b1f18, spandrel: 0x141a21, mullion: 0x3c4a57, glass: [0x6bb700, 0.09],
+    door: [0x92c353, 0x3f6b00, 0.3], frame: 0x4b5a68, furn: [0x1f2830, 0.5], stair: 0x2a343e, lift: [0x0f3d2e, 0.1], court: 0x06140f, leaf: [0x6bb700, 0x35590a, 0.3], crown: [0xb6c2cf, 0.55],
+    floor: 0x161b21, open: 0x12171d, clearF: 0x6bb700, personF: 0x7f1d2d, bloom: true, decor: true, shadow: false, ol: [0xe2e8f0, 0x92c353, 0xf59e0b, 0xf43f5e], olOp: 0.92, tac: true },
   twilight: { bg: 'radial-gradient(circle at 50% 40%, #172030 0%, #0d131d 68%, #090d14 100%)', exposure: 1.06, hemi: [0x93c5fd, 0x0f172a, 0.85], sun: [0xfde68a, 1.4], rim: [0x60a5fa, 0.75],
     slabTop: 0x1e293b, slabSide: 0x0f172a, corridor: 0x243044, wall: [0x3a4a60, 0.9], cap: 0x94a3b8, capE: 0x000000, spandrel: 0x1e293b, mullion: 0x64748b, glass: [0xfde68a, 0.24],
     door: [0xd4a373, 0x000000, 0], frame: 0x64748b, furn: [0x3b495e, 0.82], stair: 0x475569, lift: [0x93c5fd, 0.26], court: 0x1a2e26, leaf: [0x2f6f4e, 0x000000, 0], crown: [0x94a3b8, 0.5],
@@ -53,7 +53,7 @@ export function createCutaway(host, manifest, geometry, opts = {}) {
   if (!webglAvailable()) return null;
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   } catch {
     return null;
   }
@@ -69,7 +69,15 @@ export function createCutaway(host, manifest, geometry, opts = {}) {
   host.prepend(renderer.domElement);
   const el = renderer.domElement; el.style.touchAction = 'none'; el.setAttribute('aria-hidden', 'true');
   const scene = new THREE.Scene();
-  try { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); } catch { /* lighting still works */ }
+  let environmentTarget = null;
+  const studio = new RoomEnvironment();
+  let generator;
+  try {
+    generator = new THREE.PMREMGenerator(renderer);
+    environmentTarget = generator.fromScene(studio, 0.04);
+    scene.environment = environmentTarget.texture;
+  } catch { /* Directional lighting remains available. */ }
+  finally { generator?.dispose(); studio.dispose(); }
   const cam = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.1, 2000);
   const hemi = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.8); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff6e8, 1.7); scene.add(sun);
@@ -300,25 +308,25 @@ export function createCutaway(host, manifest, geometry, opts = {}) {
   { // graduated 360° compass ring: ticks every 5° (long every 15°), bearings every 30°, cardinal 000 · 090 · 180 · 270
     const tex = canvasTex((g, w) => {
       const c = w / 2, R = w * 0.44; g.clearRect(0, 0, w, w); g.translate(c, c);
-      g.strokeStyle = 'rgba(52,211,153,0.55)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.stroke();
-      g.strokeStyle = 'rgba(52,211,153,0.22)'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, R * 0.9, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = 'rgba(146,195,83,0.55)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = 'rgba(146,195,83,0.22)'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, R * 0.9, 0, Math.PI * 2); g.stroke();
       for (let d = 0; d < 360; d += 5) {
         const a = (d - 90) * Math.PI / 180, major = d % 15 === 0, card = d % 90 === 0, L = card ? 46 : major ? 30 : 14;
-        g.strokeStyle = card ? 'rgba(110,231,183,0.95)' : major ? 'rgba(52,211,153,0.75)' : 'rgba(52,211,153,0.42)'; g.lineWidth = card ? 5 : major ? 3 : 2;
+        g.strokeStyle = card ? 'rgba(190,225,140,0.95)' : major ? 'rgba(146,195,83,0.75)' : 'rgba(146,195,83,0.42)'; g.lineWidth = card ? 5 : major ? 3 : 2;
         g.beginPath(); g.moveTo(Math.cos(a) * R, Math.sin(a) * R); g.lineTo(Math.cos(a) * (R - L), Math.sin(a) * (R - L)); g.stroke();
         if (d % 30 === 0) {
           g.save(); g.translate(Math.cos(a) * (R + (card ? 44 : 34)), Math.sin(a) * (R + (card ? 44 : 34))); g.rotate(a + Math.PI / 2);
-          g.fillStyle = card ? 'rgba(167,243,208,0.98)' : 'rgba(52,211,153,0.7)'; g.font = `${card ? 700 : 500} ${card ? 46 : 30}px ui-monospace, Menlo, monospace`;
+          g.fillStyle = card ? 'rgba(205,232,165,0.98)' : 'rgba(146,195,83,0.7)'; g.font = `${card ? 700 : 500} ${card ? 46 : 30}px ui-monospace, Menlo, monospace`;
           g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(d).padStart(3, '0'), 0, 0); g.restore();
         }
       }
     }, 2048, 2048);
     tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    const size = span * 0.68 / 0.44;
+    const size = span * 0.57 / 0.44;
     const dial = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
     dial.rotation.x = -Math.PI / 2; dial.position.y = -SLAB - 0.02; decor.add(dial);
   }
-  { const gp = []; const g = span * 0.75; for (let k = -g; k <= g; k += span / 12) { gp.push(new THREE.Vector3(k, -SLAB - 0.04, -g), new THREE.Vector3(k, -SLAB - 0.04, g), new THREE.Vector3(-g, -SLAB - 0.04, k), new THREE.Vector3(g, -SLAB - 0.04, k)); } decor.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gp), new THREE.LineBasicMaterial({ color: 0x14532d, transparent: true, opacity: 0.32 }))); }
+  { const gp = []; const g = span * 0.75; for (let k = -g; k <= g; k += span / 12) { gp.push(new THREE.Vector3(k, -SLAB - 0.04, -g), new THREE.Vector3(k, -SLAB - 0.04, g), new THREE.Vector3(-g, -SLAB - 0.04, k), new THREE.Vector3(g, -SLAB - 0.04, k)); } decor.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gp), new THREE.LineBasicMaterial({ color: 0x2c4a0a, transparent: true, opacity: 0.32 }))); }
 
   // ---------------------------------------------------------------- camera + orbit (drag anywhere, incl. over rooms; tap selects)
   const controls = new OrbitControls(cam, el);
@@ -334,6 +342,8 @@ export function createCutaway(host, manifest, geometry, opts = {}) {
   const api = { renderer, camera: cam, controls, rooms, size: { w: 1, h: 1 }, stats: { renders: 0 }, selected: null, insets: { t: 12, r: 12, b: 16, l: 12 },
     illustrative: { doors: 'inferred from the plan (corridor-facing wall)', trees: 'scale cue', furniture: 'scale cue' } };
   const corners = []; for (const [x, y] of sitePoly) for (const h of [-SLAB, EXT_TOP]) corners.push(V(x, y, h));
+  // the hologram's compass dial (decoration, not a surveyed north) belongs to the framed picture: its outer bearings are part of the fit bounds
+  const ringPts = []; { const rr = span * 0.57 / 0.44 * 0.478; for (let a = 0; a < 360; a += 15) ringPts.push(new THREE.Vector3(Math.cos(a * Math.PI / 180) * rr, -SLAB, Math.sin(a * Math.PI / 180) * rr)); }
   function setSpherical(az, polar, dist = 400) {
     const t = controls.target; cam.position.set(t.x + dist * Math.sin(polar) * Math.sin(az), t.y + dist * Math.cos(polar), t.z + dist * Math.sin(polar) * Math.cos(az));
     cam.lookAt(t); cam.updateMatrixWorld(); controls.update();
@@ -362,7 +372,7 @@ export function createCutaway(host, manifest, geometry, opts = {}) {
     for (const r of rooms.values()) { r.person.children.forEach((m, k) => { if (k) m.material.color.setHex(P.ol[3]); }); r.clearRing.children.forEach((l) => l.material.color.setHex(P.ol[1])); r.outline.material.opacity = P.olOp; }
     if (P.bloom) ensureComposer();
     if (current) api.paint(current.zones, current.extra); else for (const r of rooms.values()) r.fillMat.color.setHex(r.style === 'open' ? P.open : P.floor);
-    renderer.shadowMap.needsUpdate = true; draw(); return world;
+    renderer.shadowMap.needsUpdate = true; if (api.size.w > 1) api.fit(true); draw(); return world;
   };
   api.getWorld = () => world;
   api.fit = (keepPose = false) => {
@@ -371,7 +381,7 @@ export function createCutaway(host, manifest, geometry, opts = {}) {
     if (!keepPose) { anim = null; controls.target.set(0, 0, 0); setSpherical(THREE.MathUtils.degToRad(-12), THREE.MathUtils.degToRad(55)); }
     const z = cam.zoom; cam.zoom = 1; cam.updateMatrixWorld(); const inv = cam.matrixWorldInverse;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    for (const c of corners) { const q = c.clone().applyMatrix4(inv); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }
+    for (const c of (PAL[world].decor ? corners.concat(ringPts) : corners)) { const q = c.clone().applyMatrix4(inv); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }
     const ins = api.insets, aw = Math.max(40, api.size.w - ins.l - ins.r), ah = Math.max(40, api.size.h - ins.t - ins.b);
     const s = Math.max((x1 - x0) / aw, (y1 - y0) / ah) * 1.015;
     const pcx = ins.l + aw / 2, pcy = ins.t + ah / 2, wcx = (x0 + x1) / 2, wcy = (y0 + y1) / 2;
@@ -444,9 +454,11 @@ export function createCutaway(host, manifest, geometry, opts = {}) {
   api.anchor = (slot, h = WALL_H) => { const r = rooms.get(slot); return r ? api.project(r.c[0], r.c[1], h) : null; };
   api.roomScreen = (slot) => { const r = rooms.get(slot); if (!r) return null; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of r.p) { const q = api.project(x, y, 0); x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y); } return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 }; };
   api.features = (G.features || []).map((f) => ({ ...f, c: centroid(f.poly) }));
+  api.ringScreen = () => ringPts.map((q) => { v3.copy(q).project(cam); return { x: (v3.x + 1) / 2 * api.size.w, y: (1 - v3.y) / 2 * api.size.h }; });   // compass ring on screen (layout checks)
 
   // ---------------------------------------------------------------- render only when dirty
   renderer.setAnimationLoop((t) => {
+    if (document.hidden || opts.isVisible?.() === false) return;
     if (anim) anim(t);
     const moved = controls.update();
     if (!reduced() && !document.hidden) {
@@ -464,9 +476,27 @@ export function createCutaway(host, manifest, geometry, opts = {}) {
     opts.onFrame && opts.onFrame();
   });
   api.draw = draw;
-  api.destroy = () => { renderer.setAnimationLoop(null); lens?.destroy(); controls.dispose(); el.removeEventListener('pointerdown', onDown, true); el.removeEventListener('pointerup', onUp, true);
+  let destroyed = false;
+  const contextLost = (event) => {
+    event.preventDefault();
+    if (!destroyed) opts.onContextLost?.(api);
+  };
+  el.addEventListener('webglcontextlost', contextLost);
+  api.destroy = () => {
+    if (destroyed) return;
+    destroyed = true;
+    el.removeEventListener('webglcontextlost', contextLost);
+    renderer.setAnimationLoop(null); lens?.destroy(); controls.dispose(); el.removeEventListener('pointerdown', onDown, true); el.removeEventListener('pointerup', onUp, true);
     scene.traverse((o) => { o.geometry && o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.map && m.map.dispose(); m.dispose(); }); });
-    try { composer && composer.dispose(); } catch { /* */ } renderer.dispose(); el.remove(); };
+    environmentTarget?.dispose();
+    sun.shadow.dispose();
+    composer?.passes.forEach(pass => pass.dispose?.());
+    try { composer && composer.dispose(); } catch { /* */ }
+    const gl = renderer.getContext();
+    renderer.dispose();
+    if (!gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext();
+    el.remove();
+  };
   api.fit(false);
   api.setWorld(world);
   return api;

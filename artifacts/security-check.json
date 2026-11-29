@@ -1,0 +1,123 @@
+{
+ "ran_at": "2026-11-29 03:44:30",
+ "passed": 29,
+ "total": 29,
+ "results": [
+  {
+   "name": "headers /",
+   "ok": true
+  },
+  {
+   "name": "headers /api/health",
+   "ok": true
+  },
+  {
+   "name": "headers /atlas/app.js",
+   "ok": true
+  },
+  {
+   "name": "headers /phone/receive",
+   "ok": true
+  },
+  {
+   "name": "receiver headers",
+   "ok": true
+  },
+  {
+   "name": "traversal /atlas/../app/server.py",
+   "ok": true
+  },
+  {
+   "name": "traversal /atlas/..%2f..%2fapp/server.py",
+   "ok": true
+  },
+  {
+   "name": "traversal /js/../../app/store.py",
+   "ok": true
+  },
+  {
+   "name": "traversal /vendor/three/examples/jsm/../../../../package.json",
+   "ok": true
+  },
+  {
+   "name": "traversal /manifests/..%2Fapp%2Fserver.json",
+   "ok": true
+  },
+  {
+   "name": "traversal /js/%2e%2e/%2e%2e/data/keys/audit_ed25519.pem",
+   "ok": true
+  },
+  {
+   "name": "traversal /phone/../app/server.py",
+   "ok": true
+  },
+  {
+   "name": "413 on oversized report body",
+   "ok": true
+  },
+  {
+   "name": "plan import refuses unknown sample",
+   "ok": true
+  },
+  {
+   "name": "SVG with DOCTYPE/ENTITY refused (no XML entity expansion)",
+   "ok": true
+  },
+  {
+   "name": "SQL typed parameters only (27 call sites)",
+   "ok": true
+  },
+  {
+   "name": "package.json direct deps allow-listed",
+   "ok": true
+  },
+  {
+   "name": "package-lock: no install scripts, root deps match",
+   "ok": true
+  },
+  {
+   "name": "runtime lock = 3 vendored libs only",
+   "ok": true
+  },
+  {
+   "name": "no eval / new Function in served JS (CSP without 'unsafe-eval')",
+   "ok": true
+  },
+  {
+   "name": "no shell=True / os.system / eval / exec in app + scripts (no shell injection)",
+   "ok": true
+  },
+  {
+   "name": "wallet .pkpass signer is pure Python (no subprocess import)",
+   "ok": true
+  },
+  {
+   "name": "receiver LAN proxy: exactly 4 GET (read-only) + 1 POST allow-listed token-less paths; /api/protocol and /api/occupant-report are closed",
+   "ok": true
+  },
+  {
+   "name": "Web Push endpoints allow-listed (no SSRF to arbitrary hosts)",
+   "ok": true
+  },
+  {
+   "name": "unsigned 0x03 audio frame is rejected (Ed25519)",
+   "ok": true
+  },
+  {
+   "name": "field reports: bad device id / role rejected (422); warden via LAN proxy needs PIN (403)",
+   "ok": true
+  },
+  {
+   "name": "wallet pass: zone id validated (422)",
+   "ok": true
+  },
+  {
+   "name": "0x05 incident frame: forged and expired (> 15 min) frames rejected",
+   "ok": true
+  },
+  {
+   "name": "LOCAL_ONLY incident policy: health says LOCAL_ONLY / 0 cloud calls; connected endpoints refuse without allow_egress (409); TTS cloud call guarded",
+   "ok": true
+  }
+ ]
+}

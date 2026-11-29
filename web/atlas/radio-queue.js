@@ -5,6 +5,16 @@ const closed = new Set(['APPLIED', 'DISMISSED', 'KEPT_UNVERIFIED']);
 const axes = ['inspection', 'door', 'smoke'];
 const groups = ['urgent', 'pending', 'room', 'general', 'reviewed'];
 
+// A verified extraction is not the speaker's approval of that reading.
+export function reportReviewState(report) {
+  if (report.status !== 'PROPOSAL_READY' || report.proposal?.status !== 'READY_TO_APPLY') return 'review';
+  const speaker = report.speaker || {};
+  const current = !speaker.proposal_id || speaker.proposal_id === report.proposal.proposal_id;
+  if (report.apply_blocked || report.proposal.disputed || (current && speaker.state === 'rejected')) return 'correct';
+  if (speaker.readback?.kind === 'confirm' && (!current || speaker.state !== 'confirmed')) return 'waiting';
+  return 'ready';
+}
+
 export function radioFacts(report) {
   const proposals = report.proposal?.items || [];
   const slots = new Set([...(report.rooms_named || []), ...proposals.map(p => p.slot)]);
@@ -107,27 +117,27 @@ export function buildRadioQueue(reports) {
     .find(r => r.requires_help_resolution || r.status !== 'CLARIFICATION_REQUESTED') || null};
 }
 
-export function renderRadioQueue(host, index, { text, esc, roomName, time, status, selected, opened, stale, updated, empty }) {
+export function renderRadioQueue(host, index, { text, esc, roomName, time, status, selected, opened, stale, updated, empty, sender, senderKey }) {
   const {lanes, conflicts} = index;
   const names = {
-    urgent: text('Urgent · individual requests','Срочно · отдельные обращения'),
-    pending: text('Waiting for analysis','Ожидают разбора'), room: text('Room reports','Доклады по комнатам'),
-    general: text('Other reports and personal updates','Прочие доклады и личные отметки'),
-    reviewed: text('Reviewed or kept unverified','Рассмотрено или оставлено без подтверждения'),
+    urgent: text('Urgent · individual requests','Dringend · einzelne Anfragen'),
+    pending: text('Waiting for analysis','Auswertung ausstehend'), room: text('Room reports','Raummeldungen'),
+    general: text('Other reports and personal updates','Weitere Meldungen und persönliche Angaben'),
+    reviewed: text('Reviewed or kept unverified','Geprüft oder unbestätigt belassen'),
   };
   const topicLabel = g => {
-    if (g.topic === 'door') return g.facts.door === 'LOCKED' ? text('Door reported locked','Дверь заперта по докладам') : text('Door access','Доступ через дверь');
-    if (g.topic === 'smoke') return g.facts.smoke ? text('Smoke reported','Сообщения о дыме') : text('Smoke status','Обстановка с дымом');
-    if (g.facts.inspection === 'REPORTED_CLEAR') return text('Reported clear','Сообщения об осмотре');
-    return text('Room check','Проверка комнаты');
+    if (g.topic === 'door') return g.facts.door === 'LOCKED' ? text('Door reported locked','Tür als verschlossen gemeldet') : text('Door access','Türzugang');
+    if (g.topic === 'smoke') return g.facts.smoke ? text('Smoke reported','Rauch gemeldet') : text('Smoke status','Rauchstatus');
+    if (g.facts.inspection === 'REPORTED_CLEAR') return text('Reported clear','Als frei gemeldet');
+    return text('Room check','Raumprüfung');
   };
-  const kinds = {person:text('Person reported inside','Сообщение о человеке внутри'),help:text('Help requested','Нужна помощь'),outside:text('Reported outside','Сообщил о выходе'),smoke:text('Smoke reported','Сообщение о дыме'),locked:text('Door reported locked','Сообщение о запертой двери')};
-  const flag = text('Conflicting reports','Противоречие в докладах');
+  const kinds = {person:text('Person reported inside','Person im Raum gemeldet'),help:text('Help requested','Hilfe benötigt'),outside:text('Reported outside','Draußen gemeldet'),smoke:text('Smoke reported','Rauchmeldung'),locked:text('Door reported locked','Verschlossene Tür gemeldet')};
+  const flag = text('Conflicting reports','Widersprüchliche Meldungen');
   function original(r) {
     const location = radioFacts(r).slot;
-    const place = location == null ? (r.priority === 'P1' ? text('Location unknown','Место неизвестно') : '') : roomName(location);
-    const preview = kinds[r.signal?.kind] || r.transcript || (r.has_audio ? text('Audio report','Голосовой доклад') : '');
-    return '<button type="button" class="event-row rq-original st-'+esc(r.status)+(selected === r.id?' on':'')+'" data-rep="'+esc(r.id)+'"><span class="pri">'+esc(r.priority || '…')+'</span><div><b>'+esc([r.callsign || '?',place].filter(Boolean).join(' · '))+'</b><small>'+esc(preview)+'</small>'+
+    const place = location == null ? (r.priority === 'P1' ? text('Location unknown','Ort unbekannt') : '') : roomName(location);
+    const preview = kinds[r.signal?.kind] || r.transcript || (r.has_audio ? text('Audio report','Sprachmeldung') : '');
+    return '<button type="button" class="event-row rq-original st-'+esc(r.status)+(selected === r.id?' on':'')+'" data-rep="'+esc(r.id)+'"><span class="pri">'+esc(r.priority || '…')+'</span><div><b>'+esc([sender ? sender(r) : (r.callsign || '?'),place].filter(Boolean).join(' · '))+'</b><small>'+esc(preview)+'</small>'+
       (conflicts.has(r.id)?'<em class="rq-conflict">'+esc(flag)+'</em>':'')+'</div><span class="st">'+esc(time(r.received_at))+'<br>'+esc(status(r))+'</span></button>';
   }
   function fold(key, title, body, klass='') {
@@ -137,17 +147,22 @@ export function renderRadioQueue(host, index, { text, esc, roomName, time, statu
     const cases = lanes[key]; if (!cases.length) return '';
     const count = cases.reduce((n,g) => n+g.items.length,0);
     const title = '<span>'+esc(names[key])+'</span><strong>'+count+'</strong>';
-    const body = cases.map(g => {
+    // single messages are kept together under the phone that sent them (one caller = one block), newest phone activity first
+    const singles = senderKey ? cases.filter(g => g.items.length === 1).map(g => g.items[0]) : [];
+    const threads = new Map(); for (const r of singles) { const k = senderKey(r); (threads.get(k) || threads.set(k, []).get(k)).push(r); }
+    const threadHtml = [...threads.values()].map(rows => rows.length === 1 ? original(rows[0]) :
+      '<div class="rq-thread"><div class="rq-thread-h"><b>📱 '+esc(sender(rows[0]))+'</b><span>'+rows.length+' messages</span></div>'+rows.map(original).join('')+'</div>').join('');
+    const body = threadHtml + cases.filter(g => !(senderKey && g.items.length === 1)).map(g => {
       if (g.items.length === 1) return original(g.items[0]);
       const n = g.items.length;
       const issue = g.items.some(r=>conflicts.has(r.id));
-      const summary='<span><b>'+esc(roomName(g.slot))+'</b> · '+esc(topicLabel(g))+(issue?' · <em class="rq-conflict">'+esc(flag)+'</em>':'')+'</span><strong>'+esc(text(n+' reports', 'Докладов: '+n))+'</strong>';
+      const summary='<span><b>'+esc(roomName(g.slot))+'</b> · '+esc(topicLabel(g))+(issue?' · <em class="rq-conflict">'+esc(flag)+'</em>':'')+'</span><strong>'+esc(text(n+' reports', 'Meldungen: '+n))+'</strong>';
       return fold(g.key,summary,g.items.map(original).join(''),'rq-group');
     }).join('');
     if (key === 'pending' || key === 'general' || key === 'reviewed') return fold('lane/'+key,title,body,'rq-lane');
     return '<section class="rq-section rq-'+key+'"><h3>'+title+'</h3>'+body+'</section>';
   }
-  const warning = stale ? '<p role="status" class="rq-stale">'+esc(updated?text('Inbox unavailable · last update ','Очередь недоступна · обновлено в ')+time(updated):text('Inbox unavailable · waiting for connection','Очередь недоступна · ожидаем связь'))+'</p>' : '';
+  const warning = stale ? '<p role="status" class="rq-stale">'+esc(updated?text('Inbox unavailable · last update ','Eingang nicht erreichbar · Stand ')+time(updated):text('Inbox unavailable · waiting for connection','Eingang nicht erreichbar · Verbindung ausstehend'))+'</p>' : '';
   const contents = groups.map(section).join('');
   const focused=host.contains(document.activeElement)?document.activeElement.closest('[data-rep],summary'):null;
   const previousReport=focused?.dataset.rep, previousKey=focused?.parentElement?.dataset.queueKey;

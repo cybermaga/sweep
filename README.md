@@ -2,7 +2,7 @@
 
 **Offline building-sweep coordination by voice — built for zero-cloud crisis operation.**
 
-During an evacuation or safety drill, floor wardens and visitors report by speaking into any phone (*"Babylon A.1 is clear — wait, correction, Babylon A.1 is locked"*). SWEEP transcribes speech locally, extracts structured room facts without guessing, speaks an aviation-style **read-back confirmation** before allowing any map update, and records every confirmed status and retraction in an append-only local journal with **Ed25519** signatures. Everything during an active incident runs on one laptop inside the building (`SWEEP_LOCAL_ONLY_INCIDENT=1`, `incident_cloud_calls == 0`).
+During an evacuation or safety drill, floor wardens and visitors report from a phone (*"Babylon A.1 is clear — wait, correction, Babylon A.1 is locked"*). SWEEP transcribes speech locally, proposes room facts with supporting quotes, and presents a **read-back confirmation** before the coordinator applies a map update. The local journal preserves decisions and corrections; floor snapshots can be signed with **Ed25519**. Incident AI processing runs on the coordinator laptop (`SWEEP_LOCAL_ONLY_INCIDENT=1`, `incident_cloud_calls == 0`). Phones need a connection to it. Local Wi-Fi works without internet; the optional public HTTPS tunnel carries phone traffic outside the building network.
 
 ## Quick start (1 command)
 
@@ -24,14 +24,15 @@ If a local `llama-server` is running on `:8092` and `requirements-speech.txt` is
 
 | Partner / Track | Role in SWEEP | Live Verification & Status |
 |---|---|---|
-| **Distil Labs** *(Going Offline)* | Task-specific offline SLM verifier (`speech → verbatim room proposals & read-back triggers`, zero cloud calls) | **Active:** fine-tuned `Qwen3.5-4B` Distil LoRA **v3** (162 MB GGUF adapter, `llama.cpp`, local, alias `Qwen3.5-4B-Distil-LoRA-v3`). **3,115** verified training rows (dataset `ab8909bb…`); platform judge **94.17%** vs **24.76%** base (teacher 78.64%); local blind `blind_holdout_v3`: **88.7% binding F1** vs 66.7% base and 77.5% rules (v1: 87.0%) (see below). `Qwen3.5-0.8B` student submitted, not yet measured |
+| **Distil Labs** *(Going Offline)* | Task-specific offline SLM verifier (`speech → verbatim room proposals & read-back triggers`, zero cloud calls) | **Active:** fine-tuned `Qwen3.5-4B` Distil LoRA **v3** (162 MB GGUF adapter, `llama.cpp`, local, alias `Qwen3.5-4B-Distil-LoRA-v3`). **3,115** owner-reported training rows (dataset `ab8909bb…`); platform judge **94.17%** vs **24.76%** base (teacher 78.64%); local blind `blind_holdout_v3`: **88.7% binding F1** vs 66.7% base and 77.5% rules (v1: 87.0%) (see below). `Qwen3.5-0.8B` student: platform judge 89.3% vs 0.0% base, blind 84.7% F1 at 0.89 s per message (`artifacts/eval/distil_export_results.md`) |
 | **Aikido Security** *(Most Secure Build)* | Continuous SAST, dependency, secret & IaC scanning of `cybermaga/sweep` (`repo_id: 3951371`) | **0 open SAST & dependency groups** (`open_source: 0`, `sast: 0`, `secrets: 0`, `iac: 0`, `malware: 0` at `63d97c9`; **189** findings resolved across `Pillow≥13`, `numpy≥2.5.3`, `defusedxml`, `app/safehttp.py`, and zero-dependency `web/js/safe-dom.js`; receipt in `artifacts/aikido-scan.json`) |
 | **Google DeepMind** *(Gemini)* | **Day 0:** `Scan with Gemini Vision` (`gemini-3-flash-preview`) turns a photo of a wall evacuation plan into an editable 3D venue manifest. **Post-drill:** `Analyze Drill with Gemini` reviews bottlenecks from a GDPR-pseudonymised log (`R01…` codes) | Active outside incidents only with explicit operator confirmation (`HTTP 409` blocked during any active incident so `incident_cloud_calls == 0`) |
 | **Gradium** | **Phonon 31M** (`q8`, 24 kHz) local text-to-speech for hands-free, eyes-free spoken read-back confirmations on field radios and drill narration | Active on device (100% offline); optional `app/gradium_cloud.py` post-drill adapter |
 | **ClickHouse** | Embedded **chDB** (`MergeTree`) append-only analytical journal powering instant **4D Time-Travel Replay** and drill metrics | Active on device (100% offline); optional `app/clickhouse_cloud.py` post-drill sync |
-| **F13** | Deterministic post-drill vector floor sheet (`.svg`) bound by SHA-256 to the signed revision | Active local `.svg` schematic renderer + optional `app/f13_cloud.py` adapter |
 
 ### Distil Labs student — measured, then deployed
+
+Dataset `ab8909bb…` (3,115 rows) and platform judge scores (4B: 94.17%; 0.8B: 89.32%) are owner-reported training metadata. The repository blind-evaluation receipts below are separate measurements; a platform judge score is not blind binding F1. Lightweight provenance and deployment configuration are in `distil/`; no training rows or model weights are included there.
 
 Local blind measurement on the frozen `blind_holdout_v3` set (47 episodes / 60 messages, set SHA-256 `9ae3e130…`,
 `HF_HUB_OFFLINE=1`, same code, prompt and set for all three engines; receipt `artifacts/eval/distil_blind_v3_ready.json`,
@@ -41,6 +42,7 @@ table `artifacts/eval/distil_blind_v3_results.md`):
 |---|---|---|---|---|---|---|
 | Rules / regex | 77.5% | 87.8% | 69.4% | 90.0% | 3.7% (1/27) | 0.0 s |
 | Base Qwen3.5-4B Q4_K_M | 66.7% | 89.2% | 53.2% | 71.7% | 0.0% (0/21) | 1.54 s |
+| Distil Qwen3.5-0.8B + LoRA | 84.7% | 95.9% | 75.8% | 80.0% | 3.2% (1/31) | 0.89 s |
 | Distil Qwen3.5-4B + LoRA v1 | 87.0% | 94.3% | 80.6% | 90.0% | 2.9% (1/34) | 2.21 s |
 | Distil Qwen3.5-4B + LoRA v2 | 85.0% | 94.1% | 77.4% | 88.3% | 3.2% (1/31) | 3.70 s* |
 | **Distil Qwen3.5-4B + LoRA v3 (deployed)** | **88.7%** | **96.2%** | **82.3%** | 88.3% | 2.9% (1/34) | 3.79 s* |
@@ -61,6 +63,8 @@ llama-server -m Qwen3.5-4B-Q4_K_M.gguf --lora sweep-distil-4b-v3-lora-f16.gguf -
 The console shows Distil Labs as active only when the model served on `:8092` is the Distil LoRA; otherwise it shows the
 measurement and says the adapter is not loaded.
 
+The vector floor sheet is SWEEP’s built-in deterministic SVG renderer, with a SHA-256 digest; it is not attributed to an external partner. The signed record covers JSON, not the SVG bytes.
+
 Every partner-powered surface in the console, plan editor, demo, and evidence page carries interactive **`Powered by`** popovers showing real-time runtime status.
 
 ---
@@ -69,10 +73,10 @@ Every partner-powered surface in the console, plan editor, demo, and evidence pa
 
 SWEEP links live drill artifacts (applied revision, manifest digest, read-back decisions, local-only counters, and `.svg` floor sheet SHA-256) to statutory workplace-safety, resilience, privacy, and AI-governance requirements:
 
-* **Germany — `ArbSchG §10(1)–(2)`, `ArbStättV §4(4)`, `ASR A2.3`:** visitor-inclusive evacuation participation via zero-install QR radio/door labels, designated warden roles, posted-plan digitisation, and signed **Ed25519** + `.svg` drill records.
+* **Germany — `ArbSchG §10(1)–(2)`, `ArbStättV §4(4)`, `ASR A2.3`:** QR radio/door labels, warden roles, posted-plan digitisation, signed **Ed25519** floor snapshots and deterministic `.svg` floor sheets. The printable drill record is an unsigned draft with observer fields, not proof of a complete evacuation.
 * **EU AI Act — `Regulation (EU) 2024/1689` as amended by `Regulation (EU) 2026/1744` (`Art. 113(c)(i)` — 2 Dec 2027 readiness):** conditional high-risk emergency-dispatch readiness (`Annex III pt. 5(d)`), built-in human oversight & anti-automation-bias **Read-back Gate + coordinator Apply** (`Art. 14(4)(b),(d)`), automatic event & retraction logging (`Art. 12(1)–(2)`), and measured accuracy/cybersecurity evidence (`Art. 15(1)`).
 * **EU NIS2 — `Directive (EU) 2022/2555 Art. 21(2)(c)`:** all-hazards crisis continuity when external networks fail (`SWEEP_LOCAL_ONLY_INCIDENT=1`, airplane-mode signed floor handoff).
-* **EU GDPR — `Regulation (EU) 2016/679 Art. 25(1), 32(1)(a)–(b)` & EU DORA — `Regulation (EU) 2022/2554 Art. 11(1)–(2)`:** raw voice audio and transcripts stay inside the building; optional post-drill Gemini review exports only pseudonymised room codes (`R01…`) and relative timings.
+* **EU GDPR — `Regulation (EU) 2016/679 Art. 25(1), 32(1)(a)–(b)` & EU DORA — `Regulation (EU) 2022/2554 Art. 11(1)–(2)`:** local AI processing and scoped access; optional post-drill Gemini review exports pseudonymised room codes (`R01…`) and relative timings. The public tunnel, when enabled, transports phone traffic over the internet. Scope, legal basis, retention and continuity assessment remain deployment responsibilities.
 
 *(Technical evidence mapping for responsible operators and auditors — not a legal certification.)*
 
@@ -97,7 +101,7 @@ SWEEP links live drill artifacts (applied revision, manifest digest, read-back d
  radio page  ──HTTPS:8445──▶  app.receiver_server   (TLS, local CA, rate limits)
                                    │ forwards to
                                    ▼
- 4D sapphire ◀──HTTP:8091──   app.server  ── app.service / app.inbox / app.opstate
+ 4D graphite ◀──HTTP:8091──   app.server  ── app.service / app.inbox / app.opstate
  console (Atlas)                   │            │
                                    │            ├─ mlx-whisper  (speech → text)
                                    │            ├─ llama-server :8092, local SLM (text → proposal)
@@ -116,11 +120,22 @@ SWEEP links live drill artifacts (applied revision, manifest digest, read-back d
 ## Run the tests & verification
 
 ```bash
-python3 -m pytest -q                              # full Python suite (376 tests; live-ML marked `ml`)
-python3 -m pytest -q -m "not ml"                  # deterministic suite without local ML weights
+python3 -m pytest -q                              # includes 6 live-ML tests
+python3 -m pytest -q -m "not ml"                  # verified: 437 passed, 6 deselected (29 Nov 2026)
 PYTHON=python3 node --test tests/js/*.test.cjs    # JS unit & cryptography vector suite (40 tests)
 python3 scripts/security-check.py                 # static security & CSP invariants (29 checks)
 ```
+
+### Judge Code Verification Map
+
+| What to verify | Code and evidence | Check |
+|---|---|---|
+| A correction does not silently clear a room | `app/readback.py`, `app/inbox.py`, `app/opstate.py` | `tests/test_readback_dispute.py`, `tests/test_readback_lost.py` |
+| A phone can send a room photo; the coordinator confirms its location | `web/receiver/ptt.js`, `app/inbox.py`, `app/server.py` | `tests/test_room_photo.py` (ownership, metadata stripping, access boundaries) |
+| Local model identity and measured improvement | `app/distil_status.py`, `distil/config.json`, `artifacts/eval/distil_export_results.md` | `/api/health` shows the served model; historical blind binding F1 is separate from platform judge scores |
+| A prepared phone verifies a signed floor snapshot offline | `app/audit.py`, `web/public-receiver/` | JS cryptography vectors, `scripts/phone_acceptance.cjs` |
+| The audit screen explains automation and the remaining human review | `web/atlas/evidence.js`, `web/atlas/evidence.css` | `scripts/popover_compliance_check.cjs`; interactive capture/confirm/record/handoff walkthrough |
+| The demo uses a separate incident and restores the caller | `web/atlas/demo.js`, `app/demo.py` | `scripts/demo_first_frame_check.cjs`, `scripts/demo_acceptance.cjs` |
 
 ### Recorded 60-second drill & 300-signal burst check
 
@@ -138,7 +153,7 @@ manifests/, operational_profiles/, schemas/   venue topologies (incl. KALLE · C
 eval/                   pre-frozen blind evaluation holdouts and scorer
 fixtures/drill/         recorded drill audio
 tests/                  Python, JS, and headless browser acceptance suites
-web/atlas/              4D sapphire coordinator console, plan editor, 60s demo, compliance & drill-evidence views
+web/atlas/              4D graphite coordinator console, plan editor, 60s demo, compliance & drill-evidence views
 web/receiver/           voice-first field radio (/ptt) and responder floor receiver (:8445)
 web/door/, web/public-receiver/   certificate-free door page and static offline Ed25519 receiver
 web/js/                 shared zero-dependency allowlist DOM builder (safe-dom.js) and audio helpers
@@ -147,7 +162,7 @@ tools/, scripts/        1-command launcher, TLS setup, door/public exporters, se
 
 ## Project context & safety note
 
-* **Hackathon build note:** SWEEP builds on a minimal local HTTP/TLS and Ed25519 packet scaffold with pre-frozen evaluation holdouts (`eval/` kept untouched to prevent benchmark leakage), expanded during **Big Berlin Hack (28–29 Nov 2026)** into the unified 4D sapphire KALLE venue twin, hardened iPhone voice radio, Distil Labs 3,115-row dataset (3,655 rows by v3) and the deployed Qwen3.5-4B Distil LoRA v3 (88.7% binding F1 on the blind set), Google DeepMind Gemini 3 Flash Day-0 Vision & pseudonymised debrief, Aikido Security remediation to zero open SAST/dependency groups, F13 vector floor sheets, interactive `Powered by` runtime telemetry, 1-command `./start.sh`, and the DE/EU regulatory readiness engine.
+* **Hackathon build note:** SWEEP builds on a minimal local HTTP/TLS and Ed25519 packet scaffold with pre-frozen evaluation holdouts (`eval/` kept untouched to prevent benchmark leakage), expanded during **Big Berlin Hack (28–29 Nov 2026)** into the unified 4D graphite KALLE venue twin, hardened iPhone voice radio, Distil Labs 3,115-row dataset (3,655 rows by v3) and the deployed Qwen3.5-4B Distil LoRA v3 (88.7% binding F1 on the blind set), Google DeepMind Gemini 3 Flash Day-0 Vision & pseudonymised debrief, Aikido Security remediation to zero open SAST/dependency groups, SWEEP built-in deterministic vector floor sheets, interactive `Powered by` runtime telemetry, 1-command `./start.sh`, and the DE/EU regulatory readiness engine.
 * **Safety note:** SWEEP supports evacuation wardens and drill coordinators; it does not replace a building's certified fire alarm, posted escape signage, or emergency services.
 
 ## License

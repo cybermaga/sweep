@@ -10,30 +10,30 @@
   let scope, result, previousView, state = 'idle';
   const messages = {
     idle: ['', ''],
-    reading: ['Reading the sign on the Mac…', 'Mac читает табличку…'],
-    choices: ['Check the door sign and choose a room.', 'Сверьте надпись на двери и выберите комнату.'],
-    unknown: ['No matching room on this floor. Choose a room manually.', 'Совпадений на этом этаже нет. Выберите комнату вручную.'],
-    unreadable: ['This photo could not be read. Try a smaller JPEG or select the room manually.', 'Не удалось прочитать фото. Выберите JPEG меньшего размера или укажите комнату вручную.'],
-    unavailable: ['The local reader is unavailable. Retry or choose the room manually.', 'Локальный сканер недоступен. Повторите или выберите комнату вручную.'],
-    busy: ['The Mac is reading another sign. Retry or choose the room manually.', 'Mac читает другую табличку. Повторите или выберите комнату вручную.'],
-    selected: ['Room selected. If you are here, tap “Send my check-in”.', 'Комната выбрана. Если вы здесь, нажмите «Сообщить, где я».']
+    reading: ['Reading the sign on the Mac…', 'Der Mac liest das Türschild…'],
+    choices: ['Check the door sign and choose a room.', 'Türschild prüfen und Raum auswählen.'],
+    unknown: ['No matching room on this floor. Choose a room manually.', 'Kein passender Raum auf diesem Stockwerk. Raum manuell wählen.'],
+    unreadable: ['This photo could not be read. Try a smaller JPEG or select the room manually.', 'Foto nicht lesbar. Kleineres JPEG verwenden oder Raum manuell wählen.'],
+    unavailable: ['The local reader is unavailable. Retry or choose the room manually.', 'Lokale Erkennung nicht verfügbar. Erneut versuchen oder Raum manuell wählen.'],
+    busy: ['The Mac is reading another sign. Retry or choose the room manually.', 'Der Mac liest ein anderes Schild. Erneut versuchen oder Raum manuell wählen.'],
+    selected: ['Room selected. If you are here, tap “Send my check-in”.', 'Raum gewählt. Wenn Sie hier sind, auf „Meinen Standort senden“ tippen.']
   };
   function render() {
     panel.hidden = !field.ready || !window.isSecureContext;
     if (scope !== field.identity()) { scope = field.identity(); state = 'idle'; result = null; }
     if (state === 'selected' && !select.value) state = 'idle';
-    const ru = field.locale() === 'ru';
-    const view = [scope, state, ru, select.disabled].join('/');
+    const de = field.locale() === 'de';
+    const view = [scope, state, de, select.disabled].join('/');
     if (view === previousView) return;
     previousView = view;
-    outcome.textContent = messages[state][ru ? 1 : 0];
+    outcome.textContent = messages[state][de ? 1 : 0];
     photo.disabled = state === 'reading' || select.disabled;
     choices.replaceChildren();
     if (!result || state !== 'choices') return;
     for (const candidate of result.candidates) {
       const button = document.createElement('button');
       button.type = 'button'; button.disabled = select.disabled;
-      button.textContent = (ru ? 'Выбрать ' : 'Choose ') + candidate.name;
+      button.textContent = (de ? 'Wählen: ' : 'Choose ') + candidate.name;
       button.onclick = () => {
         const room = field.verifyDoorLabel(result.manifest_sha256, candidate.id);
         if (!room || select.disabled) { result = null; state = 'unavailable'; render(); return; }

@@ -33,7 +33,7 @@ class GradiumCloud:
 
     def status(self) -> dict:
         if not self.configured:
-            return {"state": "off", "detail": "no GRADIUM_API_KEY · local Phonon 31M active (100% offline)"}
+            return {"state": "off", "detail": "Optional cloud voice is not configured"}
         return {"state": "ready" if not self.last_error else "degraded",
                 "detail": f"{self.base}/speech/tts · voice {self.voice} · calls {self.calls} · fallbacks {self.fallbacks}"
                           + (f" · last error {self.last_error}" if self.last_error else "")}

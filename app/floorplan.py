@@ -107,7 +107,7 @@ PROMPT = ("You digitise an emergency evacuation floor plan for an offline radio 
 def gemini_status() -> dict:
     return {"state": "ready" if os.environ.get("GEMINI_API_KEY") else "off",
             "detail": f"{GEMINI_MODEL} (online Day-0 import)" if os.environ.get("GEMINI_API_KEY")
-            else "no GEMINI_API_KEY · offline SVG parser + bundled sample active"}
+            else "Optional online import is not configured · local SVG import and sample available"}
 
 
 class EgressBlocked(Exception):

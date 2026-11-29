@@ -1,37 +1,65 @@
-/* SWEEP phone skin (field radio, plan photo link): ivory paper, charcoal ink, signal red. Fonts bundled offline (SIL OFL). */
+/* SWEEP phone theme (field radio /ptt, plan photo link /prep). One obsidian / sapphire system shared with the console:
+   dark glass surfaces, sapphire for the primary interaction, red / amber / green only for status and always next to words.
+   System fonts only; the bundled OFL display face stays available for pages that still ask for it. */
 @font-face { font-family: "Atlas Display"; src: url("fonts/barlow-condensed-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 @font-face { font-family: "Atlas Masthead"; src: url("fonts/archivo-black.woff2") format("woff2"); font-display: swap; }
-:root { --paper: #f8f5ed; --ink: #211e1a; --muted: #635e54; --line: #cfc7b8; --red: #c81231; --amber: #b6620f; --green: #23824f;
-  --display: 'Atlas Display', 'AvenirNextCondensed-Bold', 'Arial Narrow', sans-serif; }
-* { box-sizing: border-box; }
-body.ph { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.4 -apple-system, 'Helvetica Neue', Arial, sans-serif; -webkit-text-size-adjust: 100%;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-.ph button { font: inherit; cursor: pointer; }
-.ph-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 16px 6px; }
-.brand { font: 400 24px/1 'Atlas Masthead', 'Arial Black', sans-serif; letter-spacing: .02em; } .brand span { color: var(--red); }
-.pill { font: 700 11px/1.25 ui-monospace, Menlo, monospace; letter-spacing: .06em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; border: 1px solid; max-width: 64vw; text-align: center; }
-.pill.ok { color: #1c6a40; background: #e7f2e8; border-color: #9cc9ad; } .pill.bad { color: #9b0f27; background: #fde8ea; border-color: #e7a7b1; } .pill.wait { color: #7a420c; background: #fbecd2; border-color: #e2c79a; }
-main { padding: 0 16px 24px; }
-.card { background: #fffdf8; border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; margin: 12px 0; }
-.card h2 { font: 700 20px/1 var(--display); text-transform: uppercase; margin: 2px 0 8px; } .card h2 i, .ph-step i { font-style: normal; color: var(--muted); font-weight: 500; }
-.muted { color: var(--muted); } .small { font-size: 13px; }
-textarea { width: 100%; font: inherit; border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin: 6px 0; background: #fff; }
-
-/* ===== One SWEEP look on every phone page: the console's hologram palette, system font, frosted dark glass =====
-   Tokens shared with the console (web/atlas/spatial.css): ink #e8f1ff, sub #9fb1c9, accent #38bdf8 / #7dd3fc,
-   glass rgba(15,25,42,.68), edge rgba(125,211,252,.22), action red #ff3b55 → #d70f3c, ok #6ee7b7, warn #fbbf24. */
-body.ph { --paper: #070c15; --ink: #e8f1ff; --muted: #9fb1c9; --line: rgba(125, 211, 252, .22);
+:root {
+  color-scheme: dark;
+  /* iOS dark system palette: true-black ground, grouped grey surfaces, system blue / green / red / yellow */
+  --bg: #000000; --bg-deep: #000000; --surface: #1c1c1e; --solid: #1c1c1e; --ctl: #2c2c2e; --ctl-hover: #3a3a3c;
+  --edge: rgba(84, 84, 88, .65); --edge-soft: rgba(84, 84, 88, .4); --edge-strong: rgba(10, 132, 255, .8);
+  --ink: #ffffff; --sub: rgba(235, 235, 245, .78); --muted: rgba(235, 235, 245, .6); --link: #0a84ff;
+  --accent: #0a84ff; --accent-grad: linear-gradient(180deg, #0a84ff, #0a84ff); --accent-press: linear-gradient(180deg, #0060df, #0060df);
+  --red: #ff453a; --red-ink: #ff6961; --red-bg: rgba(255, 69, 58, .16); --red-line: rgba(255, 69, 58, .5); --danger-grad: linear-gradient(180deg, #ff453a, #d70015);
+  --amber: #ffd60a; --amber-bg: rgba(255, 214, 10, .14); --amber-line: rgba(255, 214, 10, .45);
+  --green: #30d158; --green-bg: rgba(48, 209, 88, .14); --green-line: rgba(48, 209, 88, .45);
+  --paper: var(--bg); --line: var(--edge);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
   --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", Arial, sans-serif;
-  background: radial-gradient(circle at 50% 0%, #13213a 0%, #070c15 60%, #04070d 100%) fixed; color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-body.ph .brand { font: 800 24px/1 var(--display); letter-spacing: .14em; color: #f1f6ff; } body.ph .brand span { color: #38bdf8; }
-body.ph :is(h1, h2) { font-family: var(--display) !important; font-weight: 800 !important; letter-spacing: -.02em; }
-body.ph .card { background: rgba(15, 25, 42, .68); border: 1px solid var(--line); border-radius: 20px; color: var(--ink);
-  backdrop-filter: blur(20px) saturate(1.4); -webkit-backdrop-filter: blur(20px) saturate(1.4); box-shadow: 0 12px 30px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(125, 211, 252, .1); }
-body.ph .ph-step b, body.ph .ph-step i { color: #7dd3fc; }
-body.ph textarea, body.ph input, body.ph select { background: rgba(255, 255, 255, .07); color: var(--ink); border-color: var(--line); }
-body.ph .pill.ok { color: #6ee7b7; background: rgba(16, 185, 129, .14); border-color: rgba(52, 211, 153, .4); }
-body.ph .pill.bad { color: #fda4af; background: rgba(225, 29, 72, .16); border-color: rgba(251, 113, 133, .45); }
-body.ph .pill.wait { color: #fcd34d; background: rgba(217, 119, 6, .16); border-color: rgba(251, 191, 36, .45); }
-body.ph a { color: #7dd3fc; }
-body.ph .bar { background: rgba(255, 255, 255, .1); } body.ph button.retry { background: rgba(255, 255, 255, .07); color: var(--ink); border-color: var(--line); }
+  --mono: ui-monospace, Menlo, monospace;
+  --tap: 44px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body.ph { margin: 0; min-height: 100vh; min-height: 100dvh; color: var(--ink); font: 16px/1.4 var(--font); -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased;
+  background: radial-gradient(circle at 50% 0%, #102038 0%, var(--bg) 60%, var(--bg-deep) 100%) fixed; background-color: var(--bg);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.ph [hidden] { display: none !important; }
+.ph button { font: inherit; cursor: pointer; color: var(--ink); }
+.ph a { color: var(--link); }
+.ph :is(button, select, input, textarea, summary, a):focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+body.ph > main, .ph-top { max-width: 620px; margin-inline: auto; }
+.ph-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 10px; padding: 8px 16px; border-bottom: 1px solid var(--edge-soft); }
+.brand { font: 800 22px/1 var(--display); letter-spacing: .14em; color: var(--ink); } .brand span { color: var(--accent); }
+.pill { font: 700 12px/1.25 var(--font); padding: 6px 10px; border-radius: 999px; border: 1px solid; max-width: 64vw; text-align: center; }
+.pill.ok { color: var(--green); background: var(--green-bg); border-color: var(--green-line); }
+.pill.bad { color: var(--red-ink); background: var(--red-bg); border-color: var(--red-line); }
+.pill.wait { color: var(--amber); background: var(--amber-bg); border-color: var(--amber-line); }
+main { padding: 0 16px 24px; }
+.ph :is(h1, h2, h3) { font-family: var(--display); font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
+.card { background: var(--surface); border: 1px solid var(--edge); border-radius: 18px; padding: 12px 14px; margin: 12px 0; color: var(--ink); box-shadow: 0 12px 30px rgba(0, 0, 0, .4); }
+.card h2 { font-size: 19px; line-height: 1.2; margin: 2px 0 8px; } .card h2 i, .ph-step i { font-style: normal; color: var(--muted); font-weight: 500; }
+.muted { color: var(--muted); } .small { font-size: 13px; }
+.ph :is(textarea, select, input:not([type="file"])) { font: inherit; font-size: 16px; color: var(--ink); background: var(--ctl); border: 1px solid var(--edge); border-radius: 12px; min-height: var(--tap); }
+.ph textarea { width: 100%; padding: 10px; margin: 6px 0; }
+.ph select { padding: 0 10px; }
+.ph option { background: var(--solid); color: var(--ink); }
+.ph ::placeholder { color: var(--muted); }
+.ph details > summary { min-height: var(--tap); display: flex; align-items: center; font-weight: 650; cursor: pointer; }
+
+/* /prep · "Photograph this plan" */
+.ph-step { font: 600 14px/1.25 var(--font); margin: 6px 0; color: var(--sub); } .ph-step b { color: var(--link); }
+.prep-page h1 { font-size: clamp(32px, 10vw, 44px); line-height: 1; margin: 6px 0 12px; }
+.pick { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 120px; padding: 14px; border-radius: 22px; text-align: center; cursor: pointer;
+  background: var(--accent-grad); color: #fff; border: 1px solid #0a6cff; box-shadow: 0 14px 30px rgba(10, 108, 255, .32); font: 750 24px/1.1 var(--display); }
+.pick small { font: 500 14px/1.2 var(--font); color: #fff; opacity: .92; } .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pick:focus-within { outline: 3px solid var(--link); outline-offset: 3px; }
+#prev { width: 100%; border-radius: 12px; margin-top: 10px; border: 1px solid var(--edge); }
+.prep-page #st { font-weight: 650; margin: 10px 0; }
+.bar { height: 8px; background: var(--ctl); border-radius: 4px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--green); width: 0; }
+button.retry { min-height: 48px; border-radius: 14px; border: 1px solid var(--edge-strong); background: var(--ctl); color: var(--ink); font-weight: 700; width: 100%; margin-top: 8px; }
+.prep-page ol { padding-left: 20px; margin: 0 0 8px; } .prep-page li { margin: 4px 0; color: var(--sub); }
+
+/* iOS feel: flat grouped cards, no glows, generous radius, system weights */
+body { background: #000; } .card { box-shadow: none; border-color: transparent; border-radius: 20px; padding: 14px 16px; }
+.card h2 { font-weight: 700; letter-spacing: -.01em; } .pill { border-color: transparent; font-weight: 600; }

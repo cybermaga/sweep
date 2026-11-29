@@ -48,11 +48,36 @@
 #labels .lbl[data-slot] .f.prop { color: #79501d; background: #f7e9cd; }
 #labels .lbl.arch { text-transform: none; letter-spacing: .035em; color: #4a524d; background: transparent; }
 #plan2d .plan-scroll { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; }
+#dmPlan2d { position:absolute; inset:0; min-width:0; min-height:0; overflow:hidden; }
+#dmPlan2d .plan-scroll { position:absolute; inset:52px 6px 24px; overflow:hidden; }
+#dmPlan2d svg.iso-floor { width:100%; height:100%; display:block; overflow:hidden; }
+#dmPlan2d .iso-ground { fill:#343b45; stroke:#a1a8b2; stroke-width:.2; }
+#dmPlan2d .iso-facade { fill:#20262e; stroke:#59636f; stroke-width:.2; }
+#dmPlan2d .iso-wall { fill:#b1b9c3; stroke:#727d89; stroke-width:.12; }
+#dmPlan2d .iso-wall-edge { fill:none; stroke:#e2e7ed; stroke-width:.18; }
+#dmPlan2d .iso-feature { fill:#222d31; stroke:#697983; stroke-width:.2; }
+#dmPlan2d .iso-feature.k-stair { fill:#6b7784; }
+#dmPlan2d .iso-feature.k-lift { fill:#8a95a0; }
+#dmPlan2d .iso-room { cursor:pointer; }
+#dmPlan2d .iso-smoke { fill:url(#dmPlan2d-iso-smoke); pointer-events:none; }
+#dmPlan2d .iso-proposal { fill:none; stroke:#ffcf87; stroke-width:.35; stroke-dasharray:1 .6; pointer-events:none; }
+#dmPlan2d .iso-selected { fill:rgba(255,255,255,.06); stroke:#fff; stroke-width:.45; pointer-events:none; }
+#dmPlan2d .iso-callout { pointer-events:none; }
+#dmPlan2d .iso-callout path { fill:none; stroke:#c0c9d5; stroke-width:.2; opacity:.7; }
+#dmPlan2d .iso-callout rect { fill:#1c2028; stroke:#697381; stroke-width:.15; }
+#dmPlan2d .iso-callout text { fill:#f5f5f7; font-family:var(--sans); font-weight:600; }
+#dmPlan2d .iso-callout .iso-callout-state { fill:#bdc4ce; font-weight:400; }
 #stage:has(#plan2d:not([hidden])) { touch-action: pan-x pan-y; }
-#plan2d .room text { text-transform: none; font-family: Georgia,'Times New Roman',serif; font-weight: 400; fill: #39382f; paint-order: stroke; stroke: #fffaf0; stroke-width: .22; stroke-linejoin: round; }
-#plan2d .room text.id, #plan2d .room text.flag { font-family: var(--sans); font-weight: 500; }
-#plan2d .room text.flag { fill: #67471e; } #plan2d .room text.person-note { fill: #921c2c; }
-#plan2d .room:focus-visible polygon:first-of-type { stroke: #6c3b13; stroke-width: .55; }
+:is(#plan2d, #dmPlan2d) { background: #15181d; }
+:is(#plan2d, #dmPlan2d) .site { fill: #20242a; stroke: #747982; stroke-width: .4; }
+:is(#plan2d, #dmPlan2d) .feat { fill: #343d3c; stroke: #697473; stroke-width: .2; }
+:is(#plan2d, #dmPlan2d) .feat.k-lift { fill: #262a30; }
+:is(#plan2d, #dmPlan2d) .feat.k-stair { fill: #4b5058; }
+:is(#plan2d, #dmPlan2d) .feat-t { fill: #bbc7c3 !important; }
+:is(#plan2d, #dmPlan2d) .room text { text-transform: none; font-family: var(--sans); font-weight: 500; fill: #f5f5f7; paint-order: stroke; stroke: #24282e; stroke-width: .24; stroke-linejoin: round; }
+:is(#plan2d, #dmPlan2d) .room text.flag { fill: #ffcf87; }
+:is(#plan2d, #dmPlan2d) .room text.person-note { fill: #ffd9d8; }
+:is(#plan2d, #dmPlan2d) .room:focus-visible polygon:first-of-type { stroke: #94c9ff; stroke-width: .65; }
 figure.room-lens figcaption strong { font: 400 17px/1.12 Georgia,'Times New Roman',serif; letter-spacing: -.015em; }
 #room-filter { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin: 6px 0; }
 #room-filter input { width: min(100%, 290px); min-height: 40px; padding: 6px 10px; border: 1px solid #cfc8b9; background: #fffdf8; border-radius: 4px; font-family: var(--sans); }

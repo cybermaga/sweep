@@ -1,7 +1,7 @@
 // SWEEP receiver service worker: versioned, atomic precache; cache-first offline.
 // Paths are relative to the worker's scope so the same receiver runs at https://<lan>:8445/receive
 // and embedded in the console at http://127.0.0.1:8091/phone/receive.
-const VERSION = 'sweep-receiver-v29';   // Role guidance for setup, signed scans and field reporting.
+const VERSION = 'sweep-receiver-v33';   // Refresh the complete EN/DE receiver and compact field workspace atomically.
 const PRECACHE = [
   'receive', 'receiver.webmanifest', 'r/app.js', 'r/v4.js', 'r/v4.css', 'r/v5.css', 'r/worklet.js', 'r/receiver.css', 'r/icon.svg',
   'js/sweep-core.js', 'js/safe-dom.js', 'vendor/ggwave.js', 'vendor/jsQR.js', 'manifests/index.json', 'r/v10.js', 'r/floor.js', 'r/floor.css', 'r/rx-atlas.js', 'r/rx-atlas.css', 'r/fonts/barlow-condensed-bold.woff2', 'js/sweep-route.js', 'vendor/qrcode.js',

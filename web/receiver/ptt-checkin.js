@@ -10,7 +10,7 @@
   outcome.setAttribute('role', 'status');
   mount.append(heading, select, send, cancel, outcome);
   let scope = '', pending, sequence = 0, busy = false, acknowledged = '', failed = false, doorSuggestion = null;
-  function message(en, ru) { return window.sweepField?.locale() === 'ru' ? ru : en; }
+  function message(en, de) { return window.sweepField?.locale() === 'de' ? de : en; }
   function remember() {
     try { localStorage.setItem(scope, JSON.stringify({pending, sequence, acknowledged})); }
     catch { /* Current tab can still send and retry the same event. */ }
@@ -31,17 +31,17 @@
     const door = field.takeDoorHint?.();
     if (door && !pending && !select.value && Number.isInteger(door.slot)) doorSuggestion = door;
     const roomValue = pending ? String(pending.room_slot) : select.value || (doorSuggestion ? String(doorSuggestion.slot) : '');
-    select.replaceChildren(new Option(message('Choose your location','Выберите своё место'),''));
+    select.replaceChildren(new Option(message('Choose your location','Standort auswählen'),''));
     field.getRooms().forEach((room, slot) => select.add(new Option(room.name, String(slot))));
     select.value = roomValue;
-    heading.textContent = message('My last reported location · visible to the coordinator', 'Моё местоположение · отметка для штаба');
-    send.textContent = busy ? message('Sending…','Отправка…') : pending ? message('Retry check-in','Повторить отправку') : message('Send my check-in','Сообщить, где я');
+    heading.textContent = message('My last reported location · visible to the coordinator', 'Mein zuletzt gemeldeter Standort · für die Zentrale sichtbar');
+    send.textContent = busy ? message('Sending…','Wird gesendet…') : pending ? message('Retry check-in','Standort erneut senden') : message('Send my check-in','Meinen Standort senden');
     send.disabled = busy || select.value === ''; select.disabled = Boolean(pending);
-    cancel.hidden = busy || !pending; cancel.textContent = message('Discard local draft','Удалить черновик с телефона');
-    outcome.textContent = failed && pending ? message('Delivery unconfirmed. Retry this check-in.','Доставка не подтверждена. Повторите отправку.') :
-        doorSuggestion && !pending ? message('Door label: ','Табличка у двери: ') + doorSuggestion.name +
-          message('. Confirm only if you are here.', '. Подтвердите, только если вы здесь.') :
-        acknowledged ? message('Received by coordinator: ','Штаб получил отметку: ') + acknowledged : '';
+    cancel.hidden = busy || !pending; cancel.textContent = message('Discard local draft','Lokalen Entwurf verwerfen');
+    outcome.textContent = failed && pending ? message('Delivery unconfirmed. Retry this check-in.','Empfang unbestätigt. Standort erneut senden.') :
+        doorSuggestion && !pending ? message('Door label: ','Türschild: ') + doorSuggestion.name +
+          message('. Confirm only if you are here.', '. Nur bestätigen, wenn Sie hier sind.') :
+        acknowledged ? message('Received by coordinator: ','Von der Zentrale empfangen: ') + acknowledged : '';
   }
   function uuid() {
     if (crypto.randomUUID) return crypto.randomUUID();

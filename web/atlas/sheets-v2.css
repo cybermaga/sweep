@@ -1,0 +1,113 @@
+/* SWEEP atlas · Radio and Share sheets, v2. Loaded last. Graphite glass, system-blue actions; QR codes stay black-on-white cards.
+   Every rule is scoped to .sheet-radio / .sheet-share; "#sheet#sheet" outranks the world themes in spatial.css. */
+html body #sheet#sheet .paper-sheet:is(.sheet-radio, .sheet-share) {
+  --v2-bg: rgba(34, 36, 42, .88); --v2-surface: rgba(28, 30, 36, .78); --v2-solid: #22242a; --v2-accent: #0a84ff; --v2-edge: rgba(255, 255, 255, .10);
+  --v2-ink: #f5f5f7; --v2-sub: #98989d; --v2-mute: #98989d; --v2-amber: #ffb44b;
+  display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box; max-width: 100vw; padding: 0;
+  background: var(--v2-bg) !important; color: var(--v2-ink); border: 0 !important; border-left: 1px solid var(--v2-edge) !important; border-radius: 0;
+}
+html body #sheet#sheet .paper-sheet.sheet-radio { width: min(600px, 100vw); }
+html body #sheet#sheet .paper-sheet:is(.sheet-radio, .sheet-share) > header { position: static; flex: 0 0 auto; padding: 12px 22px 0; background: transparent !important; border-radius: 0; }
+html body #sheet#sheet .paper-sheet:is(.sheet-radio, .sheet-share) > header { gap: 12px; }
+html body #sheet#sheet .paper-sheet:is(.sheet-radio, .sheet-share) > header .section-tag { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+html body #sheet#sheet .paper-sheet:is(.sheet-radio, .sheet-share) > header button[data-close] { flex: 0 0 auto; margin-left: 0; }
+html body #sheet#sheet .paper-sheet:is(.sheet-radio, .sheet-share) > h2 { flex: 0 0 auto; margin: 0; padding: 8px 22px 12px; font: 700 clamp(26px, 2.6vw, 34px)/1.05 var(--sp-font, system-ui); text-transform: none; letter-spacing: -.02em; color: var(--v2-ink) !important; border-bottom: 1px solid var(--v2-edge); }
+html body #sheet#sheet .paper-sheet:is(.sheet-radio, .sheet-share) > h2 small { color: var(--v2-mute) !important; font-weight: 500; }
+/* the body scrolls inside the sheet; the header and title stay put */
+html body #sheet#sheet .paper-sheet:is(.sheet-radio, .sheet-share) > .sh-body { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 16px 22px calc(28px + env(safe-area-inset-bottom)); }
+html body #sheet#sheet :is(.sheet-radio, .sheet-share) .sh-body :is(p, li, label, summary) { color: var(--v2-sub) !important; }
+html body #sheet#sheet :is(.sheet-radio, .sheet-share) .sh-body :is(.small, .muted) { color: var(--v2-mute) !important; font-size: 13px; line-height: 1.45; }
+html body #sheet#sheet :is(.sheet-radio, .sheet-share) .sh-body h3 { font: 650 16px/1.25 var(--sp-font, system-ui); text-transform: none; letter-spacing: 0; color: var(--v2-ink) !important; margin: 18px 0 6px; }
+html body #sheet#sheet :is(.sheet-radio, .sheet-share) .sh-body .warn { color: #ffd596 !important; }
+html body #sheet#sheet :is(.sheet-radio, .sheet-share) .sh-body .mono { font-family: var(--mono, ui-monospace, monospace); word-break: break-all; }
+
+/* QR cards are paper: dark ink on white, whatever the sheet around them does */
+html body #sheet#sheet :is(.sheet-radio, .sheet-share) .sh-body .qr-block:not(.is-off) :is(p, .small, .muted, .sender-state) { color: #3d4650 !important; }
+html body #sheet#sheet :is(.sheet-radio, .sheet-share) .sh-body .qr-block:not(.is-off) .warn { color: #8a4b00 !important; }
+html body #sheet#sheet :is(.sheet-radio, .sheet-share) .sh-body .qr-block p { margin: 0; }
+
+/* ---- connection states (shared) ---- */
+html body #sheet#sheet :is(.sheet-radio, .sheet-share) .conn-wait { margin: 0; padding: 26px 12px; text-align: center; color: var(--v2-mute) !important; }
+html body #sheet#sheet :is(.sheet-radio, .sheet-share) .conn-off { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 22px 16px; text-align: center; border-radius: 18px; border: 1px solid rgba(255, 180, 75, .5); background: rgba(255, 180, 75, .08); }
+html body #sheet#sheet :is(.sheet-radio, .sheet-share) .conn-off-h { font: 700 20px/1.2 var(--sp-font, system-ui); color: #ffcf8a !important; }
+html body #sheet#sheet :is(.sheet-radio, .sheet-share) .conn-off-cause { margin: 0; max-width: 46ch; font-size: 14px; line-height: 1.45; color: var(--v2-sub) !important; }
+html body #sheet#sheet :is(.sheet-radio, .sheet-share) .conn-code { max-width: 100%; padding: 4px 8px; border-radius: 8px; font: 500 11.5px/1.4 var(--mono, ui-monospace, monospace); word-break: break-all; color: var(--v2-mute) !important; background: rgba(255, 255, 255, .05); }
+html body #sheet#sheet :is(.sheet-radio, .sheet-share) .conn-retry { min-height: 44px; padding: 10px 22px; border: 0 !important; border-radius: 14px !important; font: 650 15px/1 var(--sp-font, system-ui); color: #fff !important; background: #0a84ff !important; box-shadow: 0 8px 22px rgba(10, 108, 255, .32); cursor: pointer; }
+html body #sheet#sheet :is(.sheet-radio, .sheet-share) .conn-retry:disabled { opacity: .6; cursor: progress; }
+html body #sheet#sheet :is(.sheet-radio, .sheet-share) .conn-off-mini { margin: 8px 0; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255, 180, 75, .4); background: rgba(255, 180, 75, .07); font-size: 13px; }
+html body #sheet#sheet :is(.sheet-radio, .sheet-share) .qr-block .qr-route { margin: 0; font-weight: 650; color: #0a57c9 !important; }
+
+/* ---- Radio: one primary QR ---- */
+html body #sheet#sheet .sheet-radio .radio-primary { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0 0 16px; padding: 22px 18px 18px; text-align: center; border-radius: 22px; border: 1px solid var(--v2-edge); background: var(--v2-surface); }
+html body #sheet#sheet .sheet-radio .qr-block.k-primary { width: min(300px, 100%); box-sizing: border-box; padding: 12px; border: 0; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, .10), 0 18px 48px rgba(0, 0, 0, .35); }
+html body #sheet#sheet .sheet-radio .qr-block.k-primary .qr { display: block; width: 100%; max-width: none; }
+html body #sheet#sheet .sheet-radio .sh-body .radio-point { margin: 4px 0 0; max-width: 30ch; font: 650 20px/1.3 var(--sp-font, system-ui); letter-spacing: -.01em; color: var(--v2-ink) !important; }
+html body #sheet#sheet .sheet-radio .sh-body .radio-transport { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .10); background: rgba(255, 255, 255, .06); font: 650 14px/1.2 var(--sp-font, system-ui); color: #f5f5f7 !important; }
+html body #sheet#sheet .sheet-radio .radio-transport i { width: 8px; height: 8px; border-radius: 50%; background: #30d158; box-shadow: none; }
+html body #sheet#sheet .sheet-radio :is(.radio-route, .radio-meta) { margin: 0; max-width: 46ch; }
+html body #sheet#sheet .sheet-radio .radio-lead { margin: 0 0 10px; font-size: 14px; line-height: 1.5; }
+html body #sheet#sheet .sheet-radio .steps.big { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 28px; margin: 0 0 10px; padding-left: 22px; }
+html body #sheet#sheet .sheet-radio .steps.big li { font: 600 14px/1.4 var(--sp-font, system-ui); text-transform: none; color: var(--v2-ink) !important; }
+html body #sheet#sheet .sheet-radio .radio-adv { margin-top: 16px; border-radius: 16px; border: 1px solid var(--v2-edge); background: var(--v2-surface); }
+html body #sheet#sheet .sheet-radio .radio-adv > summary { display: flex; align-items: center; min-height: 48px; padding: 0 16px; font: 650 15px/1.2 var(--sp-font, system-ui); color: var(--v2-ink) !important; cursor: pointer; }
+html body #sheet#sheet .sheet-radio .radio-adv[open] > summary { border-bottom: 1px solid var(--v2-edge); }
+html body #sheet#sheet .sheet-radio .radio-adv-body { padding: 4px 16px 16px; }
+html body #sheet#sheet .sheet-radio .radio-adv-body .qr-line { display: block; margin: 6px 0; padding: 6px 8px; border-radius: 8px; font-size: 11.5px; color: var(--v2-sub) !important; background: rgba(255, 255, 255, .05); }
+html body #sheet#sheet .sheet-radio .radio-adv-body .qr-block .qr-line { color: #1c232b !important; background: #f1f3f5; }
+html body #sheet#sheet .sheet-radio .radio-adv-body .qr-block { max-width: 340px; margin: 10px 0; border-width: 2px; border-color: #0a84ff; }
+html body #sheet#sheet .sheet-radio .radio-adv-body .qr-block .qr-badge { background: #0a6cff; }
+html body #sheet#sheet .sheet-radio .radio-adv-body :is(input, select) { min-height: 40px; max-width: 100%; }
+html body #sheet#sheet .sheet-radio .link-row { border-bottom-color: var(--v2-edge); color: var(--v2-sub) !important; }
+
+/* ---- Share: two responder steps, then the separate field radio ---- */
+html body #sheet#sheet .sheet-share .lead { margin: 0 0 14px; max-width: 78ch; font-size: 15px; line-height: 1.5; }
+html body #sheet#sheet .sheet-share .qr3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+html body #sheet#sheet .sheet-share .share-step { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px; border-radius: 20px; border: 1px solid var(--v2-edge); background: var(--v2-surface); }
+html body #sheet#sheet .sheet-share .step-k { margin: 0; font: 800 12px/1 var(--mono, ui-monospace, monospace); letter-spacing: .16em; color: #6fb6ff !important; }
+html body #sheet#sheet .sheet-share .share-step h3 { margin: 0; font: 700 22px/1.2 var(--sp-font, system-ui); letter-spacing: -.01em; }
+html body #sheet#sheet .sheet-share .camera-key { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--v2-mute) !important; }
+html body #sheet#sheet .sheet-share .qr-block { box-sizing: border-box; min-width: 0; border-width: 2px; border-radius: 16px; gap: 8px; }
+html body #sheet#sheet .sheet-share .qr-block figcaption { flex-wrap: wrap; }
+html body #sheet#sheet .sheet-share .qr-block .qr-badge { font: 800 11px/1 var(--mono, ui-monospace, monospace); letter-spacing: .08em; text-transform: none; }
+html body #sheet#sheet .sheet-share .qr-block :is(.qr-line, .sender-state) { word-break: normal; overflow-wrap: anywhere; }
+html body #sheet#sheet .sheet-share .k-setup { border-color: #0a84ff; }
+html body #sheet#sheet .sheet-share .k-setup .qr-badge { background: #0a6cff; }
+html body #sheet#sheet .sheet-share .k-data { border-color: #12a878; }
+html body #sheet#sheet .sheet-share .k-data .qr-badge { background: #0c8f65; }
+html body #sheet#sheet .sheet-share .k-data .qr { max-width: 320px; }
+html body #sheet#sheet .sheet-share .k-field { border-color: #94a3b8; }
+html body #sheet#sheet .sheet-share .k-field .qr-badge { background: #475569; }
+html body #sheet#sheet .sheet-share .qr-block .seg { border-color: #c9d1da; background: #f1f3f5; }
+html body #sheet#sheet .sheet-share .qr-block .seg button { min-height: 36px; padding: 6px 12px; font-size: 13px; color: #1c232b !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; }
+html body #sheet#sheet .sheet-share .qr-block .seg button[aria-pressed="true"] { color: #fff !important; background: #0a6cff !important; }
+html body #sheet#sheet .sheet-share .qr-block .small-action:disabled { opacity: .5; cursor: not-allowed; }
+html body #sheet#sheet .sheet-share .qr-block .sound-note { color: #3d4650 !important; }
+/* a gated card carries no code: it turns dark so nothing on it looks scannable */
+html body #sheet#sheet .sheet-share .qr-block.is-off { background: var(--v2-solid) !important; border-color: rgba(255, 180, 75, .5); }
+html body #sheet#sheet .sheet-share .qr-block.is-off .conn-off { padding: 14px 10px; border: 0; background: transparent; }
+/* the field radio is not a responder step: smaller, quieter, after the two steps */
+html body #sheet#sheet .sheet-share .share-side { grid-column: 1 / -1; min-width: 0; padding: 12px 14px; border-radius: 16px; border: 1px dashed var(--v2-edge); }
+html body #sheet#sheet .sheet-share .share-side .qr-block { padding: 10px; border-width: 1px; gap: 6px; }
+html body #sheet#sheet .sheet-share .share-side .qr-block:has(> .qr) { display: grid; grid-template-columns: 124px minmax(0, 1fr); column-gap: 14px; align-items: start; }
+html body #sheet#sheet .sheet-share .share-side .qr-block:has(> .qr) > * { grid-column: 2; }
+html body #sheet#sheet .sheet-share .share-side .qr-block > .qr { grid-column: 1; grid-row: 1 / span 5; width: 124px; max-width: none; align-self: start; }
+html body #sheet#sheet .sheet-share .share-side .qr-block > .action-paper { align-self: flex-start; }
+html body #sheet#sheet .sheet-share .share-side .qr-block.is-off .conn-off-h { font-size: 16px; }
+html body #sheet#sheet .sheet-share .share-proof { margin: 14px 0 0; max-width: 90ch; }
+
+@media (max-width: 860px) {
+  html body #sheet#sheet .sheet-share .qr3 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  html body #sheet#sheet .paper-sheet:is(.sheet-radio, .sheet-share) > header { padding: 10px 16px 0; }
+  html body #sheet#sheet .paper-sheet:is(.sheet-radio, .sheet-share) > h2 { padding: 6px 16px 10px; }
+  html body #sheet#sheet .paper-sheet:is(.sheet-radio, .sheet-share) > .sh-body { padding: 14px 16px calc(24px + env(safe-area-inset-bottom)); }
+  html body #sheet#sheet .sheet-radio .radio-primary { padding: 16px 12px 14px; }
+  html body #sheet#sheet .sheet-radio .radio-point { font-size: 18px; }
+  html body #sheet#sheet .sheet-radio .steps.big { grid-template-columns: minmax(0, 1fr); }
+  html body #sheet#sheet .sheet-share .share-step { padding: 12px; }
+  html body #sheet#sheet .sheet-share .share-step h3 { font-size: 19px; }
+  html body #sheet#sheet .sheet-share .share-side .qr-block:has(> .qr) { grid-template-columns: 96px minmax(0, 1fr); }
+  html body #sheet#sheet .sheet-share .share-side .qr-block > .qr { width: 96px; }
+}
+html body #sheet#sheet .sheet-radio .radio-adv-body > section { margin-top: 14px; }

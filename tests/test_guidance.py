@@ -92,3 +92,21 @@ def test_bad_slot_is_refused(svc):
     import pytest
     with pytest.raises(ValueError):
         G.build(svc, s, 999, "en", "occupant")
+
+
+def test_pending_smoke_report_near_the_room_adds_a_yellow_warning_without_report_words(svc):
+    u = new(svc, "kalle-code-1og-full"); s = svc.sessions[u]
+    svc.protocols.set(s, "fire")
+    slot = next(z["slot"] for z in s.manifest["zones"] if z["name"] == "Babylon A.1")
+    calm = G.build(svc, s, slot, "en", "occupant")
+    assert calm["pending_smoke_rooms"] == [] and "warning" not in calm
+    near = next(z["slot"] for z in s.manifest["zones"] if z["name"] == calm["around"][0]["room"])
+    svc.inbox.items["t-smoke"] = {"session_uuid": u, "status": "NEEDS_REVIEW", "transcript": "SECRET WORDS", "proposal": {"items": [{"slot": near, "after": {"smoke": True}}]}}
+    try:
+        hot = G.build(svc, s, slot, "en", "occupant")
+        assert hot["pending_smoke_rooms"] == [calm["around"][0]["room"]] and "Unconfirmed smoke report" in hot["warning"]
+        assert "SECRET WORDS" not in json.dumps(hot) and not any(f'"{k}"' in json.dumps(hot) for k in FORBIDDEN)
+        svc.inbox.items["t-smoke"]["status"] = "DISMISSED"
+        assert "warning" not in G.build(svc, s, slot, "en", "occupant")
+    finally:
+        svc.inbox.items.pop("t-smoke", None)

@@ -3,100 +3,105 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f8f5ed">
+<meta name="theme-color" content="#0b0d10">
 <title>SWEEP · Field radio</title>
-<link rel="stylesheet" href="r/atlas-phone.css">
-<link rel="stylesheet" href="r/ptt.css">
+<link rel="stylesheet" href="r/atlas-phone.css?v=20261129mac4">
+<link rel="stylesheet" href="r/ptt.css?v=20261129mac4">
 </head>
 <body class="ph">
 <header class="ph-top"><div class="brand">SWEEP<span>.</span></div>
 <div id="conn" class="pill wait" role="status">Connecting…</div>
-<button type="button" id="language" lang="ru" aria-label="Русский">RU</button></header>
+<button type="button" id="language" lang="de" aria-label="Deutsch">DE</button></header>
 <main>
-  <div class="radio-title"><h1 class="ph-step" data-ru="Полевая рация">Field radio</h1>
-    <span id="drillTag" class="drill" hidden data-ru="Учения">Drill</span>
-    <button type="button" id="guideHelp" aria-controls="quickGuide" aria-expanded="false" hidden data-ru="Как пользоваться">How to use</button></div>
-  <section id="joinState" class="card" aria-live="polite"><h2 id="joinTitle">Connecting to coordinator…</h2><p id="joinDetail"></p><button type="button" id="checkLink" hidden data-ru="Проверить связь">Check connection</button></section>
+  <div class="radio-title"><h1 class="ph-step" data-de="Funkgerät">Field radio</h1>
+    <span id="drillTag" class="drill" hidden data-de="Übung">Drill</span>
+    <button type="button" id="guideHelp" aria-controls="guideDetails" aria-expanded="false" hidden data-de="Anleitung">How to use</button></div>
+  <section id="joinState" class="card" aria-live="polite"><h2 id="joinTitle">Connecting to coordinator…</h2><p id="joinDetail"></p><button type="button" id="checkLink" hidden data-de="Verbindung prüfen">Check connection</button></section>
   <div id="radioRoom" hidden>
-  <div class="ph-id"><span id="me">—</span><span class="to" data-ru="→ Координатору">→ Coordinator</span></div>
+  <div class="ph-id"><span id="me">—</span><span class="to" data-de="→ Zentrale">→ Coordinator</span></div>
   <h2 id="venue" class="ph-venue">—</h2>
   <div class="radio-work">
   <section class="talk" aria-labelledby="hold">
-    <p class="dest"><b data-ru="Рация со штабом">Radio to the coordinator</b><span id="roomChip" class="room-chip" hidden></span></p>
-    <p class="net-line" data-ru="📡 Локальный Wi-Fi здания · интернет не нужен">📡 Building Wi-Fi · no internet needed</p>
+    <p class="dest"><b data-de="Meldung an die Zentrale">Report to the coordinator</b><span id="roomChip" class="room-chip" hidden></span></p>
+    <p class="net-line" data-de="📡 Gebäude-WLAN · kein Internet nötig">📡 Building Wi-Fi · no internet needed</p>
     <button id="hold" class="hold" aria-pressed="false" aria-describedby="rec"><svg aria-hidden="true" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="en" id="holdLabel">Hold to talk</span><span class="sub" id="holdSub">Release to send</span></button>
+    <div class="report-methods" aria-label="Other ways to report"><button id="photoReport" type="button" aria-describedby="photoStatus" data-de="📷 Foto senden">📷 Send photo</button><button id="typeReport" type="button" aria-controls="typedReport" data-de="⌨ Text schreiben">⌨ Type message</button></div>
+    <p id="photoStatus" class="photo-status" role="status" hidden></p>
+    <button id="photoDiscard" type="button" class="photo-discard" hidden data-de="Foto verwerfen">Discard photo</button>
     <canvas id="lvl" class="lvl" width="600" height="40" hidden aria-hidden="true"></canvas>
     <div id="rec" class="rec" aria-live="polite"></div>
     <div id="rbBox" class="rb" hidden aria-live="polite"></div>
     <div class="talk-tools"><button id="cancelRec" type="button" class="cancel-rec" hidden>Cancel — don’t send</button><button id="tapMode" type="button" class="tap-mode" aria-pressed="false">Can’t hold? Tap to start, tap to send</button></div>
-    <div id="roomPick" class="room-pick" hidden><label for="voiceRoom" data-ru="Комната для голосового доклада">Room for voice reports</label><select id="voiceRoom"></select></div>
-    <p class="muted small" id="limits" data-ru="Говорите по-русски или по-английски, до 30 секунд. Письменный доклад — ниже.">Speak English or Russian, up to 30 seconds. You can also type below.</p>
+    <div id="roomPick" class="room-pick" hidden><label for="voiceRoom" data-de="Raum für Sprachmeldungen">Room for voice reports</label><select id="voiceRoom"></select></div>
+    <p class="muted small" id="limits" data-de="Max. 30 s · Englisch wird am besten erkannt. Details unter Anleitung.">30 s max · English works best. Details in How to use.</p>
+  </section>
+  <button type="button" id="sos" class="urgent-action"><span class="signal-symbol" aria-hidden="true">SOS</span><span data-de="Hilfe anfordern">Request help</span><span aria-hidden="true">↗</span></button>
+  <section class="card guide" id="guideCard" aria-labelledby="guideBtn">
+    <button type="button" id="guideBtn" class="guide-btn" data-de="🧭 Wohin kann ich gehen?">🧭 Where can I move?</button>
+    <label class="guide-room"><span data-de="Mein Raum">My room</span> <select id="guideRoom" aria-label="My room"></select></label>
+    <div id="guideOut" class="guide-out" aria-live="polite" hidden></div>
   </section>
   <section class="quick-actions" aria-label="Field signals">
-    <button type="button" id="sos" class="urgent-action"><span class="signal-symbol" aria-hidden="true">SOS</span><span data-ru="Нужна помощь">Request help</span><span aria-hidden="true">↗</span></button>
     <div class="field-choices">
-      <button type="button" data-signal="person" aria-controls="signalDetails" data-ru="Человек внутри">Person inside</button>
-      <button type="button" data-signal="smoke" aria-controls="signalDetails" data-ru="Дым">Smoke</button>
-      <button type="button" data-signal="locked" aria-controls="signalDetails" data-ru="Дверь заперта">Locked door</button>
-      <button type="button" data-signal="outside" aria-controls="signalDetails" data-ru="Я снаружи">I’m outside</button>
+      <button type="button" data-signal="person" aria-controls="signalDetails" data-de="Person im Raum">Person inside</button>
+      <button type="button" data-signal="smoke" aria-controls="signalDetails" data-de="Rauch">Smoke</button>
+      <button type="button" data-signal="locked" aria-controls="signalDetails" data-de="Tür verschlossen">Locked door</button>
+      <button type="button" data-signal="outside" aria-controls="signalDetails" data-de="Ich bin draußen">I’m outside</button>
     </div>
     <div id="signalDetails" class="signal-details" hidden>
       <h3 id="signalTitle"></h3>
-      <label for="signalRoom" id="signalRoomLabel" data-ru="Где это произошло?">Where did you see it?</label>
+      <label for="signalRoom" id="signalRoomLabel" data-de="Wo haben Sie das gesehen?">Where did you see it?</label>
       <select id="signalRoom"></select>
       <p class="muted small" id="signalNote"></p>
-      <div class="row"><button id="confirmSignal" class="primary" type="button" data-ru="Передать штабу">Send signal</button><button id="cancelSignal" type="button" data-ru="Отмена">Cancel</button></div>
+      <div class="row"><button id="confirmSignal" class="primary" type="button" data-de="Meldung senden">Send signal</button><button id="cancelSignal" type="button" data-de="Abbrechen">Cancel</button></div>
     </div>
     <p id="signalReceipt" class="signal-receipt" role="status" hidden></p>
   </section>
-  <section class="card guide" id="guideCard" aria-labelledby="guideBtn">
-    <button type="button" id="guideBtn" class="guide-btn" data-ru="🧭 Не знаю, куда идти · Обстановка сейчас">🧭 Where can I move right now?</button>
-    <label class="guide-room"><span data-ru="Моя комната">My room</span> <select id="guideRoom" aria-label="My room"></select></label>
-    <div id="guideOut" class="guide-out" aria-live="polite" hidden></div>
-  </section>
   <section id="quickGuide" class="quick-guide" hidden aria-labelledby="guideTitle">
-    <h2 id="guideTitle" data-ru="Первый доклад">Your first report</h2>
-    <p data-ru="Вас слышит только координатор. Оставайтесь в общей сети Wi-Fi с его Mac. Интернет не нужен.">Only the coordinator hears you. Stay on the same Wi-Fi as the Mac. No internet needed.</p>
-    <ol><li data-ru="Зажмите и говорите: комната и что вы видите — по-русски или по-английски.">Hold and speak: the room and what you see, in English or Russian.</li>
-      <li data-ru="Отпустите, чтобы отправить. Передумали — сдвиньте палец с кнопки или нажмите «Отмена».">Release to send. Changed your mind? Slide off the button or tap Cancel.</li>
-      <li data-ru="«Получено» означает, что Mac сохранил доклад. При обрыве вернитесь на эту страницу в Safari. Она повторит отправку.">Received means the Mac saved your report. If the connection drops, reopen this page in Safari to retry.</li></ol>
-    <button type="button" id="guideDone" data-ru="Понятно">Got it</button>
+    <h2 id="guideTitle" data-de="Erste Meldung">First report</h2>
+    <p class="guide-hint" data-de="Raum und Beobachtung nennen. Loslassen und auf „Empfangen“ warten.">Name the room and what you see. Release, then wait for “Received”.</p>
+    <details id="guideDetails"><summary data-de="Sprechen, senden und erneut versuchen">Speaking, sending & retrying</summary>
+    <p data-de="Nur die Zentrale hört Sie. Bleiben Sie im selben WLAN wie der Mac. Kein Internet nötig.">Only the coordinator hears you. Stay on the same Wi-Fi as the Mac. No internet needed.</p>
+    <ol><li data-de="Halten und sprechen: Raum und Beobachtung nennen. Englisch wird am besten erkannt. Russische Sprache ist experimentell; russische Meldungen besser tippen.">Hold and speak: the room and what you see. English works best; Russian speech is experimental, so type Russian reports.</li>
+      <li data-de="Zum Senden loslassen. Doch nicht senden? Finger von der Taste wegziehen oder auf Abbrechen tippen.">Release to send. Changed your mind? Slide off the button or tap Cancel.</li>
+      <li data-de="„Empfangen“ bedeutet, dass der Mac die Meldung gespeichert hat. Bei Verbindungsabbruch diese Seite im Browser erneut öffnen.">Received means the Mac saved your report. If the connection drops, reopen this page in your browser to retry.</li></ol></details>
+    <button type="button" id="guideDone" data-de="Verstanden">Got it</button>
   </section>
 
   </div>
   <div id="field-checkin"></div>
   <details class="card" id="door-sign" hidden>
-    <summary data-ru="Прочитать табличку у двери">Read a door sign</summary>
-    <p class="muted small" data-ru="Сфотографируйте только название и номер комнаты. Mac читает табличку в локальной сети. Затем выберите комнату для своей отметки.">Frame the room name and number. The Mac reads the sign on the local network. Then choose the room for your check-in.</p>
-    <label for="door-photo" data-ru="Фото таблички">Door-sign photo</label>
+    <summary data-de="Türschild lesen">Read a door sign</summary>
+    <p class="muted small" data-de="Raumname und Nummer fotografieren. Der Mac liest das Schild lokal. Danach den Raum für Ihre Standortmeldung wählen.">Frame the room name and number. The Mac reads the sign on the local network. Then choose the room for your check-in.</p>
+    <label for="door-photo" data-de="Foto des Türschilds">Door-sign photo</label>
     <input type="file" id="door-photo" accept="image/jpeg,image/png,image/heic,image/heif,image/webp">
     <p id="door-result" role="status"></p>
     <div id="door-choices" class="row"></div>
   </details>
   <section class="card" aria-labelledby="st">
-    <h2 id="st" data-ru="Ваши доклады">Your reports</h2>
+    <h2 id="st" data-de="Ihre Meldungen">Your reports</h2>
     <ul id="log" class="log" aria-live="polite"></ul>
   </section>
-  <section class="card">
-    <label for="txt" class="small muted" data-ru="Текстовый доклад · до 1000 знаков">Typed report · up to 1000 characters</label>
+  <section class="card" id="typedReport">
+    <label for="txt" class="small muted" data-de="Textmeldung · bis zu 1000 Zeichen">Typed report · up to 1000 characters</label>
     <textarea id="txt" rows="2" maxlength="1000" placeholder="Smoke in Garden Main Entrance"></textarea>
-    <button id="sendTxt" class="primary" data-ru="Передать текст">Send typed message</button>
+    <button id="sendTxt" class="primary" data-de="Textmeldung senden">Send typed message</button>
   </section>
-  <section class="card" id="mine" hidden><h2 data-ru="Ваши поручения">Your checks</h2><ul id="mineList" class="log"></ul></section>
-  <details class="card" id="about"><summary data-ru="Кто получает доклад и что на карте?">Who sees this? · last approved map</summary>
+  <section class="card" id="mine" hidden><h2 data-de="Ihre Prüfaufträge">Your checks</h2><ul id="mineList" class="log"></ul></section>
+  <details class="card" id="about"><summary data-de="Wer sieht das? · zuletzt freigegebene Karte">Who sees this? · last approved map</summary>
     <p id="who" class="muted"></p>
-    <p class="privacy" data-ru="Запись и расшифровку получает только координатор. Остальные участники видят подтверждённую карту. Запрос помощи ставит доклад в очередь координатора. Направление спасателя — отдельное решение.">Only the coordinator receives the recording and transcript. Other participants see the approved map. Request help sends an urgent report to the coordinator. Dispatch is a separate decision.</p>
+    <p class="privacy" data-de="Nur die Zentrale erhält Aufnahme und Transkript. Andere Teilnehmer sehen die freigegebene Karte. Ein Hilferuf ist eine dringende Meldung. Die Entsendung von Hilfe wird separat entschieden.">Only the coordinator receives the recording and transcript. Other participants see the approved map. Request help sends an urgent report to the coordinator. Dispatch is a separate decision.</p>
     <p id="sync" class="muted small"></p>
     <p class="muted small" id="codec"></p>
-    <h3 data-ru="Последние подтверждённые данные">Last approved state</h3>
+    <h3 data-de="Zuletzt freigegebener Stand">Last approved state</h3>
     <div id="approved" class="muted small"></div>
   </details>
   </div>
 </main>
-<script src="js/safe-dom.js"></script>
-<script src="r/ptt-outbox.js"></script>
-<script src="r/ptt.js"></script>
-<script src="r/ptt-checkin.js"></script>
-<script src="r/door-sign.js"></script>
+<script src="js/safe-dom.js?v=20261129mac4"></script>
+<script src="r/ptt-outbox.js?v=20261129mac4"></script>
+<script src="r/ptt.js?v=20261129mac4"></script>
+<script src="r/ptt-checkin.js?v=20261129mac4"></script>
+<script src="r/door-sign.js?v=20261129mac4"></script>
 </body>
 </html>

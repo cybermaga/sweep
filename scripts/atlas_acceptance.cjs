@@ -20,7 +20,7 @@ const inView = (pg, sel) => pg.evaluate((s) => { const e = document.querySelecto
   note('start screen offers "Prepare a building" and "Open a drill"; old ?map=full link lands on the console path', await pg.evaluate(() => !!document.getElementById('stPrep') && !!document.getElementById('stDrill') && !/[?&](map|full)=/.test(location.search)));
   await pg.screenshot({ path: `${OUT}/01-start-1440x900.png` });
   await pg.click('#stDrill');
-  await poll(() => pg.evaluate(() => window.__atlas.ready && document.querySelector('#applyBtn:not([disabled])') && document.querySelectorAll('#labels .lbl').length > 5), 60000);
+  await pg.waitForFunction(() => window.__atlas?.ready && document.querySelector('#applyBtn:not([disabled])') && document.querySelectorAll('#labels .lbl').length > 5 && window.__atlas.S.inbox.some(item => item.status === 'PROPOSAL_READY' && item.transcript && item.proposal?.status === 'READY_TO_APPLY'), { timeout: 150000 });
   await sleep(1200);
   const s0 = await pg.evaluate(() => ({ u: window.__atlas.S.u, op: window.__atlas.S.live.op_rev, counts: window.__atlas.S.live.counts, origin: window.__atlas.S.sess.origin, babylon: window.__atlas.S.manifest.zones.find((z) => /Babylon/.test(z.name)).slot }));
   const card = await pg.evaluate(() => ({ quote: document.querySelector('.report-quote').textContent, prop: document.querySelector('.proposal').textContent, h2: document.querySelector('.report-card h2').textContent, play: !document.getElementById('playBtn').disabled }));
@@ -71,7 +71,7 @@ const inView = (pg, sel) => pg.evaluate((s) => { const e = document.querySelecto
     note('a lost creation receipt refreshes the list without repeating the POST', drillPosts === 1);
   } finally { await entry.close(); }
   // ---------------- physical interaction (mouse) + screencast
-  let rec = null; try { rec = await pg.screencast({ path: `${OUT}/orbit-and-apply.webm` }); } catch (e) { console.log('screencast unavailable:', e.message); }
+  let rec = null; try { if (process.env.SKIP_VIDEO !== '1') rec = await pg.screencast({ path: `${OUT}/orbit-and-apply.webm` }); } catch (e) { console.log('screencast unavailable:', e.message); }
   const st = await pg.evaluate(() => { const r = document.getElementById('stage').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
   const pose0 = await pg.evaluate(() => ({ az: window.__atlas.scene.azimuthDeg(), el: window.__atlas.scene.elevationDeg(), zoom: window.__atlas.scene.camera.zoom }));
   const bx = await pg.evaluate((sl) => window.__atlas.scene.anchor(sl, 0), s0.babylon);
@@ -136,7 +136,7 @@ const inView = (pg, sel) => pg.evaluate((s) => { const e = document.querySelecto
   await pg.click('#toolAI'); await poll(() => pg.evaluate(() => document.querySelectorAll('.guide-asks button').length === 3), 5000);
   await pg.evaluate(() => document.querySelectorAll('.guide-asks button')[1].click());
   await poll(() => pg.evaluate(() => /Babylon/.test((document.querySelector('#aiOut blockquote') || {}).textContent || '')), 15000);
-  note('Offline AI sheet: three immediate queries, observed backend state, separate Ask vs File a report', await pg.evaluate(() => /Answers from|Local model available/.test(document.getElementById('aiState').textContent) && !!document.getElementById('aiAsk') && !!document.getElementById('aiFile') && !!document.querySelector('#aiOut [data-slot]')));
+  note('Offline AI sheet: three immediate queries, observed backend state, separate Ask vs File a report', await pg.evaluate(() => /Answers from|Local model available|on this Mac/.test(document.getElementById('aiState').textContent) && !!document.getElementById('aiAsk') && !!document.getElementById('aiFile') && !!document.querySelector('#aiOut [data-slot]')));
   await pg.screenshot({ path: `${OUT}/04-offline-ai-1440x900.png` });
   await pg.keyboard.press('Escape'); await sleep(300);
   // replay
@@ -190,20 +190,22 @@ const inView = (pg, sel) => pg.evaluate((s) => { const e = document.querySelecto
   await pg.reload({ waitUntil: 'domcontentloaded' }); await poll(() => pg.evaluate(() => window.__atlas && window.__atlas.S.live && window.__atlas.S.live.op_rev >= opA), 30000);
   const live = await pg.evaluate(async (u) => (await window.__atlas.api('/api/v10/state?session_uuid=' + u)).op_rev, s0.u);
   note('refresh restores the current operational session and its actual revision', await pg.evaluate((u, l) => window.__atlas.S.u === u && window.__atlas.S.live.op_rev === l, s0.u, live), { live });
-  // first screens at other sizes + RU
+  // First screens at other sizes, then the visible EN/DE language selector.
   for (const [w, h] of [[1280, 720], [820, 1000], [600, 900]]) {
     await pg.setViewport({ width: w, height: h }); await sleep(1200);
     const vis = { radio: await inView(pg, '#toolRadio'), ai: await inView(pg, '#toolAI'), instr: await inView(pg, '#toolInstr'), share: await inView(pg, '#shareBtn'), stageTop: await pg.evaluate(() => Math.round(document.getElementById('stage').getBoundingClientRect().top)), over: await pg.evaluate(() => document.scrollingElement.scrollWidth > innerWidth + 1) };
     note(`${w}×${h}: Radio, Instructions, Offline AI and Share in the first viewport; model starts on screen; no horizontal overflow`, vis.radio && vis.ai && vis.instr && vis.share && vis.stageTop < h - 120 && !vis.over, vis);
     await pg.screenshot({ path: `${OUT}/08-console-${w}x${h}.png` });
   }
-  await pg.setViewport({ width: 1440, height: 900 }); await pg.evaluate(() => document.getElementById('langRu').click()); await sleep(900);
-  note('RU: Рация / Подключить рацию / Передать карту / Записать на этом Mac present, Cyrillic font bundled', await pg.evaluate(async () => /Рация/.test(document.getElementById('toolRadio').textContent) && /Подключить рацию/.test(document.getElementById('radioBtn').textContent) && /Передать карту/.test(document.getElementById('shareBtn').textContent) && /Записать на этом Mac/.test(document.getElementById('recordBtn').textContent) && (await document.fonts.load('700 20px "Atlas Cyrillic"', 'Рация')).length > 0));
-  await pg.screenshot({ path: `${OUT}/09-ru-1440x900.png` });
+  await pg.setViewport({ width: 1440, height: 900 }); await pg.click('#navBack');
+  await pg.waitForSelector('#stLang', {visible:true}); await pg.click('#stLang');
+  await pg.waitForFunction(() => document.documentElement.lang === 'de' && !!document.getElementById('stResume'));
+  await pg.click('#stResume'); await pg.waitForFunction(() => document.getElementById('start').hidden && window.__atlas?.S?.live);
+  note('Visible language selector opens the current incident in German, with translated controls and no RU choice', await pg.evaluate(() => document.documentElement.lang === 'de' && /iPhone-Funk/.test(document.getElementById('toolRadio').textContent) && /Karte teilen/.test(document.getElementById('shareBtn').textContent) && /Auf diesem Mac aufnehmen/.test(document.getElementById('recordBtn').textContent) && ![...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'RU')));
+  await pg.screenshot({ path: `${OUT}/09-de-1440x900.png` });
   await pg.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true }); await sleep(1000);
-  note('RU at 390×844: no horizontal overflow', await pg.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1));
-  await pg.screenshot({ path: `${OUT}/10-ru-390x844.png` });
-  await pg.evaluate(() => document.getElementById('langEn').click()); await sleep(300);
+  note('390×844: no horizontal overflow', await pg.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1));
+  await pg.screenshot({ path: `${OUT}/10-390x844.png` });
   note('no page errors', errs.length === 0, errs.slice(0, 3));
   await b.close();
   // WebGL unavailable → named 2D fallback

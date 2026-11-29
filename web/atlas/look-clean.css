@@ -1,7 +1,5 @@
 /* Keep room status, source and action visible in the default desk view. */
-body.look-clean .signal-wave { display: none; }
 body.look-clean #stage { margin-top: 2px; }
-body.look-clean .floor-info { gap: .5rem; }
 body.look-clean .report-card { box-shadow: 0 5px 22px #2a241b0c; }
 body.look-clean .tab-line { margin-top: .6rem; }
 @media (min-width: 1000px) {

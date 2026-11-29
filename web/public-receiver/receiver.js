@@ -113,7 +113,7 @@ function draw(frame) {
     const label=[zone.name,stateLabel(state.insp),state.smoke?t('smoke reported','дым'):'',state.locked?t('door locked','дверь заперта'):''].filter(Boolean).join(' · ');
     const rect=document.createElementNS(ns,'rect');
     ['x','y','width','height'].forEach((name,i)=>rect.setAttribute(name,zone.rect[i]));
-    rect.setAttribute('fill',['#cb4054','#e2ab66','#8db4a5','#e6e1d9'][urgency(state)]);rect.setAttribute('stroke','#605b54');rect.setAttribute('stroke-width','.18');
+    rect.setAttribute('fill',['#c8324b','#b7791f','#1f7a5c','#1b2b42'][urgency(state)]);rect.setAttribute('stroke','#8aa0bd');rect.setAttribute('stroke-width','.18');
     const title=document.createElementNS(ns,'title');title.textContent=label;rect.append(title);map.append(rect);
     const li=document.createElement('li');li.textContent=label+(age===254?'':' · '+ageLabel(age));list.append(li);
   }

@@ -7,8 +7,10 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const SPAN = 80;
 export const DRAFT_WALL_H = 1.7;            // illustrative, uncalibrated
 const T = 0.2, CAP = 0.07;
-const COL = { slab: 0xEEEBE2, slabEdge: 0xA6A396, floor: 0xFAFAF5, floorReview: 0xF7F0DB, floorSel: 0xFBE2E3, wall: 0xD6D7CB,
-  capAcc: 0x383E35, capReview: 0xA87539, capSel: 0xAC2939, court: 0xD5DDCB, lift: 0x8C8475, stair: 0xCFC6B4, open: 0xF1ECE0, unk: 0xE07B1A };
+// Dark slate scene on the editor's obsidian well. Accepted rooms read by their light wall caps, rooms under review by amber caps and
+// a dashed amber outline, the selected room by a sapphire floor and caps (the brightest surface in the scene).
+const COL = { slab: 0x0E1A2C, slabEdge: 0x4A6485, floor: 0x1B2B42, floorReview: 0x3A311C, floorSel: 0x0A5FD6, wall: 0x33455E,
+  capAcc: 0xC9D8EC, capReview: 0xF59E0B, capSel: 0x6CB6FF, court: 0x070D18, courtEdge: 0x5F7797, lift: 0x51647F, stair: 0x3D5070, open: 0x16233A, unkFill: 0x4A3210, unk: 0xFB923C };
 const ROOMISH = new Set(['room', 'service']);
 const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function area(p) { let a = 0; for (let i = 0; i < p.length; i++) { const [x1, y1] = p[i], [x2, y2] = p[(i + 1) % p.length]; a += x1 * y2 - x2 * y1; } return a / 2; }
@@ -31,7 +33,7 @@ export function createDraft3d(host, size, opts = {}) {
   const el = renderer.domElement; el.style.touchAction = 'none'; el.setAttribute('aria-label', opts.label || '3D draft'); el.tabIndex = -1;
   const scene = new THREE.Scene(); const cam = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.1, 2000);
   scene.add(new THREE.AmbientLight(0xffffff, 2.2));
-  const sun = new THREE.DirectionalLight(0xfff8ed, 1.1); sun.position.set(-50, 72, 44); sun.castShadow = true;
+  const sun = new THREE.DirectionalLight(0xdfeaff, 1.1); sun.position.set(-50, 72, 44); sun.castShadow = true;
   Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 260 }); sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0004; sun.shadow.radius = 3;
   sun.shadow.camera.updateProjectionMatrix(); scene.add(sun);
   const root = new THREE.Group(); scene.add(root);
@@ -93,9 +95,9 @@ export function createDraft3d(host, size, opts = {}) {
         const m = new THREE.Mesh(new THREE.BoxGeometry(w * 0.96, h, d * 0.96), new THREE.MeshLambertMaterial({ color: COL.stair })); m.castShadow = true; m.userData.id = c.id;
         m.position.set((along ? x0 + w * (i + 0.5) : (x0 + x1) / 2) - cx, h / 2, (along ? (y0 + y1) / 2 : y0 + d * (i + 0.5)) - cz); g.add(m); pickables.add(m); }
     } else if (c.kind === 'courtyard') {
-      const ln = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(p.map(([x, y]) => V(x, y, 0.03))), new THREE.LineBasicMaterial({ color: 0x7B8577 })); g.add(ln);
+      const ln = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(p.map(([x, y]) => V(x, y, 0.03))), new THREE.LineBasicMaterial({ color: COL.courtEdge })); g.add(ln);
     } else {                                                                     // circulation / unidentified: flat, unresolved stays dashed orange
-      const fill = new THREE.Mesh(flat(new THREE.ShapeGeometry(shapeOf(p)), 0.015), new THREE.MeshBasicMaterial({ color: c.kind === 'circulation' ? COL.open : 0xFBE7CF, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
+      const fill = new THREE.Mesh(flat(new THREE.ShapeGeometry(shapeOf(p)), 0.015), new THREE.MeshBasicMaterial({ color: c.kind === 'circulation' ? COL.open : COL.unkFill, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
       fill.userData.id = c.id; fill.userData.fill = true; g.add(fill); pickables.add(fill);
       const ln = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(p.map(([x, y]) => V(x, y, 0.06))), new THREE.LineDashedMaterial({ color: COL.unk, dashSize: 0.6, gapSize: 0.4 }));
       ln.computeLineDistances(); g.add(ln);

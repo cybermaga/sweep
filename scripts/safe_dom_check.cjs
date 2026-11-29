@@ -9,7 +9,8 @@ const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/M
   const pg = await b.newPage(); const external = []; const dialogs = [];
   pg.on('request', (r) => { if (!r.url().startsWith(B) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) external.push(r.url()); });
   pg.on('dialog', async (d) => { dialogs.push(d.message()); await d.dismiss(); });
-  await pg.goto(B + '/?screen=start', { waitUntil: 'networkidle2' });
+  await pg.goto(B + '/?screen=start', { waitUntil: 'domcontentloaded' });
+  await pg.waitForFunction(() => typeof safeFill === 'function' && !!window.SweepDOM, { timeout: 45000 });
   const r = await pg.evaluate(async () => {
     const host = document.createElement('div'); document.body.append(host);
     const evil = '<img src="https://evil.invalid/p.png" onerror="alert(1)"><a href="javascript:alert(2)">x</a><iframe srcdoc="<script>alert(3)</script>"></iframe>'

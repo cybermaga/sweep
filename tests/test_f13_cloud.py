@@ -122,3 +122,29 @@ def test_drill_sheet_escapes_room_names():
     out = F.render_drill_svg(m, None, zs, {"op_rev": 1, "at": "t", "manifest_sha256": sha})
     F.check_svg(out)
     assert "<script>" not in out and "&lt;script&gt;" in out
+
+
+def test_narrow_room_labels_wrap_and_cannot_bleed_into_adjacent_rooms():
+    m = {"name": "Adjacent narrow rooms", "zones": [
+        {"id": "a", "slot": 0, "name": "Pluto Family Room B.8", "rect": [0, 0, 3, 4]},
+        {"id": "b", "slot": 1, "name": "Bambi Student Service Desk B.22", "rect": [3, 0, 3, 4]},
+    ]}
+    out = F.render_drill_svg(m, None, [], {"op_rev": 1})
+    F.check_svg(out)
+    root = F.ET.fromstring(out)
+    ns = {"s": "http://www.w3.org/2000/svg"}
+    rooms = root.findall('.//s:g[@class="room"]', ns)
+    assert len(rooms) == 2
+    clips = []
+    for room, zone in zip(rooms, m["zones"]):
+        outline = room.find('s:polygon', ns)
+        clip = room.find('s:clipPath', ns)
+        labels = room.find('s:g[@class="room-labels"]', ns)
+        assert clip.find('s:polygon', ns).get('points') == outline.get('points')
+        assert labels.get('clip-path') == f"url(#{clip.get('id')})"
+        assert labels.find('s:title', ns).text == zone['name']
+        assert len(labels.findall('s:text/s:tspan', ns)) >= 2
+        assert not room.findall('s:text', ns)  # every label is inside the clipped group
+        clips.append(clip.get('id'))
+    assert len(set(clips)) == 2
+    assert out == F.render_drill_svg(m, None, [], {"op_rev": 1})

@@ -23,6 +23,7 @@ from pathlib import Path
 
 from . import lexicon as L
 from . import readback as RB
+from . import landmarks as LM
 
 MAX_AUDIO_BYTES = 1_500_000
 MAX_AUDIO_S = 45.0
@@ -53,6 +54,35 @@ def whisper_prompt(manifest: dict, hint: dict | None, lang: str = "en") -> str:
     if lang == "ru":                                                # Cyrillic status words keep Russian speech in Cyrillic (the lexicon is Russian-aware)
         return f"Комнаты: {text}. Комната чисто, дверь заперта, дым, человек внутри. Поправка: там заперто."
     return f"Rooms: {text}. The room is clear. Correction, the door is locked and I could not enter. There is smoke, a person is inside."
+
+def _strip_jpeg_metadata(data: bytes) -> bytes | None:
+    """A JPEG with every metadata segment removed (APP1…APP15: EXIF/GPS, XMP, ICC, maker notes; COM comments). APP0/JFIF and all
+    image segments are kept byte for byte. Returns None when the bytes are not a well-formed baseline/progressive JPEG stream."""
+    if len(data) < 4 or data[:2] != b"\xff\xd8":
+        return None
+    out, i, n = bytearray(b"\xff\xd8"), 2, len(data)
+    while i + 4 <= n:
+        if data[i] != 0xFF:
+            return None
+        m = data[i + 1]
+        if m == 0xFF:                                   # fill byte
+            i += 1; continue
+        if m == 0xDA:                                   # start of scan: the compressed image follows to the end marker
+            end = data.rfind(b"\xff\xd9")
+            if end < i:
+                return None
+            out += data[i:end + 2]
+            return bytes(out)
+        if m in (0xD8, 0xD9) or 0xD0 <= m <= 0xD7 or m == 0x01:
+            return None
+        ln = int.from_bytes(data[i + 2:i + 4], "big")
+        if ln < 2 or i + 2 + ln > n:
+            return None
+        if not (0xE1 <= m <= 0xEF or m == 0xFE):       # drop APP1..APP15 and COM; keep APP0 and every coding segment
+            out += data[i:i + 2 + ln]
+        i += 2 + ln
+    return None
+
 
 class InboxError(Exception):
     def __init__(self, status: int, message: str):
@@ -472,7 +502,7 @@ class Inbox:
                 pid = (it.get("proposal") or {}).get("proposal_id")
                 same = prev.get("proposal_id") == pid and prev.get("state") in ("confirmed", "rejected")
                 it["speaker"] = prev if same else {**{k: v for k, v in prev.items() if k not in ("confirmed_text", "answered_at")},
-                                                   "state": "awaiting", "readback": RB.build(s.manifest, it), "proposal_id": pid, "at": _iso(_now())}
+                                                   "state": "awaiting", "readback": RB.build(s.manifest, it, LM.for_session(s)), "proposal_id": pid, "at": _iso(_now())}
             except Exception as e:  # noqa: BLE001  — a read-back is a convenience; the report itself is already stored
                 it["speaker"] = {"state": "awaiting", "readback": {"kind": "repeat", "text": "Please say it again.", "options": []}, "error": str(e)[:120]}
         self._save(it)
@@ -488,8 +518,19 @@ class Inbox:
         it = self._own(auth, rid)
         sp = it.get("speaker") or {}
         ready = it["status"] != "RECEIVED" and it["transcription"]["status"] != "PENDING" and bool(sp.get("readback"))
+        # what the coordinator did with THIS report, as a fixed sentence for its own speaker (no free text, nothing about other reports)
+        coord = {"CLARIFICATION_REQUESTED": ("clarify", "Message from the coordinator: your report is not clear enough to act on. "
+                                                        "Please say again which room you are in and what you see. If you need help, say “help” and the room."),
+                 "APPLIED": ("applied", "The coordinator has put your report on the map. Thank you."),
+                 "KEPT_UNVERIFIED": ("kept", "The coordinator has seen your report and keeps it as unverified for now.")}.get(it["status"])
+        if it.get("coordinator_messages") and it["status"] != "APPLIED":      # the coordinator's latest own words win over the status sentence
+            last = it["coordinator_messages"][-1]
+            coord = (f"message-{last['n']}", "Message from the coordinator: " + last["text"])
+        if not coord and it.get("coordinator_room"):
+            coord = ("located", f"The coordinator confirmed your room: {it['coordinator_room']['name']}. Stay there if it is safe; help knows where you are.")
         return {"report_id": rid, "ready": ready, "heard": it.get("transcript") if ready else None, "speaker": sp if ready else None,
-                "applied": it["status"] == "APPLIED", "engines": self._engines(it) if ready else None}
+                "applied": it["status"] == "APPLIED", "engines": self._engines(it) if ready else None,
+                "coordinator": {"state": coord[0], "text": coord[1]} if coord else None}
 
     def _engines(self, it: dict) -> dict:
         """Which local engines handled this report — names and timings only, nothing about other reports or the map."""
@@ -590,6 +631,9 @@ class Inbox:
                 v["signal"] = dict(it["signal"])
             v["corroboration"] = f"{n} device reports · not verified (distinct device ids are not independent witnesses)" if n >= 2 else None
             v["has_audio"] = bool(it.get("audio"))
+            v["has_photo"] = bool(it.get("photo"))
+            if it.get("coordinator_room"):
+                v["coordinator_room"] = dict(it["coordinator_room"])
             out.append(v)
         out.sort(key=lambda x: (PRIORITY_RANK.get(x["priority"] or "P3", 2) if x["status"] not in ("APPLIED", "DISMISSED") else 3, -(self.items[x["id"]]["received_t"])))
         def keep(x):
@@ -604,6 +648,75 @@ class Inbox:
         return {"items": view, "counts": {"urgent": sum(1 for x in out if x["priority"] == "P1" and x["status"] not in ("APPLIED", "DISMISSED")),
                                           "review": sum(1 for x in out if x["status"] in ("NEEDS_REVIEW", "PROPOSAL_READY", "RECEIVED", "CLARIFICATION_REQUESTED", "KEPT_UNVERIFIED")),
                                           "applied": sum(1 for x in out if x["status"] == "APPLIED"), "all": len(out)}, "filter": flt}
+
+    # ---- room photo for the coordinator: the speaker's own report only; a re-encoded JPEG from the phone (no EXIF/GPS survives the
+    #      canvas export); kept next to the report on this Mac, served only to the loopback console, never part of any export.
+    PHOTO_MAX = 600_000
+
+    def attach_photo(self, auth: dict, rid, data: bytes) -> dict:
+        it = self._own(auth, rid)
+        if not isinstance(data, (bytes, bytearray)) or not 2_000 <= len(data) <= self.PHOTO_MAX:
+            raise InboxError(413 if isinstance(data, (bytes, bytearray)) and len(data) > self.PHOTO_MAX else 422, "photo must be a JPEG of 2 KB to 600 KB")
+        data = _strip_jpeg_metadata(bytes(data))                              # phones (iOS Safari) add EXIF even to canvas exports: it is removed here
+        if data is None or len(data) < 1_000:
+            raise InboxError(422, "photo must be a JPEG image")
+        if it["status"] in ("APPLIED", "DISMISSED"):
+            raise InboxError(409, "this report is already closed")
+        name = f"{it['id']}.photo.jpg"
+        with self.lock:
+            d = self._dir(it["session_uuid"]); tmp = d / f".{name}.{secrets.token_hex(3)}.tmp"
+            with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as f:
+                f.write(bytes(data))
+            os.replace(tmp, d / name)
+            it["photo"] = {"file": name, "bytes": len(data), "at": _iso(_now())}
+        self._save(it)
+        return {"report_id": it["id"], "stored": True, "bytes": len(data)}
+
+    def photo_bytes(self, rid: str) -> bytes:
+        it = self.items.get(rid)
+        if not it or not it.get("photo"):
+            raise InboxError(404, "no photo for this report")
+        p = (self.base / it["session_uuid"] / it["photo"]["file"]).resolve()
+        if self.base.resolve() not in p.parents or not p.is_file():
+            raise InboxError(404, "no photo for this report")
+        return p.read_bytes()
+
+    def locate(self, rid: str, slot) -> dict:
+        """The coordinator names the room for a report (for example after looking at its photo). A location hint only: the map
+        still changes only through Apply; the speaker is told which room was confirmed."""
+        it = self.items.get(rid)
+        if not it:
+            raise InboxError(404, "no such report")
+        s = self.svc._existing(it["session_uuid"])
+        if type(slot) is not int or not 0 <= slot < s.n:
+            raise InboxError(422, "slot must be a room on this floor")
+        if it["status"] in ("APPLIED", "DISMISSED"):
+            raise InboxError(409, "this report is already closed")
+        name = next(z["name"] for z in s.manifest["zones"] if z["slot"] == slot)
+        with self.lock:
+            it["room_hint"] = {"slot": slot, "name": name, "via": "chosen by the coordinator" + (" from the room photo" if it.get("photo") else ""), "source": "coordinator"}
+            it["rooms_named"] = [slot]
+            it["coordinator_room"] = {"slot": slot, "name": name, "at": _iso(_now())}
+        self._save(it)
+        return {"report_id": rid, "room": {"slot": slot, "name": name}}
+
+    def message(self, rid: str, text) -> dict:
+        """A short message or question from the coordinator to the phone that sent this report (shown and spoken there)."""
+        it = self.items.get(rid)
+        if not it:
+            raise InboxError(404, "no such report")
+        if not isinstance(text, str):
+            raise InboxError(422, "text must be 1..200 characters")
+        text = "".join(ch for ch in text if ch.isprintable()).strip()
+        if not 1 <= len(text) <= 200:
+            raise InboxError(422, "text must be 1..200 characters")
+        with self.lock:
+            msgs = it.setdefault("coordinator_messages", [])
+            if len(msgs) >= 50:
+                raise InboxError(429, "too many messages for one report")
+            msgs.append({"n": len(msgs) + 1, "text": text, "at": _iso(_now())})
+        self._save(it)
+        return {"report_id": rid, "n": len(msgs)}
 
     def audio_bytes(self, rid: str) -> bytes:
         it = self.items.get(rid)
