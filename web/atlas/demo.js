@@ -77,21 +77,34 @@ const words = (s) => String(s || '').trim().split(/\s+/).filter(Boolean);
 const processFlow = (details=[]) => `<ol class="dm-process" aria-label="SWEEP report to decision">${['Phone report','Quote check / read-back','Coordinator approves','Map & record'].map((s,i)=>`<li style="--step:${i}"><b>${esc(s)}</b>${details[i]?`<span>${esc(details[i])}</span>`:''}</li>`).join('')}</ol>`;
 const WORKFLOW={plan:['Prepared floor','Reviewed before the drill. Optional Gemini import; this film uses the reviewed KALLE sample.'],join:['Entry QR + building Wi-Fi','The entrance code identifies each phone. Reporting needs local Wi-Fi to this Mac.'],radio:['Mira reports the room','The actual rehearsal voice is transcribed locally. Original words stay attached.'],quote:['Exact quote + correction','“Clear” was corrected to “locked”. The correction stays in the proposal; an unnamed all-clear changes zero rooms.'],readback:['Spoken read-back','Mira checks the meaning before the coordinator can use it.'],no:['No → stop','A rejected reading cannot be applied. The recorded HTTP 409 leaves the approved map unchanged. A different corrected report must be reviewed.'],yes:['Yes → coordinator Apply','Mira’s yes permits review. Only the coordinator’s Apply changes the room and writes the journal.'],photo:['Room unknown → photo','The actual image reaches the coordinator’s inbox. It does not automatically locate the phone or change the map.'],reply:['Identify + reply to same phone','The coordinator assigns the room by human judgment and sends the actual reply to the phone that sent the image.'],handoff:['Signed rescuer map','A prepared phone verifies the full-floor QR without a network. Compact sound carries sectors. Integrity is not a safety guarantee.'],audit:['Drill record + observer gaps','The safety lead can trace the source quote, confirmation and decision. An observer still checks who reached the assembly point.'],helper:['Optional read-only helper','The local helper reads approved facts. It cannot apply room changes or certify an escape route.']};
 function workflowTree(open=false){const node=k=>`<button type="button" data-wf-node="${k}" aria-expanded="false">${esc(WORKFLOW[k][0])}</button>`,row=keys=>`<div class="wf-row">${keys.map(node).join('<i class="dm-wf-connector" aria-hidden="true">→</i>')}</div>`,fork=keys=>`<div class="wf-fork">${keys.map(k=>`<div><i class="dm-wf-connector" aria-hidden="true">↓</i>${node(k)}</div>`).join('')}</div>`;return `<details class="dm-workflow-expand"${open?' open':''}><summary class="dm-workflow-toggle">Inspect the process</summary><div class="dm-workflow-tree" aria-label="SWEEP process and branches">${row(['plan','join'])}${row(['radio','quote','readback'])}<p class="wf-branch-label">Reporter’s answer · two alternatives</p>${fork(['no','yes'])}<p class="wf-branch-label">If the room is unknown</p>${row(['photo','reply'])}<p class="wf-branch-label">Two outputs from the approved revision</p>${fork(['handoff','audit'])}${node('helper')}<div class="dm-workflow-detail" hidden></div></div></details>`;}
-// The process at a glance: six steps, each a button that opens its explanation. A link is laid to every next step and the partner
-// that helps there is pulled in beside it. In the film the steps follow the clock (PIPE_AT, pure in t); on the opening card they cascade once.
-const PIPE = [
-  ['plan', 'compass', 'Floor ready before the drill', 'Every room is on one shared map.', 'Gemini · before drill', 'Reviewed KALLE sample'],
-  ['join', 'qr', '350 people scan the entrance QR', 'Any phone becomes a field radio. No app.', 'SWEEP', 'Building Wi-Fi to the Mac'],
-  ['radio', 'mic', 'Voice or photo reaches the Mac', 'Speech is processed on the Mac in the building.', 'Distil Labs', 'Extract source quote'],
-  ['readback', 'drill', 'The phone reads it back', 'The speaker confirms or rejects the meaning.', 'Gradium', 'Spoken read-back'],
-  ['yes', 'check', 'One coordinator applies', 'Only a person changes the shared map.', 'ClickHouse', 'Approved journal'],
-  ['handoff', 'lock', 'Signed map and drill record', 'Rescuer verifies offline. Safety lead reviews.', 'Aikido', 'Dated software scan'],
+// The whole cycle as a constellation: the alarm is the epicentre; a link is laid to each next node (entrance QR → phone radio → Mac → read-back →
+// coordinator → shared map → signed map → drill record) and the partner that serves a node is pulled in beside it. Every node is a button.
+// In the film the graph follows the clock (pure in t, so pausing and seeking show the right moment); on the opening card it cascades once.
+// node: [id, x%, y%, at ms, workflow key, title, sub, partner, partner at ms]
+const GXN = [
+  ['a', 14, 14, 200, null, 'FIRE ALARM', '350 people', null, 0],
+  ['b', 48, 22, 800, 'join', 'ENTRANCE QR', 'scan at the door', null, 0],
+  ['c', 84, 12, 1400, 'radio', 'PHONE RADIO', 'voice · photo', null, 0],
+  ['d', 84, 45, 2000, 'quote', 'BUILDING MAC', 'Mac: speech → proposal', 'DISTIL LABS', 2300],
+  ['e', 50, 41, 2700, 'readback', 'READ-BACK', 'speaker confirms', 'GRADIUM', 2950],
+  ['f', 16, 46, 3350, 'yes', 'COORDINATOR', 'human Apply', 'CLICKHOUSE', 3600],
+  ['g', 14, 76, 4000, 'plan', 'SHARED MAP', 'reviewed KALLE sample', 'GEMINI', 4250],
+  ['h', 50, 72, 4650, 'handoff', 'SIGNED MAP', 'rescuer · no signal', 'ED25519', 4850],
+  ['i', 86, 77, 5150, 'audit', 'DRILL RECORD', 'safety lead', 'AIKIDO', 5400],
 ];
-const PIPE_AT = [300, 800, 1300, 1800, 2300, 2800];
-const pipeline = () => `<ol class="dm-pipe" aria-label="SWEEP process and partners, step by step">${PIPE.map(([k, ic, t, d, pn, pr], i) => `<li style="--i:${i}"><button type="button" class="dm-pipe-step" data-wf-main="${k}"><span class="pp-ic" aria-hidden="true">${ic === 'qr' ? qrSvg('SWEEP entrance illustration — not a join code', 'dm-pipe-qr') : IC[ic]}</span><span class="pp-t"><b>${esc(t)}</b><span>${esc(d)}</span></span><span class="pp-p"><b>${esc(pn)}</b><span>${esc(pr)}</span></span></button></li>`).join('')}</ol>`;
-function crisisShot(open=false,photoUrl=null){
-  const camera=svg('<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>');
-  return `<div class="dm-crisis-shot"><p class="dm-scenario-count">350 people · drill scenario</p><div class="dm-arrival-scene"><div class="dm-arrivals" aria-label="Representative people arriving">${[0,1,2].map(i=>`<span style="--person:${i}">${IC.person}</span>`).join('')}<small>People arrive</small></div><i class="dm-local-arrow" aria-hidden="true">→</i><div class="dm-mini-phone" aria-label="Phone interface preview: entry QR opens the field radio"><div class="dm-mini-qr">${qrSvg('SWEEP entrance illustration — not a join code','dm-entry-qr')}<b>Scan entrance QR</b><span class="dm-scan-sweep" aria-hidden="true"></span></div><div class="dm-mini-radio"><p>SWEEP · Field radio</p><div class="dm-radio-talk">${IC.mic}<b>Hold to talk</b></div><div class="dm-radio-photo">${photoUrl?`<img src="${esc(photoUrl)}" alt="Actual prepared drill photo thumbnail">`:camera}<b>Send photo</b></div><small>Interface preview</small></div></div><i class="dm-local-arrow" aria-hidden="true">→</i><div class="dm-coordinator-seat">${IC.monitor}<b>One coordinator</b><small>Mac + shared floor</small></div></div>${pipeline()}<p class="dm-src">Illustrated check-in, not a live input. 350 is the drill scenario, not a connected-phone count.</p>${workflowTree(open)}</div>`;
+const GXI = { a: ['fire', '#ff453a'], b: ['door', '#0a84ff'], c: ['mic', '#0a84ff'], d: ['monitor', '#5ac8fa'], e: ['drill', '#ff9f0a'], f: ['person', '#30d158'], g: ['compass', '#5ac8fa'], h: ['lock', '#64d2ff'], i: ['check', '#c7c7cc'] };
+// edge: [from, to, at ms, dashed]
+const GXE = [['a', 'b', 500], ['b', 'c', 1100], ['c', 'd', 1700], ['d', 'e', 2400], ['e', 'f', 3050], ['f', 'g', 3700], ['g', 'h', 4350], ['h', 'i', 4850], ['e', 'c', 2900, 1]];
+const graph = () => {
+  const at = Object.fromEntries(GXN.map((n) => [n[0], n]));
+  const edges = GXE.map(([f, t, when, dash], o) => { const A = at[f], B = at[t]; return `<line class="gx-l${dash ? ' gx-back' : ''}" data-at="${when}" style="--o:${o}" x1="${A[1]}" y1="${A[2]}" x2="${B[1]}" y2="${B[2]}" vector-effect="non-scaling-stroke"/>`; }).join('');
+  const sparks = GXE.map(([f, t, when], o) => { const A = at[f], B = at[t]; return `<i class="gx-spark" data-at="${when + 300}" style="--o:${o};--x1:${A[1]}%;--y1:${A[2]}%;--x2:${B[1]}%;--y2:${B[2]}%" aria-hidden="true"></i>`; }).join('');
+  const nodes = GXN.map(([id, x, y, when, key, title, sub, pt, pat], o) => { const tag = key ? 'button' : 'div';
+    return `<${tag}${key ? ` type="button" data-wf-main="${key}"` : ''} class="gx-n gx-${id}" data-at="${when}" style="--o:${o};--c:${GXI[id][1]};left:${x}%;top:${y}%"><i class="gx-dot" aria-hidden="true">${IC[GXI[id][0]]}</i><b>${esc(title)}</b><span class="gx-s">${esc(sub)}</span>${pt ? `<em class="gx-p" data-at="${pat}">${esc(pt)}</em>` : ''}</${tag}>`; }).join('');
+  return `<div class="dm-gx" role="group" aria-label="SWEEP cycle: from the alarm to the signed map and the drill record"><svg class="gx-net" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">${edges}</svg>${sparks}${nodes}</div>`;
+};
+function crisisShot(open=false){
+  return `<div class="dm-crisis-shot"><p class="dm-scenario-count">350 people · drill scenario</p>${graph()}<p class="dm-src">Illustrated cycle, not a live input. 350 is the drill scenario, not a connected-phone count.</p>${workflowTree(open)}</div>`;
 }
 
 export async function openDemo(ctx, initialChapter = null) {
@@ -345,10 +358,10 @@ export async function openDemo(ctx, initialChapter = null) {
   clearInterval(clock); state.prepared = true; state.prepMs = Math.round(performance.now() - clickAt);
   step(3); render(0);                                            // the film's first frame waits under the opening card; the clock is still at 0
   if (state.destroyed) return;
+  const previewChapter = CH.find(([id]) => id === initialChapter);
   prep.remove(); el.classList.add('live'); el.querySelectorAll('.dm-keys button').forEach((b) => { b.disabled = false; });
   state.ready = true; state.holdMs = Math.round(performance.now() - clickAt) - state.prepMs;   // only now may the 60-second clock start
   if (!hintsShown) { hintsShown = true; $('#dmHints').hidden = false; }
-  const previewChapter = CH.find(([id]) => id === initialChapter);
   if (previewChapter) seek(previewChapter[1], false);
   else play();
   if(state.workflowOpen)pause();
@@ -874,14 +887,15 @@ export async function openDemo(ctx, initialChapter = null) {
     const fade = 1; // the new cut starts at the action; the old entrance exposition is not shown
     const en = $('#dmEntry'); en.style.opacity = String(1 - fade); en.style.visibility = fade >= 1 ? 'hidden' : ''; en.style.pointerEvents = 'none';
     camera(t); labels(); markWords(t);
-    if (ch === 'plan') pipeStep(t);
+    if (ch === 'plan') graphStep(t);
     if (ch === 'model') level(t);
     if (ch === 'confirm') pointer(t);
   }
-  function pipeStep(t) {                                          // the opening process follows the clock: step i is laid at PIPE_AT[i]
-    const n = PIPE_AT.filter((a) => t >= a).length, p = $('#dmPhone .dm-pipe'); if (!p || (state.pipeEl === p && state.pipeN === n)) return;
-    state.pipeEl = p; state.pipeN = n; p.dataset.live = '1';
-    [...p.children].forEach((li, i) => { li.classList.toggle('on', i < n); li.classList.toggle('cur', i === n - 1 && n < PIPE.length); });
+  function graphStep(t) {                                         // the cycle graph follows the clock: every node, edge and partner has its moment
+    const g = $('#dmPhone .dm-gx'); if (!g) return; const all = [...g.querySelectorAll('[data-at]')], n = all.filter((x) => t >= Number(x.dataset.at)).length;
+    if (state.gxEl === g && state.gxN === n) return; state.gxEl = g; state.gxN = n; g.dataset.live = '1';
+    let cur = null; all.forEach((x) => { const lit = t >= Number(x.dataset.at); x.classList.toggle('on', lit); x.classList.remove('cur'); if (lit && x.classList.contains('gx-n')) cur = x; });
+    if (cur && n < all.length) cur.classList.add('cur');
   }
   function level(t) {                                             // live meter: the playing clip's AnalyserNode when it is audible, its recorded envelope otherwise
     const c = el.querySelector('#dmLvl'); if (!c) return; const g = c.getContext('2d'), cue = state.audio.voice, p = state.peaks || [];
