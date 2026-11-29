@@ -612,7 +612,7 @@ function renderCard() {
   const slot = S.selRoom;
   if (slot == null || !v) { S.leaderSlot = null; safeFill(el, `<article class="room-card empty-card"><p>${esc(S.inboxStale ? local('Radio inbox unavailable', 'Meldungseingang nicht erreichbar') : local('No field reports yet. Nothing on the map changes until you apply a report.', 'Noch keine Meldungen. Die Karte ändert sich erst nach Ihrer Freigabe.'))}</p><div class="empty-acts"><button class="action-red" id="emptyPhone" type="button">${esc(local('Connect a phone', 'Telefon verbinden'))}</button><button class="action-paper" id="emptyDemo" type="button">▶ ${esc(local('Watch product demo', 'Produktdemo'))}</button></div></article>`);
   if ($('emptyPhone')) $('emptyPhone').onclick = () => SH.open(ctx, 'radio');
-  if ($('emptyDemo')) $('emptyDemo').onclick = async () => { const m = await import('/atlas/demo.js?v=20261129mac4'); m.openDemo(ctx); }; return; }
+  if ($('emptyDemo')) $('emptyDemo').onclick = async () => { const m = await import('/atlas/demo.js?v=20261129mac5'); m.openDemo(ctx); }; return; }
   S.leaderSlot = slot;
   const z = v.zones[slot]; const ev = (z.evidence || []).slice(0, 3);
   safeFill(el, `<article class="room-card s-${z.inspection}"><header><span class="card-code">${esc(lang() === 'de' ? 'Raum' : 'Room')} · ${esc(S.manifest.zones[slot].id)}</span><span class="phase">${S.replay != null ? esc(t('historical')) + ' · op ' + S.replay : 'op ' + v.op_rev}</span></header>
@@ -901,7 +901,7 @@ async function showStart(navigation = 'push', issue = null) {
   $('stLang').onclick = () => { setLang(lang() === 'en' ? 'de' : 'en'); chrome(); showStart('replace', issue); };
   void renderStartPartners();
   $('stPrep').onclick = () => openPrepare(ctx);
-  $('stDemo').onclick = async () => { const m = await import('/atlas/demo.js?v=20261129mac4'); m.openDemo(ctx); };
+  $('stDemo').onclick = async () => { const m = await import('/atlas/demo.js?v=20261129mac5'); m.openDemo(ctx); };
   $('stDrill').onclick = () => openDrill();
   $('stLive').disabled = !$('stVenue').value;
   $('stLive').onclick = () => {
@@ -1012,11 +1012,11 @@ function wire() {
     tab.click();
   };
   $('shareBtn').onclick = () => SH.open(ctx, 'share'); $('radioBtn').onclick = () => SH.open(ctx, 'radio');
-  $('demoLaunch').onclick = async () => { const m = await import('/atlas/demo.js?v=20261129mac4'); m.openDemo(ctx); };
+  $('demoLaunch').onclick = async () => { const m = await import('/atlas/demo.js?v=20261129mac5'); m.openDemo(ctx); };
   initInfoTips();
   const launchParams = new URLSearchParams(location.search);
   if (launchParams.get('demo') === '1') setTimeout(async () => {
-    const m = await import('/atlas/demo.js?v=20261129mac4');
+    const m = await import('/atlas/demo.js?v=20261129mac5');
     m.openDemo(ctx, launchParams.get('chapter'));
   }, 600);   // deep link for a jury screen / kiosk
   $('recordBtn').onclick = () => { $('moreMenu').open = false; SH.open(ctx, 'record', { slot: S.selRoom }); };

@@ -139,8 +139,6 @@ html:not(#dx-a):not(#dx-b):not(#dx-c) body #demo#demo .dm-chp { background: none
 #demo .en-vs { font-size: var(--dm-s); color: var(--dm-sub); }
 
 #demo .dm-film { position: relative; }
-#demo .dm-beam { position: absolute; z-index: 8; right: 330px; top: 56%; width: 150px; height: 3px; border-radius: 2px; opacity: 0; background: repeating-linear-gradient(90deg, var(--dm-gold) 0 10px, transparent 10px 20px); background-size: 20px 3px; transition: opacity .4s; pointer-events: none; }
-#demo .dm-beam.on { opacity: 1; animation: dm-dots .5s linear infinite; }
 #demo .ph-noise { font: 400 12px/1.3 var(--dm-font); color: var(--dm-sub); }
 /* the phone: Mira's, then the rescuer's — one frame, same place */
 #demo .dm-dev { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
@@ -245,7 +243,7 @@ html:not(#dx-a):not(#dx-b):not(#dx-c) body #demo#demo .dm-chp { background: none
 @keyframes dm-walk { from { opacity: 0; transform: translateX(-70px); } to { opacity: 1; transform: none; } }
 @keyframes dm-alarm { 0%, 100% { opacity: 0; } 25%, 60% { opacity: 1; } 42% { opacity: .35; } }
 @keyframes dm-dots { to { background-position: 20px 0; } }
-@keyframes dm-roll { from { transform: translateY(0); } to { transform: translateY(-32px); } }
+@keyframes dm-roll { from { transform: translateY(0); } to { transform: translateY(-100%); } }
 @keyframes dm-ripple { from { transform: scale(1); opacity: .8; } to { transform: scale(14); opacity: 0; } }
 
 @media (max-width: 1180px) {
@@ -270,7 +268,7 @@ html:not(#dx-a):not(#dx-b):not(#dx-c) body #demo#demo .dm-chp { background: none
   #demo .dm-door { position: relative; inset: auto; } #demo .dm-door[style*="hidden"] { display: none; } #demo[data-ch="entrance"] .dm-mon-in { display: none; }
   #demo .en-scene { grid-template-columns: auto auto; padding: 16px; gap: 12px; } #demo .en-scene { flex: none; } #demo .dm-poster { width: 190px; padding: 16px; } #demo .dm-poster h3 { font-size: 19px; } #demo .pst-s { font-size: 12px; } #demo .pst-qr { width: 96px; } #demo .pst-n { display: none; }
   #demo .en-mira .ic { width: 64px; height: 64px; } #demo .vf { width: 150px; height: 150px; } #demo .vf svg { width: 118px; height: 118px; }
-  #demo .dm-fin { position: relative; inset: auto; padding: 16px 24px; display: flex; flex-direction: column; } #demo .dm-beam { display: none; } #demo .flow { grid-template-columns: 1fr; gap: 20px; } #demo .flow li + li::before { content: '↓'; left: 50%; top: -20px; transform: none; } #demo .tiles { grid-template-columns: 1fr; } #demo .fin-h { font-size: 22px; } #demo .dm-fin:not([hidden]) ~ *, #demo:is([data-beat="audit"], [data-beat="end"]) :is(.dm-mac, .dm-desk) { display: none; }
+  #demo .dm-fin { position: relative; inset: auto; padding: 16px 24px; display: flex; flex-direction: column; } #demo .flow { grid-template-columns: 1fr; gap: 20px; } #demo .flow li + li::before { content: '↓'; left: 50%; top: -20px; transform: none; } #demo .tiles { grid-template-columns: 1fr; } #demo .fin-h { font-size: 22px; } #demo .dm-fin:not([hidden]) ~ *, #demo:is([data-beat="audit"], [data-beat="end"]) :is(.dm-mac, .dm-desk) { display: none; }
   #demo .cp li { grid-template-columns: 1fr; gap: 6px; font-size: 14px; } #demo .cp em { justify-content: flex-start; } #demo .end-p { grid-template-columns: 1fr; } #demo .end-line { font-size: 22px; }
   #demo .dm-rail { flex-direction: column; align-items: stretch; gap: 6px; height: auto; min-height: 96px; padding-top: 8px; padding-bottom: 8px; } #demo .dm-pow .dm-sec:has(.bars) { grid-template-columns: auto minmax(0, 1fr); } #demo .dm-pow .bars { grid-column: 1 / -1; grid-row: auto; } #demo .dm-pow { flex-direction: column; gap: 6px; } #demo .pw-n { font-size: 17px; } #demo .pw-l { font-size: 13px; }
   #demo .dm-chips { justify-content: flex-start; gap: 4px; } #demo .dm-chips li { font-size: 11px; padding: 2px 7px; }
@@ -803,3 +801,212 @@ html:not(#dx-a):not(#dx-b):not(#dx-c) body #demo#demo .phone-feature-tabs button
 #demo[data-ch="plan"] .dm-report-paths > span {padding:4px 2px;}
 #demo[data-ch="plan"] .dm-main-path button {padding:5px 7px;}
 @media(max-width:760px){#demo[data-ch="plan"] .dm-phone{padding:16px;}#demo .dm-crisis-shot:has(.dm-workflow-expand[open]){min-height:min(440px,60dvh);}}
+
+/* ───────────── Live motion (mac5): data-flow conduit, partner strip, micro-animations, interactive architecture map.
+   Everything below is transform / opacity / colour only — no layout shift. Reduced motion is handled at the end of this block. */
+
+/* 1 · Conduit: the drawing lives in the real gap between the two screens (desktop only); JS measures the gap and never covers a text box. */
+#demo .dm-conduit { display:none; }
+@media (min-width:1100px) {
+  #demo .dm-film { column-gap:112px; }
+  #demo .dm-conduit { display:block; position:absolute; z-index:5; pointer-events:none; overflow:hidden; }
+  #demo .dm-photo-transfer { display:none !important; }
+}
+#demo .dm-conduit svg { display:block; width:100%; height:100%; overflow:hidden; color:#8e8e93; animation:dm-fade .35s ease both; }
+#demo .dm-conduit :is(svg.cd-blue,.t-blue) { color:#0a84ff; } #demo .dm-conduit :is(svg.cd-amber,.t-amber) { color:#ff9f0a; } #demo .dm-conduit :is(svg.cd-ok,.t-ok) { color:#30d158; }
+#demo .dm-conduit :is(svg.cd-cyan,.t-cyan) { color:#64d2ff; } #demo .dm-conduit :is(svg.cd-rose,.t-rose) { color:#ff453a; } #demo .dm-conduit svg.cd-dim { color:#8e8e93; }
+#demo .dm-conduit text { font:650 11px/1.3 var(--dm-font); letter-spacing:.03em; fill:currentColor; }
+#demo .dm-conduit text.cd-sub { fill:#98989d; font-weight:600; }
+#demo .dm-conduit text.cd-num { font-size:22px; font-weight:700; letter-spacing:-.01em; fill:currentColor; }
+#demo .dm-conduit svg:not(.cd-dim) text.cd-num { fill:currentColor; }
+#demo .dm-conduit .cd-static { display:none; font-size:16px; }
+#demo .dm-conduit .wire { stroke:currentColor; stroke-width:1.5; stroke-dasharray:3 6; opacity:.5; }
+#demo .dm-conduit .cd-dash .wire, #demo .dm-conduit svg.cd-dash .wire { stroke-dasharray:6 12; opacity:.8; animation:dm-wire-dash .7s linear infinite; }
+#demo .dm-conduit svg.cd-lit .wire { stroke-dasharray:none; opacity:1; stroke-width:2; filter:drop-shadow(0 0 5px currentColor); }
+#demo .dm-conduit .port { fill:currentColor; }
+#demo .dm-conduit .barrier { stroke:#f5f5f7; stroke-width:1.5; stroke-dasharray:4 5; opacity:.75; }
+#demo .dm-conduit .beam { stroke:currentColor; stroke-width:2.5; stroke-linecap:round; filter:drop-shadow(0 0 6px currentColor); animation:dm-beam-sweep .9s ease-in-out infinite alternate; }
+#demo .dm-conduit .beam.still { animation:none; }
+#demo .dm-conduit .ring { fill:none; stroke:currentColor; stroke-width:1.5; vector-effect:non-scaling-stroke; transform-box:fill-box; transform-origin:center; opacity:0; animation:dm-ring 1.5s ease-out infinite; }
+#demo .dm-conduit .ring.shock { animation-duration:1.1s; }
+#demo .dm-conduit .pk { fill:currentColor; opacity:0; filter:drop-shadow(0 0 5px currentColor); animation:dm-pkt 1.4s linear infinite; }
+#demo .dm-conduit .pk .hole { fill:#0b0d10; }
+#demo .dm-conduit .pk.seq1 { animation-name:dm-pkt-first; } #demo .dm-conduit .pk.seq2 { animation-name:dm-pkt-second; }
+#demo .dm-conduit .cd-pop { transform-box:fill-box; transform-origin:center; animation:dm-pop .5s cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes dm-fade { from { opacity:0; } }
+@keyframes dm-wire-dash { to { stroke-dashoffset:var(--dm-dash,18px); } }
+@keyframes dm-pkt { 0% { transform:translateX(0); opacity:0; } 12%,85% { opacity:1; } 100% { transform:translateX(var(--dm-travel)); opacity:0; } }
+@keyframes dm-pkt-first { 0% { transform:translateX(0); opacity:0; } 5%,36% { opacity:1; } 42%,100% { transform:translateX(var(--dm-travel)); opacity:0; } }
+@keyframes dm-pkt-second { 0%,48% { transform:translateX(0); opacity:0; } 53%,84% { opacity:1; } 90%,100% { transform:translateX(var(--dm-travel)); opacity:0; } }
+@keyframes dm-beam-sweep { from { transform:translateY(-16px); } to { transform:translateY(16px); } }
+@keyframes dm-ring { from { transform:scale(1); opacity:.95; } to { transform:scale(11); opacity:0; } }
+@keyframes dm-pop { from { transform:scale(.4); opacity:0; } }
+
+/* the reported room: glows while the voice streams, rings on Apply (.dm-labels never takes pointer events) */
+#demo .dm-labels .dl.hot { box-shadow:0 0 0 2px #ff9f0a, 0 0 22px #ff9f0acc; animation:dm-hot 1s ease-in-out infinite; }
+#demo .dm-labels .dl.shock::before, #demo .dm-labels .dl.shock::after { content:''; position:absolute; left:50%; top:110%; width:22px; height:22px; margin:-11px 0 0 -11px; border-radius:50%; border:2px solid #ff9f0a; opacity:0; animation:dm-shock 1.15s ease-out infinite; }
+#demo .dm-labels .dl.shock::after { animation-delay:.4s; }
+@keyframes dm-hot { 50% { box-shadow:0 0 0 2px #ff9f0a66, 0 0 8px #ff9f0a55; } }
+@keyframes dm-shock { from { transform:scale(.4); opacity:.95; } to { transform:scale(4.4); opacity:0; } }
+#demo .dm-apply { position:relative; }
+#demo[data-beat="click"] .dm-apply.done::after { content:''; position:absolute; inset:-3px; border-radius:inherit; border:2px solid #0a84ff; opacity:0; pointer-events:none; animation:dm-shock-box 1s ease-out 3; }
+@keyframes dm-shock-box { from { transform:scale(1); opacity:.9; } to { transform:scale(1.3,1.9); opacity:0; } }
+#demo[data-beat="click"] .dm-tally .changed { animation:dm-count-glow 1.5s ease-out 1; }
+@keyframes dm-count-glow { 0%,100% { box-shadow:0 0 0 6px #ff9f0a00; background:#ff9f0a00; } 22% { box-shadow:0 0 0 6px #ff9f0a2e, 0 0 22px #ff9f0a80; background:#ff9f0a2e; } }
+
+/* 3 · Live partner strip: the active partner as a pulsing pill with its measured line, five clickable partner chips */
+#demo .dm-rail { gap:16px; }
+#demo .dm-pow .dm-sec.on { position:relative; flex:0 1 auto; padding:3px 14px 3px 26px; border:1px solid #0a84ff59; border-radius:999px; background:#0a84ff12; animation:dm-pill-glow 2.4s ease-in-out infinite; }
+#demo .dm-pow .dm-sec.on::before { content:''; position:absolute; left:10px; top:50%; width:8px; height:8px; margin-top:-4px; border-radius:50%; background:#30d158; animation:dm-live-dot 1.6s ease-out infinite; }
+#demo .dm-pow .dm-sec.on .pw-n { color:#f5f5f7; }
+#demo .dm-chips { display:flex; flex:none; flex-wrap:nowrap; align-items:center; justify-content:flex-end; gap:6px; }
+#demo .dm-chips li { display:flex; padding:0; border:0; }
+html:not(#dx-a):not(#dx-b):not(#dx-c) body #demo#demo .dm-chip { display:inline-flex; align-items:center; min-height:26px !important; padding:3px 11px !important; border-radius:999px !important; border:1px solid #ffffff24 !important; background:#ffffff08 !important; color:#98989d !important; font:500 11px/1.3 var(--dm-font) !important; white-space:nowrap; cursor:pointer; transition:color .25s, border-color .25s, background .25s; }
+html:not(#dx-a):not(#dx-b):not(#dx-c) body #demo#demo .dm-chip:hover { color:#f5f5f7 !important; border-color:#0a84ff !important; }
+html:not(#dx-a):not(#dx-b):not(#dx-c) body #demo#demo .dm-chip.lit { color:#f5f5f7 !important; border-color:#0a84ff !important; background:#0a84ff29 !important; animation:dm-chip-glow 1.8s ease-in-out infinite; }
+#demo .dm-chip.lit[data-state="active"]::before { content:''; flex:none; width:6px; height:6px; margin-right:6px; border-radius:50%; background:#30d158; }
+@keyframes dm-pill-glow { 50% { box-shadow:0 0 16px #0a84ff47; } }
+@keyframes dm-live-dot { 0% { box-shadow:0 0 0 0 #30d158b3; } 100% { box-shadow:0 0 0 8px #30d15800; } }
+@keyframes dm-chip-glow { 50% { box-shadow:0 0 12px #0a84ff80; } }
+@media (min-width:761px) {
+  #demo .dm-pow .dm-sec.on .bars { display:flex; flex:none; gap:14px; }
+  #demo .dm-pow .dm-sec.on .bars > span { display:grid; grid-template-columns:auto 56px auto; gap:6px; align-items:center; font:500 11px/1.3 var(--dm-font); }
+  #demo .dm-pow .dm-sec.on .bars i { height:5px; border-radius:3px; }
+}
+#demo .bars i { transform-origin:left center; animation:dm-bar-fill 1s cubic-bezier(.2,.7,.2,1) both; }
+#demo .bars .g i { animation-delay:.25s; background:#30d158; } #demo .bars .g b { color:#30d158; }
+@keyframes dm-bar-fill { from { transform:scaleX(0); } }
+@media (max-width:760px) {
+  #demo .dm-rail { flex-direction:column; align-items:stretch; justify-content:center; gap:4px; height:auto; min-height:42px; padding-top:6px; padding-bottom:6px; }
+  #demo .dm-pow .dm-sec.on { padding:0; border:0; border-radius:0; background:none; animation:none; }
+  #demo .dm-pow .dm-sec.on::before { display:none; }
+  #demo .dm-chips { display:flex; justify-content:flex-start; gap:4px; }
+  html:not(#dx-a):not(#dx-b):not(#dx-c) body #demo#demo .dm-chip { min-height:24px !important; padding:2px 7px !important; }
+}
+
+/* 4 · Micro-animations: card entrance + accent, drawn strike / underline, counter roll */
+#demo .dm-sec.dm-in:is(.dm-compare-card,.dm-gate-card,.dm-journal-card,.dm-helper-card,.rx-ok) { animation:dm-card-in .45s cubic-bezier(.2,.9,.25,1.12) both; }
+#demo .dm-sec.dm-in .dm-compare > div { animation:dm-card-in .45s cubic-bezier(.2,.9,.25,1.12) both; } #demo .dm-sec.dm-in .dm-compare > div:nth-child(2) { animation-delay:.12s; }
+#demo[data-beat="floorSheet"] .dm-audit-split > section { animation:dm-card-in .45s cubic-bezier(.2,.9,.25,1.12) both; } #demo[data-beat="floorSheet"] .dm-audit-split > section:nth-child(2) { animation-delay:.12s; }
+#demo .dm-audit-split .emphasis { animation:dm-emphasis 1.2s ease-out 1; }
+#demo .dm-sec:is(.dm-compare-card,.dm-gate-card,.dm-journal-card,.dm-helper-card) { position:relative; }
+#demo .dm-sec:is(.dm-compare-card,.dm-gate-card,.dm-journal-card,.dm-helper-card)::before { content:''; position:absolute; left:-10px; top:2px; bottom:2px; width:3px; border-radius:2px; background:#ff9f0a; pointer-events:none; }
+#demo .dm-sec:is(.dm-journal-card,.dm-helper-card)::before { background:#30d158; }
+#demo[data-beat="guidance"] .dm-sec.dm-helper-card::before { animation:dm-helper-glow 1.8s ease-in-out infinite; }
+@keyframes dm-card-in { from { opacity:0; transform:translateY(8px); } }
+@keyframes dm-emphasis { 0% { box-shadow:0 0 0 0 #0a84ff00; } 30% { box-shadow:0 0 0 1px #0a84ff, 0 0 22px #0a84ff55; } 100% { box-shadow:0 0 0 0 #0a84ff00; } }
+@keyframes dm-helper-glow { 50% { box-shadow:0 0 14px 2px #30d158; } }
+#demo .tw { position:relative; }
+#demo .tw.struck { text-decoration:none; }
+#demo .tw.struck::after { content:''; position:absolute; left:-2px; right:-2px; top:54%; height:2px; border-radius:1px; background:#ff453a; box-shadow:0 0 6px #ff453a99; transform-origin:left center; animation:dm-draw .42s cubic-bezier(.3,.8,.3,1) both; pointer-events:none; }
+#demo .tw.under { text-decoration:none; }
+#demo .tw.under::before { content:''; position:absolute; left:0; right:0; bottom:-3px; height:2px; border-radius:1px; background:#ff9f0a; box-shadow:0 0 8px #ff9f0acc; transform-origin:left center; animation:dm-draw .5s cubic-bezier(.3,.8,.3,1) both; pointer-events:none; }
+@keyframes dm-draw { from { transform:scaleX(0); } }
+
+/* 5 · Finale: clickable architecture map and live feedback in the phone prototype */
+#demo .flow li { transition:border-color .25s, background .25s, box-shadow .25s; }
+#demo .flow li:hover { border-color:#0a84ff99; background:#0a84ff0f; }
+html:not(#dx-a):not(#dx-b):not(#dx-c) body #demo#demo .flow-btn { display:grid; gap:4px; align-content:start; justify-items:start; width:100%; min-height:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; color:var(--dm-ink) !important; text-align:left; cursor:pointer; }
+#demo .flow-btn::after { content:''; position:absolute; inset:0; border-radius:16px; }
+#demo .flow li + li::before { animation:dm-arrow-glow 1.8s ease-in-out infinite; } #demo .flow li:nth-child(3)::before { animation-delay:.3s; } #demo .flow li:nth-child(4)::before { animation-delay:.6s; }
+#demo .flow li.sel { border-color:#0a84ff; background:#0a84ff1f; box-shadow:0 0 0 1px #0a84ff, 0 0 24px #0a84ff55; }
+#demo .flow li.up { border-color:#ff9f0a8c; } #demo .flow li.down { border-color:#30d1588c; }
+#demo .flow li:is(.sel,.up)::before { color:#ff9f0a; } #demo .flow li.down::before { color:#30d158; }
+@keyframes dm-arrow-glow { 0%,100% { opacity:.45; text-shadow:none; } 50% { opacity:1; text-shadow:0 0 10px currentColor; } }
+#demo .flow-detail { display:grid; gap:10px; padding:16px 24px; border:1px solid #0a84ff59; border-radius:16px; background:#0a84ff0d; animation:dm-card-in .4s cubic-bezier(.2,.9,.25,1) both; }
+#demo .fd-k { font:600 12px/1.3 var(--dm-font); letter-spacing:.1em; text-transform:uppercase; color:#6cb6ff; }
+#demo .fd-facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px 20px; }
+#demo .fd-facts li { display:grid; gap:2px; align-content:start; }
+#demo .fd-facts b { font:600 22px/1.25 var(--dm-font); letter-spacing:-.01em; overflow-wrap:anywhere; }
+#demo .fd-facts span { font:400 12px/1.35 var(--dm-font); color:#98989d; }
+#demo .fd-links { display:flex; flex-wrap:wrap; gap:6px 18px; font:500 12px/1.35 var(--dm-font); }
+#demo .fd-up { color:#ff9f0a; } #demo .fd-down { color:#30d158; }
+#demo .fd-n { font:400 13px/1.4 var(--dm-font); color:#b0b0b5; }
+html:not(#dx-a):not(#dx-b):not(#dx-c) body #demo#demo .flow-close { justify-self:start; min-height:0 !important; font:500 12px/1.3 var(--dm-font) !important; padding:7px 10px !important; border:1px solid #ffffff24 !important; border-radius:8px !important; background:#ffffff0b !important; color:#f5f5f7 !important; cursor:pointer; }
+#demo .phone-ic { position:relative; display:block; width:24px; height:24px; }
+#demo .phone-ic .ic { display:block; width:24px; height:24px; }
+#demo .phone-prototype[data-feature="voice"] .phone-ic::before, #demo .phone-prototype[data-feature="voice"] .phone-ic::after { content:''; position:absolute; inset:-5px; border-radius:50%; border:2px solid #ff453a; opacity:0; animation:dm-mic-ring 1.5s ease-out infinite; }
+#demo .phone-prototype[data-feature="voice"] .phone-ic::after { animation-delay:.5s; }
+#demo .phone-prototype[data-feature="voice"][data-advanced="true"] .phone-ic::before, #demo .phone-prototype[data-feature="voice"][data-advanced="true"] .phone-ic::after { border-color:#ff9f0a; }
+@keyframes dm-mic-ring { from { transform:scale(.7); opacity:.9; } to { transform:scale(1.9); opacity:0; } }
+#demo .phone-photo-example { position:relative; overflow:hidden; }
+#demo .phone-photo-example::after { content:''; position:absolute; inset:0; background:linear-gradient(100deg,transparent 30%,#ffffff1f 50%,transparent 70%); transform:translateX(-100%); animation:dm-shimmer 1.6s ease-in-out infinite; pointer-events:none; }
+#demo .phone-upload { position:absolute; left:0; right:0; bottom:0; height:3px; background:#ffffff1f; }
+#demo .phone-upload::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent,#64d2ff,transparent); transform:translateX(-100%); animation:dm-shimmer 1.2s linear infinite; }
+#demo .phone-prototype[data-advanced="true"] .phone-photo-example::after { animation:none; }
+#demo .phone-prototype[data-advanced="true"] .phone-upload::after { background:#30d158; transform:none; transform-origin:left center; animation:dm-draw .9s ease-out both; }
+@keyframes dm-shimmer { to { transform:translateX(100%); } }
+#demo .phone-hazard { position:relative; display:grid; place-items:center; height:52px; color:#ff9f0a; }
+#demo .phone-hazard .ic { width:34px; height:34px; animation:dm-shield 1.8s ease-in-out infinite; }
+#demo .phone-hazard::before { content:''; position:absolute; left:50%; top:50%; width:40px; height:40px; margin:-20px 0 0 -20px; border-radius:50%; border:2px solid currentColor; opacity:0; animation:dm-mic-ring 1.8s ease-out infinite; }
+#demo .phone-hazard .tick { stroke-dasharray:12; stroke-dashoffset:12; }
+#demo .phone-prototype[data-advanced="true"] .phone-hazard { color:#30d158; }
+#demo .phone-prototype[data-advanced="true"] .phone-hazard .tick { animation:dm-tick .5s ease-out .15s forwards; }
+@keyframes dm-shield { 50% { transform:scale(1.08); filter:drop-shadow(0 0 8px currentColor); } }
+@keyframes dm-tick { to { stroke-dashoffset:0; } }
+
+/* Reduced motion: no pulses, beams, packets or rings. The conduit keeps its labels and a static direction arrow. */
+@media (prefers-reduced-motion:reduce) {
+  #demo .dm-conduit :is(.pk,.ring) { display:none; }
+  #demo .dm-conduit :is(svg,.wire,.beam,.cd-pop) { animation:none !important; }
+  #demo .dm-conduit .cd-static { display:block; }
+  #demo .dm-labels .dl.hot { animation:none; }
+  #demo .dm-labels .dl.shock::before, #demo .dm-labels .dl.shock::after, #demo .dm-apply.done::after, #demo .phone-ic::before, #demo .phone-ic::after, #demo .phone-hazard::before, #demo .phone-photo-example::after { display:none; }
+  #demo .dm-pow .dm-sec.on, #demo .dm-pow .dm-sec.on::before, #demo .dm-chip.lit, #demo .flow li + li::before, #demo .phone-hazard .ic, #demo .dm-sec.dm-helper-card::before, #demo .dm-tally .changed { animation:none !important; }
+  #demo .bars i, #demo .tw.struck::after, #demo .tw.under::before, #demo .dm-sec.dm-in, #demo .dm-compare > div, #demo .dm-audit-split > section, #demo .flow-detail { animation:none !important; }
+  #demo .phone-upload::after { animation:none !important; transform:translateX(-100%); } #demo .phone-prototype[data-advanced="true"] .phone-upload::after { transform:none; }
+  #demo .phone-hazard .tick { animation:none !important; } #demo .phone-prototype[data-advanced="true"] .phone-hazard .tick { stroke-dashoffset:0; }
+}
+
+/* A paused or sought frame shows the settled picture: entrance animations jump to their end, travelling packets give way to a static arrow.
+   After the 60 seconds the closing panels are an interactive page, so their feedback keeps moving. */
+#demo.paused:not([data-finished="true"]) :is(.dm-conduit svg, .dm-conduit .cd-pop, .dm-sec.dm-in, .dm-compare > div, .dm-audit-split > section, .bars i) { animation-delay:-5s !important; }
+#demo.paused .tw.struck::after, #demo.paused .tw.under::before { animation-delay:-5s !important; }
+#demo.paused .dm-conduit :is(.pk,.ring) { display:none; }
+#demo.paused .dm-conduit .cd-static { display:block; }
+#demo[data-finished="true"].paused #dmEnd * { animation-play-state:running !important; }
+
+/* Opening scheme: the process step by step. A link is laid to each next step and its partner is pulled in beside it; every step is a button. */
+#demo .dm-crisis-shot > :is(.dm-scenario-count,.dm-src,.dm-workflow-expand) { grid-column:1 / -1; }
+#demo .dm-pipe { display:grid; gap:6px; min-width:0; align-content:center; }
+#demo .dm-pipe li { position:relative; min-width:0; animation:dm-pipe-in .5s cubic-bezier(.2,.9,.25,1.1) both; animation-delay:calc(var(--i) * .22s + .2s); }
+#demo .dm-pipe li + li::before { content:''; position:absolute; z-index:1; left:28px; top:-14px; width:2px; height:22px; border-radius:1px; background:linear-gradient(#0a84ff,#30d158); box-shadow:0 0 8px #0a84ff99; transform-origin:top center; animation:dm-pipe-link .3s ease-out both; animation-delay:calc(var(--i) * .22s + .1s); pointer-events:none; }
+html:not(#dx-a):not(#dx-b):not(#dx-c) body #demo#demo .dm-pipe-step { display:grid; grid-template-columns:38px minmax(0,1fr) auto; gap:10px; align-items:center; width:100%; min-height:0 !important; padding:6px 9px !important; border:1px solid #ffffff1f !important; border-radius:12px !important; background:#ffffff05 !important; color:#f5f5f7 !important; box-shadow:none; text-align:left; cursor:pointer; transition:border-color .3s, background .3s; }
+html:not(#dx-a):not(#dx-b):not(#dx-c) body #demo#demo .dm-pipe-step:hover, html:not(#dx-a):not(#dx-b):not(#dx-c) body #demo#demo .dm-pipe-step.is-selected { border-color:#0a84ff !important; background:#0a84ff14 !important; }
+#demo .pp-ic { position:relative; z-index:2; display:grid; place-items:center; width:38px; height:38px; border-radius:50%; border:1px solid #0a84ff66; background:#12161d; color:#6cb6ff; }
+#demo .pp-ic .ic { width:20px; height:20px; }
+#demo .pp-ic .dm-pipe-qr { width:22px; height:22px; border-radius:3px; background:#fff; padding:2px; display:block; }
+#demo .pp-t { display:grid; gap:1px; min-width:0; }
+#demo .pp-t b { font:600 13px/1.3 var(--dm-font); }
+#demo .pp-t span { font:400 11px/1.35 var(--dm-font); color:#98989d; }
+#demo .pp-p { display:grid; gap:1px; max-width:128px; padding:4px 8px; border-radius:8px; border:1px solid #30d15847; background:#30d1580f; text-align:right; animation:dm-pipe-partner .45s cubic-bezier(.2,.9,.25,1.1) both; animation-delay:calc(var(--i) * .22s + .45s); }
+#demo .pp-p b { font:600 11px/1.3 var(--dm-font); color:#30d158; }
+#demo .pp-p span { font:400 11px/1.3 var(--dm-font); color:#b0b0b5; }
+@keyframes dm-pipe-in { from { opacity:0; transform:translateY(8px); } }
+@keyframes dm-pipe-link { from { transform:scaleY(0); } }
+@keyframes dm-pipe-partner { from { opacity:0; transform:translateX(14px); } }
+/* in the film the same steps follow the 60-second clock (JS sets .on / .cur), so pausing or seeking shows the right moment */
+#demo .dm-pipe[data-live] li { animation:none; opacity:0; transform:translateY(8px); transition:opacity .35s ease, transform .35s cubic-bezier(.2,.9,.25,1.1); }
+#demo .dm-pipe[data-live] li.on { opacity:1; transform:none; }
+#demo .dm-pipe[data-live] li + li::before { animation:none; transform:scaleY(0); transition:transform .3s ease-out; }
+#demo .dm-pipe[data-live] li.on + li.on::before, #demo .dm-pipe[data-live] li.on::before { transform:scaleY(1); }
+#demo .dm-pipe[data-live] .pp-p { animation:none; opacity:0; transform:translateX(14px); transition:opacity .35s ease .18s, transform .35s cubic-bezier(.2,.9,.25,1.1) .18s; }
+#demo .dm-pipe[data-live] li.on .pp-p { opacity:1; transform:none; }
+html:not(#dx-a):not(#dx-b):not(#dx-c) body #demo#demo .dm-pipe[data-live] li.cur .dm-pipe-step { border-color:#0a84ff !important; background:#0a84ff1a !important; box-shadow:0 0 18px #0a84ff40; }
+#demo .dm-pipe li.cur .pp-ic { border-color:#0a84ff; box-shadow:0 0 12px #0a84ff99; }
+@media (min-width:761px) {
+  #demo .ff-in .dm-crisis-shot { grid-template-columns:minmax(0,380px) minmax(0,1fr); column-gap:20px; align-items:stretch; }
+  #demo .ff-in .dm-arrival-scene { min-height:0; }
+}
+#demo[data-ch="plan"] .dm-phone .dm-arrival-scene { display:none; }
+@media (max-width:760px) {
+  #demo .ff-in .pp-t span { display:none; }
+  #demo .pp-p { max-width:112px; }
+  html:not(#dx-a):not(#dx-b):not(#dx-c) body #demo#demo .dm-pipe-step { grid-template-columns:32px minmax(0,1fr) auto; gap:8px; padding:5px 7px !important; }
+  #demo .pp-ic { width:32px; height:32px; } #demo .dm-pipe li + li::before { left:23px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #demo .dm-pipe li, #demo .dm-pipe li + li::before, #demo .dm-pipe .pp-p { animation:none !important; }
+  #demo .dm-pipe[data-live] li, #demo .dm-pipe[data-live] .pp-p { opacity:1; transform:none; } #demo .dm-pipe[data-live] li + li::before { transform:none; }
+}
+@media (min-width:761px) { #demo .ff-in .dm-arrival-scene { grid-template-columns:minmax(0,.8fr) 12px 126px 12px minmax(0,1fr); gap:3px; padding:14px 8px; } }

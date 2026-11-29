@@ -34,8 +34,11 @@ const SAY = {
   s7: [53400, 'audit', "The safety lead gets the record. Gemini can help review it. Aikido scanned the software."],
 };
 const READBACK_AT = 22200;
-// camera: [t, share of the way to the reported room, zoom, orbit°, tilt°] — wide and slow → push in on the room → hold close → pull back on Apply → wide orbit
-const KF = [[0,0,.95,-12,0],[3000,0,1.1,-8,0],[6400,0,1.05,-8,0],[12600,.15,1.03,5,-3],[16800,.2,1.08,8,-4],[22000,.15,1.05,5,-2],[CLICK_AT,.25,1.12,8,-3],[35400,0,1.02,-8,0],[37800,.15,1.05,-5,0],[46200,0,1.05,-8,0],[53200,0,1.05,-8,0],[DUR,0,1.05,-8,0]];
+// camera: [t, share of the way to the reported room, zoom, orbit°, tilt°] — the pose is reached AT t and eased over the whole interval from the
+// previous keyframe: slow orbital glide over the floor → push in on the reported room while Mira speaks → hold close through Apply → majestic pull-back
+const KF = [[0,0,.96,-18,0],[6400,0,1.12,-6,0],[12600,0,1.06,-2,-1],[15600,.45,1.42,12,-4],[21800,.45,1.46,13,-4],[23400,.55,1.54,12,-4],[35400,.55,1.56,10,-4],[38800,.15,1.12,-8,0],[46200,0,1.05,-8,0],[DUR,0,1.05,-8,0]];
+// partner chips jump to the moment each partner is on screen
+const JUMP = { gemini: 0, distil: 12600, gradium: READBACK_AT, clickhouse: CLICK_AT, aikido: 57000 }, CHIPS = ['gemini', 'distil', 'gradium', 'clickhouse', 'aikido'];
 // simple line icons (inline SVG, currentColor)
 const svg = (d, extra = '') => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${d}</svg>`;
 const IC = {
@@ -55,6 +58,7 @@ const IC = {
   wifi: svg('<path d="M3.500 9.500a12.500 12.500 0 0117 0M6.500 13a8 8 0 0111 0M9.500 16.300a3.800 3.800 0 015 0M12 19.500v.01"/>'),
   nonet: svg('<circle cx="12" cy="12" r="9"/><path d="M5.700 5.700l12.600 12.600"/>'),
   person: svg('<circle cx="12" cy="6" r="3"/><path d="M6.500 21v-5.500a5.500 5.500 0 0111 0V21"/>'),
+  shield: svg('<path d="M12 3l7 3v5.500c0 4.400-2.900 7.900-7 9.500-4.100-1.600-7-5.100-7-9.500V6z"/><path class="tick" d="M9 12l2.200 2.200L15 10.500"/>'),
 };
 
 // click → first frame: the launch buttons live in the console; this capture listener times every click after the module is loaded,
@@ -73,9 +77,21 @@ const words = (s) => String(s || '').trim().split(/\s+/).filter(Boolean);
 const processFlow = (details=[]) => `<ol class="dm-process" aria-label="SWEEP report to decision">${['Phone report','Quote check / read-back','Coordinator approves','Map & record'].map((s,i)=>`<li style="--step:${i}"><b>${esc(s)}</b>${details[i]?`<span>${esc(details[i])}</span>`:''}</li>`).join('')}</ol>`;
 const WORKFLOW={plan:['Prepared floor','Reviewed before the drill. Optional Gemini import; this film uses the reviewed KALLE sample.'],join:['Entry QR + building Wi-Fi','The entrance code identifies each phone. Reporting needs local Wi-Fi to this Mac.'],radio:['Mira reports the room','The actual rehearsal voice is transcribed locally. Original words stay attached.'],quote:['Exact quote + correction','“Clear” was corrected to “locked”. The correction stays in the proposal; an unnamed all-clear changes zero rooms.'],readback:['Spoken read-back','Mira checks the meaning before the coordinator can use it.'],no:['No → stop','A rejected reading cannot be applied. The recorded HTTP 409 leaves the approved map unchanged. A different corrected report must be reviewed.'],yes:['Yes → coordinator Apply','Mira’s yes permits review. Only the coordinator’s Apply changes the room and writes the journal.'],photo:['Room unknown → photo','The actual image reaches the coordinator’s inbox. It does not automatically locate the phone or change the map.'],reply:['Identify + reply to same phone','The coordinator assigns the room by human judgment and sends the actual reply to the phone that sent the image.'],handoff:['Signed rescuer map','A prepared phone verifies the full-floor QR without a network. Compact sound carries sectors. Integrity is not a safety guarantee.'],audit:['Drill record + observer gaps','The safety lead can trace the source quote, confirmation and decision. An observer still checks who reached the assembly point.'],helper:['Optional read-only helper','The local helper reads approved facts. It cannot apply room changes or certify an escape route.']};
 function workflowTree(open=false){const node=k=>`<button type="button" data-wf-node="${k}" aria-expanded="false">${esc(WORKFLOW[k][0])}</button>`,row=keys=>`<div class="wf-row">${keys.map(node).join('<i class="dm-wf-connector" aria-hidden="true">→</i>')}</div>`,fork=keys=>`<div class="wf-fork">${keys.map(k=>`<div><i class="dm-wf-connector" aria-hidden="true">↓</i>${node(k)}</div>`).join('')}</div>`;return `<details class="dm-workflow-expand"${open?' open':''}><summary class="dm-workflow-toggle">Inspect the process</summary><div class="dm-workflow-tree" aria-label="SWEEP process and branches">${row(['plan','join'])}${row(['radio','quote','readback'])}<p class="wf-branch-label">Reporter’s answer · two alternatives</p>${fork(['no','yes'])}<p class="wf-branch-label">If the room is unknown</p>${row(['photo','reply'])}<p class="wf-branch-label">Two outputs from the approved revision</p>${fork(['handoff','audit'])}${node('helper')}<div class="dm-workflow-detail" hidden></div></div></details>`;}
+// The process at a glance: six steps, each a button that opens its explanation. A link is laid to every next step and the partner
+// that helps there is pulled in beside it. In the film the steps follow the clock (PIPE_AT, pure in t); on the opening card they cascade once.
+const PIPE = [
+  ['plan', 'compass', 'Floor ready before the drill', 'Every room is on one shared map.', 'Gemini · before drill', 'Reviewed KALLE sample'],
+  ['join', 'qr', '350 people scan the entrance QR', 'Any phone becomes a field radio. No app.', 'SWEEP', 'Building Wi-Fi to the Mac'],
+  ['radio', 'mic', 'Voice or photo reaches the Mac', 'Speech is processed on the Mac in the building.', 'Distil Labs', 'Extract source quote'],
+  ['readback', 'drill', 'The phone reads it back', 'The speaker confirms or rejects the meaning.', 'Gradium', 'Spoken read-back'],
+  ['yes', 'check', 'One coordinator applies', 'Only a person changes the shared map.', 'ClickHouse', 'Approved journal'],
+  ['handoff', 'lock', 'Signed map and drill record', 'Rescuer verifies offline. Safety lead reviews.', 'Aikido', 'Dated software scan'],
+];
+const PIPE_AT = [300, 800, 1300, 1800, 2300, 2800];
+const pipeline = () => `<ol class="dm-pipe" aria-label="SWEEP process and partners, step by step">${PIPE.map(([k, ic, t, d, pn, pr], i) => `<li style="--i:${i}"><button type="button" class="dm-pipe-step" data-wf-main="${k}"><span class="pp-ic" aria-hidden="true">${ic === 'qr' ? qrSvg('SWEEP entrance illustration — not a join code', 'dm-pipe-qr') : IC[ic]}</span><span class="pp-t"><b>${esc(t)}</b><span>${esc(d)}</span></span><span class="pp-p"><b>${esc(pn)}</b><span>${esc(pr)}</span></span></button></li>`).join('')}</ol>`;
 function crisisShot(open=false,photoUrl=null){
   const camera=svg('<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>');
-  return `<div class="dm-crisis-shot"><p class="dm-scenario-count">350 people · drill scenario</p><div class="dm-arrival-scene"><div class="dm-arrivals" aria-label="Representative people arriving">${[0,1,2].map(i=>`<span style="--person:${i}">${IC.person}</span>`).join('')}<small>People arrive</small></div><i class="dm-local-arrow" aria-hidden="true">→</i><div class="dm-mini-phone" aria-label="Phone interface preview: entry QR opens the field radio"><div class="dm-mini-qr">${qrSvg('SWEEP entrance illustration — not a join code','dm-entry-qr')}<b>Scan entrance QR</b><span class="dm-scan-sweep" aria-hidden="true"></span></div><div class="dm-mini-radio"><p>SWEEP · Field radio</p><div class="dm-radio-talk">${IC.mic}<b>Hold to talk</b></div><div class="dm-radio-photo">${photoUrl?`<img src="${esc(photoUrl)}" alt="Actual prepared drill photo thumbnail">`:camera}<b>Send photo</b></div><small>Interface preview</small></div></div><i class="dm-local-arrow" aria-hidden="true">→</i><div class="dm-coordinator-seat">${IC.monitor}<b>One coordinator</b><small>Mac + shared floor</small></div></div><div class="dm-report-paths" aria-label="Voice and photo go to the Mac; replies return to the same phone"><span>${IC.mic}<b>Voice → Mac</b></span><span>${camera}<b>Photo → Mac</b></span><span>${IC.phone}<b>Reply ← Mac</b></span></div><p class="dm-crisis-route">Your phone becomes a field radio over building Wi-Fi.</p><div class="dm-role-key" aria-label="Partner roles"><span><b>Gemini · before drill</b>Reviewed KALLE sample</span><span><b>Distil Labs</b>Extract source quote</span><span><b>Gradium</b>Spoken read-back</span><span><b>ClickHouse</b>Approved journal</span><span><b>Aikido</b>Dated software scan</span></div><p class="dm-src">Illustrated check-in, not a live input. 350 is the drill scenario, not a connected-phone count.</p>${workflowTree(open)}</div>`;
+  return `<div class="dm-crisis-shot"><p class="dm-scenario-count">350 people · drill scenario</p><div class="dm-arrival-scene"><div class="dm-arrivals" aria-label="Representative people arriving">${[0,1,2].map(i=>`<span style="--person:${i}">${IC.person}</span>`).join('')}<small>People arrive</small></div><i class="dm-local-arrow" aria-hidden="true">→</i><div class="dm-mini-phone" aria-label="Phone interface preview: entry QR opens the field radio"><div class="dm-mini-qr">${qrSvg('SWEEP entrance illustration — not a join code','dm-entry-qr')}<b>Scan entrance QR</b><span class="dm-scan-sweep" aria-hidden="true"></span></div><div class="dm-mini-radio"><p>SWEEP · Field radio</p><div class="dm-radio-talk">${IC.mic}<b>Hold to talk</b></div><div class="dm-radio-photo">${photoUrl?`<img src="${esc(photoUrl)}" alt="Actual prepared drill photo thumbnail">`:camera}<b>Send photo</b></div><small>Interface preview</small></div></div><i class="dm-local-arrow" aria-hidden="true">→</i><div class="dm-coordinator-seat">${IC.monitor}<b>One coordinator</b><small>Mac + shared floor</small></div></div>${pipeline()}<p class="dm-src">Illustrated check-in, not a live input. 350 is the drill scenario, not a connected-phone count.</p>${workflowTree(open)}</div>`;
 }
 
 export async function openDemo(ctx, initialChapter = null) {
@@ -298,10 +314,11 @@ export async function openDemo(ctx, initialChapter = null) {
           <div class="dm-poster"><p class="pst-k">${esc(ev.venue || '')}</p><h3>SCAN TO REPORT</h3><p class="pst-s">This door’s QR opens the field radio</p>
             <div class="pst-qr">${entryQr}<i class="scanline" aria-hidden="true"></i></div><p class="pst-n">Illustration of the entrance code. The live code is printed by the coordinator; its token is not shown.</p></div>
           <div class="en-visitor" id="dmVisitor"><p class="en-vk">A visitor who scans sees this</p><p class="en-vb">${IC.compass}<span>Where can I move right now?</span></p><p class="en-vs">and can request help — same page, no app</p></div></div></div></section>
-    ${ev.photo?.url ? `<span class="dm-photo-transfer" aria-hidden="true"><img src="${esc(ev.photo.url)}" alt="" class="dm-flying-photo"><i class="dm-flying-reply"></i></span>` : ''}<i class="dm-beam" id="dmBeam" aria-hidden="true"></i><section class="dm-dev" id="dmDev"><p class="dm-tag" id="dmPhTag"></p><div class="dm-phone" id="dmPhone"></div></section>`);
+    ${ev.photo?.url ? `<span class="dm-photo-transfer" aria-hidden="true"><img src="${esc(ev.photo.url)}" alt="" class="dm-flying-photo"><i class="dm-flying-reply"></i></span>` : ''}<div class="dm-conduit" id="dmConduit" aria-hidden="true" hidden></div><section class="dm-dev" id="dmDev"><p class="dm-tag" id="dmPhTag"></p><div class="dm-phone" id="dmPhone"></div></section>`);
   $('#dmBody').append(shell);
   const rail = document.createElement('div'); rail.className = 'dm-rail'; rail.id = 'dmRail';
-  safeFill(rail, `<div class="dm-pow" id="dmPow"></div><ul class="dm-chips">${RAIL.map((k) => `<li data-partner="${k}">${esc(P[k].name)}</li>`).join('')}</ul>`);
+  safeFill(rail, `<div class="dm-pow" id="dmPow"></div><ul class="dm-chips" aria-label="Partners · jump to their moment in the film">${CHIPS.map((k) => `<li><button type="button" class="dm-chip" data-partner="${k}" data-at="${JUMP[k]}" title="Jump to ${esc(P[k].name)} · ${esc(CH_NAME[chapterAt(JUMP[k])])}">${esc(P[k].name)}</button></li>`).join('')}</ul>`);
+  rail.querySelectorAll('.dm-chip').forEach((b) => { b.onclick = () => { const go = state.playing, to = Number(b.dataset.at); state.log.push({ t: Math.round(state.t), ev: 'partner-jump', src: b.dataset.partner, to }); seek(to, go); }; });
   show.insertBefore(rail, prep);
   show.insertBefore(Object.assign(document.createElement('p'), { className: 'dm-says', id: 'dmCap' }), prep); $('#dmCap').setAttribute('aria-live', 'polite');
   el.dataset.ch = 'entrance';                                    // the film layout is in place before the 3D stage measures itself
@@ -324,7 +341,7 @@ export async function openDemo(ctx, initialChapter = null) {
   $('#dmMute').onclick = () => { state.muted = !state.muted; $('#dmMute').setAttribute('aria-pressed', String(state.muted)); $('#dmMute').textContent = state.muted ? 'Sound off' : 'Sound on'; Object.values(state.audio).forEach((a) => { a.el.muted = state.muted; }); if (state.muted) hiss('off'); else if (state.active && state.active.key === 'voice') hiss('on'); state.log.push({ t: Math.round(state.t), ev: state.muted ? 'mute' : 'unmute' }); };
   $('#dmCc').onclick = () => { state.cc = !state.cc; $('#dmCc').setAttribute('aria-pressed', String(state.cc)); $('#dmCap').hidden = !state.cc; };
   el.querySelectorAll('.dm-chp').forEach((b) => { b.onclick = () => seek(Number(b.dataset.at), true); });
-  document.addEventListener('visibilitychange', onVis);
+  document.addEventListener('visibilitychange', onVis); window.addEventListener('resize', onResize);
   clearInterval(clock); state.prepared = true; state.prepMs = Math.round(performance.now() - clickAt);
   step(3); render(0);                                            // the film's first frame waits under the opening card; the clock is still at 0
   if (state.destroyed) return;
@@ -339,10 +356,8 @@ export async function openDemo(ctx, initialChapter = null) {
   function wireWorkflow(host){
     const details=host?.querySelector('.dm-workflow-expand');if(!details)return;
     const shot=host.querySelector('.dm-crisis-shot');
-    if(shot&&!shot.querySelector('.dm-main-path')){
-      const path=document.createElement('div');path.className='dm-main-path';
-      safeFill(path,'<button type="button" data-wf-main="yes">Coordinator reviews<br><b>Apply → approved map</b></button><i class="dm-wf-connector" aria-hidden="true">→</i><div class="dm-main-outputs"><button type="button" data-wf-main="handoff">↗ Rescuer’s signed map</button><button type="button" data-wf-main="audit">↘ Safety lead’s drill record</button></div>');
-      shot.insertBefore(path,shot.querySelector('.dm-role-key'));
+    if(shot&&!shot.dataset.wired){
+      shot.dataset.wired='1';
       for(const [selector,key] of [['.dm-arrivals','join'],['.dm-mini-phone','radio'],['.dm-coordinator-seat','yes']]){const node=shot.querySelector(selector);if(node){node.dataset.wfMain=key;node.setAttribute('role','button');node.tabIndex=0;node.setAttribute('aria-label','Inspect '+WORKFLOW[key][0]);}}
     }
     details.ontoggle=()=>{state.workflowOpen=details.open;if(details.open&&state.ready)pause();};
@@ -364,6 +379,7 @@ export async function openDemo(ctx, initialChapter = null) {
 
   // ------------------------------------------------------------------ one clock, one audio transport
   function onVis() { if (document.hidden && state.playing) pause(); }
+  function onResize() { if (!state.destroyed && state.ready) conduit(); }
   const audioTime = () => state.playing ? Math.min(DUR,performance.now()-state.transportOrigin) : state.t;
   function stopAudio(natural=false) {
     if(!natural)clearInterval(state.audioTimer);
@@ -428,6 +444,72 @@ export async function openDemo(ctx, initialChapter = null) {
     };
     $('.dm-keys').prepend(b);
   }
+  // ------------------------------------------------------------------ data-flow conduit: what travels between the phone and the Mac on this beat
+  // Pure in the beat id (so seeking works). Every figure comes from the recorded run or /api/health; the drawing lives in the gap between the screens.
+  function flowSpec(ch, id) {
+    const T = (text, tone) => ({ text, tone }), N = (text) => ({ text, cls: 'cd-num' });
+    const asr = ev.mode?.no_ml ? 'SCRIPT' : /whisper/i.test(ev.voice.engine || '') ? 'WHISPER' : 'TRANSCRIPT';
+    const model = distilOn ? `DISTIL 4B${/v3/i.test(qwenDetail) ? ' V3' : ''}` : 'RULES CHECK', pipe = ['VOICE ↓', `${asr} ↓`, model];
+    const rev = ev.approval.op_after, vf = ev.signed.verify || {}, gap = ['AIR-GAP', '0 WI-FI', '0 SIGNAL'];
+    if (ch === 'plan') return id === 'plan'
+      ? { key: 'plan', tone: 'blue', dash: 'mac', top: ['DAY-0 PLAN', `↓ ${total} ROOMS`], sub: [gemOn ? 'GEMINI VISION' : 'PLAN IMPORT', 'OPTIONAL'], pk: [['dot', true, 0], ['dot', true, .5], ['dot', true, 1]], dur: 1.5 }
+      : { key: 'planReady', tone: 'ok', lit: true, pop: true, top: ['DAY-0 PLAN', `↓ ${total} ROOMS`], sub: Number.isInteger(calls) ? [N(String(calls)), bridge ? 'CLOUD AI CALLS' : 'CLOUD CALLS'] : ['LOCAL AI', 'ON THIS MAC'] };
+    if (ch === 'join') return { key: id === 'join' ? 'join' : 'joinOff', tone: 'blue', arrow: 'both', top: ['QR LINK', '↔ LOCAL WI-FI'], sub: id === 'join' ? ['NO APP', 'NO ACCOUNT'] : ['INTERNET ✕', 'LOCAL WI-FI ●'], pk: [['dot', true, 0, -6], ['dot', false, .35, 6], ['dot', true, .7, -6], ['dot', false, 1.05, 6]], dur: 1.4 };
+    if (ch === 'model') return ['listen', 'strike', 'under'].includes(id)
+      ? { key: 'voice', tone: 'amber', top: pipe, sub: ['MIRA SPEAKS'], pk: [['wave', true, 0, 0, 'rose'], ['wave', true, .4, 0, 'amber'], ['wave', true, .8, 0, 'rose']], dur: 1.2 }
+      : on('sent') ? { key: 'voiceSent', tone: 'amber', lit: true, top: pipe, sub: ['RECEIVED', 'ON THE MAC'] } : { key: 'modelIdle', tone: 'dim', top: pipe, sub: ['ON THIS MAC'] };
+    if (ch === 'confirm') {
+      if (id === 'reject') return { key: 'gate', tone: 'dim', top: ['READ-BACK', 'GATE'], sub: ['MAP UNCHANGED'] };
+      if (!on('tap')) return { key: 'readback', tone: 'amber', top: P.gradium.on ? ['GRADIUM', 'READ-BACK'] : ['READ-BACK', 'AS TEXT'], sub: ['MIRA CHECKS', 'THE MEANING'], pk: [['wave', false, 0], ['wave', false, .45], ['wave', false, .9]], dur: 1.35 };
+      const yes = ev.readback && ev.readback.answer === 'yes';
+      if (!on('click')) return { key: 'yes', tone: yes ? 'ok' : 'dim', top: [yes ? 'YES, CORRECT' : 'NO ANSWER', '↓ APPLY'], sub: ['WAITS FOR THE', 'COORDINATOR'], pk: yes ? [['big', true, 0]] : [], dur: 1.7 };
+      return { key: 'apply', tone: 'ok', lit: true, shock: true, pop: true, top: chOn ? ['CLICKHOUSE', `chDB · REV ${rev}`] : ['JOURNAL', `REV ${rev}`], sub: [N(`${cb.NO_REPORT} → ${ca.NO_REPORT}`), 'UNREPORTED'] };
+    }
+    if (ch === 'help') {
+      if (id === 'photoReply') return ev.photo ? { key: 'photo', tone: 'cyan', arrow: 'both', top: [T(`${Math.max(1, Math.round(ev.photo.stored_bytes / 1024))} KB JPEG`, 'cyan'), T('ROOM REPLY', 'ok')], sub: ['SAME PHONE'], pk: [['photo', true, 0, 0, 'cyan', 'seq1'], ['big', false, 0, 0, 'ok', 'seq2']], dur: 4 } : null;
+      return { key: 'guidance', tone: 'ok', top: [`REV ${(ev.guidance && ev.guidance.source_revision) ?? rev}`, 'HAZARDS'], sub: ['APPROVED', 'FACTS ONLY'], pk: [['dot', false, 0], ['dot', false, .6], ['dot', false, 1.2]], dur: 1.8 };
+    }
+    if (ch === 'handoff') {
+      if (on('verified')) return { key: 'verified', tone: vf.ok ? 'ok' : 'rose', barrier: true, beam: 'still', pop: true, top: ['AIR-GAP', vf.ok ? '✓ SIGNED MAP' : 'NOT VERIFIED'], sub: vf.ok ? ['ED25519', 'OFFLINE CHECK'] : ['CHECK FAILED'] };
+      return on('rxscan') ? { key: 'scan', tone: 'blue', barrier: true, beam: 'sweep', rings: true, top: gap, sub: ['OPTICAL QR', '+ GGWAVE'] } : { key: 'airgap', tone: 'dim', barrier: true, arrow: 'none', top: gap, sub: ['QR + GGWAVE'] };
+    }
+    return null;
+  }
+  function conduitSvg(sp, w, h, side) {
+    const cy = Math.round(h / 2), xm = side === 'r' ? 8 : w - 8, xp = w - xm, mid = w / 2;
+    const text = (lines, y0, cls) => lines.map((s, i) => `<text x="${mid}" y="${y0 + i * 15}" text-anchor="middle" class="${cls}${s.cls ? ' ' + s.cls : ''}${s.tone ? ' t-' + s.tone : ''}">${esc(s.text ?? s)}</text>`).join('');
+    const pk = ([shape, toMac, delay, lane = 0, tone = '', seq = '']) => {
+      const x = toMac ? xp : xm, dx = toMac ? xm - xp : xp - xm, y = cy + lane;
+      const body = shape === 'wave' ? [-6, 0, 6].map((o, i) => `<rect x="${x + o - 1.5}" y="${y - [5, 8, 4][i]}" width="3" height="${[10, 16, 8][i]}" rx="1.5"/>`).join('')
+        : shape === 'photo' ? `<rect x="${x - 9}" y="${y - 7}" width="18" height="14" rx="3"/><circle class="hole" cx="${x}" cy="${y}" r="3"/>` : `<circle cx="${x}" cy="${y}" r="${shape === 'big' ? 6 : 3.6}"/>`;
+      return `<g class="pk${seq ? ' ' + seq : ''}${tone ? ' t-' + tone : ''}" style="--dm-travel:${dx}px;animation-delay:${delay}s;animation-duration:${sp.dur || 1.4}s">${body}</g>`;
+    };
+    const toMac = sp.pk && sp.pk.length ? sp.pk[0][1] : sp.dash === 'mac', dirLeft = toMac ? xm < xp : xp < xm;
+    const arrow = sp.arrow === 'none' || sp.barrier || (!(sp.pk && sp.pk.length) && !sp.dash && sp.arrow !== 'both') ? '' : sp.arrow === 'both' ? '↔' : dirLeft ? '←' : '→';
+    const top = text(sp.top, cy - 36 - (sp.top.length - 1) * 15, 'cd-top'), num = sp.sub[0] && sp.sub[0].cls === 'cd-num';
+    const sub = num ? `<g class="${sp.pop ? 'cd-pop' : ''}">${text([sp.sub[0]], cy + 58, 'cd-sub')}${text(sp.sub.slice(1), cy + 76, 'cd-sub')}</g>` : text(sp.sub, cy + 46, 'cd-sub');
+    return `<svg viewBox="0 0 ${w} ${h}" class="cd-${sp.tone}${sp.lit ? ' cd-lit' : ''}${sp.dash ? ' cd-dash' : ''}" style="--dm-dash:${(sp.dash === 'mac') === (xm < xp) ? 18 : -18}px" focusable="false">
+      ${top}<line class="wire" x1="${Math.min(xm, xp)}" y1="${cy}" x2="${Math.max(xm, xp)}" y2="${cy}"/>
+      ${sp.barrier ? `<line class="barrier" x1="${mid}" y1="${cy - 26}" x2="${mid}" y2="${cy + 26}"/>` : ''}
+      ${sp.beam ? `<line class="beam${sp.beam === 'still' ? ' still' : ''}" x1="${Math.min(xm, xp)}" y1="${cy}" x2="${Math.max(xm, xp)}" y2="${cy}"/>` : ''}
+      ${sp.rings ? [0, .5, 1].map((d) => `<circle class="ring" cx="${xm}" cy="${cy}" r="7" style="animation-delay:${d}s"/>`).join('') : ''}
+      ${sp.shock ? [0, .45].map((d) => `<circle class="ring shock" cx="${xm}" cy="${cy}" r="6" style="animation-delay:${d}s"/>`).join('') : ''}
+      <circle class="port" cx="${xm}" cy="${cy}" r="3.500"/><circle class="port${sp.key === 'verified' ? ' cd-pop' : ''}" cx="${xp}" cy="${cy}" r="${sp.key === 'verified' ? 5 : 3.5}"/>
+      ${(sp.pk || []).map(pk).join('')}${arrow ? `<text class="cd-static" x="${mid}" y="${cy - 8}" text-anchor="middle">${arrow}</text>` : ''}${sub}</svg>`;
+  }
+  function conduit() {                                            // lives only in the real gap between the two screens (desktop); hidden when one of them is
+    const box = $('#dmConduit'), sp = state.flow; if (!box) return;
+    const off = () => { if (!box.hidden) { box.hidden = true; box.replaceChildren(); } state.conduitKey = ''; };
+    if (!sp || window.innerWidth < 1100) return off();
+    const f = $('#dmFilm').getBoundingClientRect(), m = $('#dmMon').getBoundingClientRect(), d = $('#dmDev').getBoundingClientRect();
+    if (!m.width || !d.width) return off();
+    const l = Math.min(m.right, d.right), r = Math.max(m.left, d.left), w = Math.round(r - l);
+    const t = Math.max($('#dmMonTag').getBoundingClientRect().bottom, $('#dmPhTag').getBoundingClientRect().bottom, m.top, d.top), h = Math.round(Math.min(m.bottom, d.bottom) - t);
+    if (w < 96 || h < 220) return off();
+    const side = d.left > m.left ? 'r' : 'l', key = `${sp.key}|${w}|${h}|${side}`;
+    box.hidden = false; box.style.left = `${Math.round(l - f.left)}px`; box.style.top = `${Math.round(t - f.top)}px`; box.style.width = `${w}px`; box.style.height = `${h}px`;
+    if (key === state.conduitKey) return; state.conduitKey = key; box.dataset.flow = sp.key; safeFill(box, conduitSvg(sp, w, h, side));
+  }
   // ------------------------------------------------------------------ camera: one continuous move driven by the clock (pure in t, so seeking works)
   async function calibrate(sc) {                                  // wide pose from fit(); close pose from the scene's own focus() on the reported room
     const wide = sc.pose(); let close = null;
@@ -441,9 +523,9 @@ export async function openDemo(ctx, initialChapter = null) {
     const sc = state.scene, c = state.cam; if(!sc){if(state.fallback2d)paintMap();return;}if(!c)return;
     const box=$('#dmStage').getBoundingClientRect();
     if(box.width>0&&box.height>0&&(Math.abs(box.width-sc.size.w)>1||Math.abs(box.height-sc.size.h)>1)){sc.resize();state.camKey=null;}
-    let i = 0; while (i + 1 < KF.length && t >= KF[i + 1][0]) i++;
-    const a = KF[Math.max(0,i-1)], b = KF[i]; let u = Math.max(0,Math.min(1,(t-b[0])/650));
-    u = reduced() ? 1 : u*u*(3-2*u); // move into the relevant view, then let the audience read it
+    let i = 0; while (i + 2 < KF.length && t >= KF[i + 1][0]) i++;
+    const a = KF[i], b = KF[i + 1]; let u = Math.max(0, Math.min(1, (t - a[0]) / Math.max(1, b[0] - a[0])));
+    u = reduced() ? 1 : u*u*u*(u*(u*6-15)+10); // one continuous eased move per interval; reduced motion cuts straight to the settled view
     const mix = (k) => a[k] + (b[k] - a[k]) * u, m = c.ok ? mix(1) : 0, rad = Math.PI / 180;
     const pose = { az: c.wide.az + mix(3) * rad, polar: c.wide.polar + mix(4) * rad, zoom: c.wide.zoom * (c.ok ? mix(2) : 1 + (mix(2) - 1) * 0.25), target: c.wide.target.map((x, k) => x + (c.target[k] - x) * m) };
     const key = `${pose.az.toFixed(4)}|${pose.zoom.toFixed(3)}|${m.toFixed(3)}`; if (key === state.camKey) return; state.camKey = key;
@@ -479,11 +561,11 @@ export async function openDemo(ctx, initialChapter = null) {
   }
   function powered(ch, id) {
     const lit = litFor(ch, id), rows = lit.map((k) => ({ key: k, name: P[k].name, on: P[k].on, label: P[k].builtin ? 'Built into SWEEP' : P[k].on ? 'Powered by' : P[k].off, line: P[k].line(ch) }));
-    const concise={plan:'Gemini · optional Day-0 plan import; reviewed KALLE sample in this film',overview:'Offline coordination · phones use local Wi-Fi',voice:`Fine-tuned Qwen3.5-4B · ${dnum} · ${calls??'—'} cloud AI calls`,blanket:'Room-specific reports · photo storage · coordinator replies',confirm:on('ready')?'ClickHouse chDB · applied revision and source quote':'Gradium Phonon · actual spoken read-back',handoff:'Approved-state guidance · Ed25519 signed map · QR / ggwave supported',evidence:['security','scope'].includes(id)?`Historical scan receipt · commit ${String(aik.commit||aik.scanned_sha||'unavailable').slice(0,12)}`:'Actual SVG bytes · incident-bound audit evidence'};
+    const concise={plan:'Gemini · optional Day-0 plan import; reviewed KALLE sample in this film',overview:'Offline coordination · phones use local Wi-Fi',voice:`Qwen3.5-4B LoRA · ${dm?`${pct(dm.f1)}% binding F1 vs ${pct(dm.base_f1)}% base`:'not measured in this build'} · ${calls??'—'} cloud AI calls`,blanket:'Room-specific reports · photo storage · coordinator replies',confirm:on('ready')?'ClickHouse chDB · applied revision and source quote':'Gradium Phonon · actual spoken read-back',handoff:'Approved-state guidance · Ed25519 signed map · QR / ggwave supported',evidence:['security','scope'].includes(id)?`Historical scan receipt · commit ${String(aik.commit||aik.scanned_sha||'unavailable').slice(0,12)}`:'Actual SVG bytes · incident-bound audit evidence'};
     rows.forEach(r=>{if(r.on)r.line=concise[ch]||r.line;});
     state.partner = { ch, lit, rows };
     sync($('#dmPow'), rows.map((r) => [r.key, `<p class="pw-k">${esc(r.label)}</p><p class="pw-n">${esc(r.name)}</p><p class="pw-l">${esc(r.line)}</p>${r.key === 'distil' ? bars(false) : ''}`, r.on ? 'on' : 'off']));
-    el.querySelectorAll('.dm-chips li').forEach((li) => { const k = li.dataset.partner; li.classList.toggle('lit', lit.includes(k)); li.dataset.state = P[k].on ? 'active' : 'inactive'; });
+    el.querySelectorAll('.dm-chip').forEach((b) => { const k = b.dataset.partner, cur = lit.includes(k); b.classList.toggle('lit', cur); b.dataset.state = P[k].on ? 'active' : 'inactive'; if (cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
   }
   function counts() {
     const applied = on('click'), c = applied ? ca : cb, roll = state.beat === 'click';
@@ -637,10 +719,49 @@ export async function openDemo(ctx, initialChapter = null) {
     if (k === 'summary') return `<div class="dm-summary-layout"><div id="dmSummaryMap">${state.floorSheet?`<img src="${esc(state.floorSheet.url)}" alt="Actual KALLE floor map after the drill">`:miniMap()}<p>${esc(room)} · locked<br>${ca.NO_REPORT} rooms still need reports</p></div><div><p class="end-k">The same report, all the way to a decision</p><p class="end-line">Explore SWEEP.</p>${processFlow([ev.proposal.quote,'Reporter confirmed the read-back',`Applied revision ${ev.approval.op_after}`,`${room}: locked`])}<p class="fin-p">Try a report on your phone or inspect the actual drill evidence.</p></div></div><div id="dmTryOut"></div>`;
     if (k === 'phone') return phoneExplorer();
     if (k === 'model') return `<p class="end-k">The fine-tuned model</p><p class="fin-h">A small model, tuned for this one job.</p><p class="fin-p">${esc(distilStory)}</p>${bars(true)}${dm ? `<p class="fin-s">Binding F1 on ${esc(dm.set || 'the blind set')} · ${esc(String(dm.episodes ?? '—'))} episodes · measured ${esc(String(dm.run || '').slice(0, 10))}</p>` : ''}`;
-    if (k === 'how') return `<p class="end-k">How SWEEP works</p><ol class="flow"><li>${IC.phone}<b>Phone</b><span>door QR, voice</span></li><li>${IC.monitor}<b>Mac in the building</b><span>speech to text → fine-tuned model → read-back voice → coordinator’s Apply → journal</span></li><li>${IC.lock}<b>Signed map</b><span>one code on the monitor</span></li><li>${IC.plane}<b>Rescuer’s phone</b><span>checks it with no signal</span></li></ol>
-      <ul class="tiles">${TILES.map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul>`;
+    if (k === 'how') return howPanel();
     if (k === 'partners') return `<p class="end-k">Powered by</p><ul class="end-p">${RAIL.map((x) => `<li class="${P[x].on ? 'on' : 'off'}"><b>${esc(P[x].name)}</b><em>${esc(P[x].on ? P[x].when : P[x].off)}</em><span>${esc(P[x].line(x === 'distil' ? 'voice' : ''))}</span></li>`).join('')}</ul>`;
     return `<p class="end-k">Ready for the audit · this demo incident</p>${compHtml()}<p class="cp-n">Technical evidence, not a legal certificate.</p>`;
+  }
+  // The architecture map: four clickable nodes; a node shows its upstream / downstream links and figures of THIS recorded drill (nothing typed in).
+  const FLOW = [['phone', 'phone', 'Phone', 'door QR, voice'], ['mac', 'monitor', 'Mac in the building', 'speech to text → fine-tuned model → read-back voice → coordinator’s Apply → journal'], ['signed', 'lock', 'Signed map', 'one code on the monitor'], ['rescuer', 'plane', 'Rescuer’s phone', 'checks it with no signal']];
+  function flowFacts(k) {
+    const f = [], add = (val, label) => { if (val != null && val !== '') f.push([String(val), label]); }, vf = ev.signed.verify || {}, rj = ev.rejection || {}, lat = Number(ev.voice.latency_s);
+    if (k === 'phone') {
+      add(me, 'identity from the entrance QR'); if (v) add(`${v.dur.toFixed(1)} s`, 'recorded voice report'); if (ev.photo) add(`${Math.max(1, Math.round(ev.photo.stored_bytes / 1024))} KB`, 'room photo stored as JPEG');
+      if (ev.readback && ev.readback.answer) add(ev.readback.answer === 'yes' ? 'Yes' : ev.readback.answer, 'speaker’s read-back answer');
+      return ['Any phone on the building Wi-Fi. No app, no account.', f];
+    }
+    if (k === 'mac') {
+      if (Number.isFinite(lat) && lat > 0) add(`${lat.toFixed(2)} s`, `${/whisper/i.test(ev.voice.engine || '') ? 'local Whisper' : 'local'} transcript latency`);
+      if (dm) add(`${pct(dm.f1)}%`, `Distil binding F1 · ${pct(dm.base_f1)}% untuned`);
+      if (rj.apply_http != null) add(`HTTP ${rj.apply_http}`, 'rejected read-back stays locked');
+      add(`rev ${ev.approval.op_before} → ${ev.approval.op_after}`, chOn ? 'ClickHouse chDB journal' : 'local journal');
+      if (Number.isInteger(calls)) add(calls, 'cloud AI calls during incidents');
+      return ['Speech, model, read-back, human Apply and journal run on this Mac.', f];
+    }
+    if (k === 'signed') {
+      add(vf.ok ? 'Ed25519 ✓' : 'Not verified', 'signature check'); add(`rev ${ev.signed.op_rev}`, 'approved snapshot'); add(total, 'rooms in one code');
+      if (ev.signed.payload) add(ev.signed.payload.length, 'characters in the QR payload');
+      return ['Integrity of the approved map. A signature does not prove safety.', f];
+    }
+    add(vf.ok ? 'Verify OK' : 'Not verified', 'with no Wi-Fi and no signal'); add((vf.zones || []).length, 'rooms with a reported state');
+    if (state.floorSheet) add(state.floorSheet.sha256.slice(0, 12), 'floor-sheet SHA-256'); if (state.auditMatrix) add(state.auditMatrix.length, 'audit rows from this incident');
+    return ['A prepared phone checks the map itself; the safety lead gets the record.', f];
+  }
+  function howPanel() {
+    const sel = FLOW.findIndex((n) => n[0] === state.flowNode), name = (i) => FLOW[i][2];
+    const nodes = FLOW.map(([key, ic, title, sub], i) => `<li data-flow-node="${key}" class="${sel < 0 ? '' : i === sel ? 'sel' : i < sel ? 'up' : 'down'}"><button type="button" class="flow-btn" aria-pressed="${i === sel}" aria-controls="dmFlowDetail">${IC[ic]}<b>${esc(title)}</b><span>${esc(sub)}</span></button></li>`).join('');
+    let detail = '';
+    if (sel >= 0) {
+      const [note, facts] = flowFacts(FLOW[sel][0]), up = FLOW.slice(0, sel).map((n) => n[2]).join(' → '), down = FLOW.slice(sel + 1).map((n) => n[2]).join(' → ');
+      detail = `<div class="flow-detail" id="dmFlowDetail" role="region" aria-label="${esc(name(sel))} · figures from this recorded drill"><p class="fd-k">${esc(name(sel))} · this recorded drill</p>
+        <ul class="fd-facts">${facts.map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul>
+        <p class="fd-links">${up ? `<span class="fd-up">Receives from: ${esc(up)}</span>` : '<span class="fd-up">Starts the chain</span>'}${down ? `<span class="fd-down">Sends to: ${esc(down)}</span>` : '<span class="fd-down">End of the chain</span>'}</p>
+        <p class="fd-n">${esc(note)}</p><button type="button" class="flow-close" id="dmFlowClose">Show all features</button></div>`;
+    }
+    return `<p class="end-k">How SWEEP works · select a step</p><ol class="flow${sel >= 0 ? ' has-sel' : ''}" id="dmFlow">${nodes}</ol>
+      ${detail || `<ul class="tiles">${TILES.map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul>`}`;
   }
   // A deliberately labelled, local walkthrough. These buttons illustrate existing phone workflows;
   // they never request the camera/microphone or create a report. The live QR remains a separate action.
@@ -657,9 +778,9 @@ export async function openDemo(ctx, initialChapter = null) {
     return `<div class="phone-explorer"><div class="phone-explorer-copy"><p class="end-k">Interactive phone walkthrough</p><h3 class="fin-h">${esc(f.title)}</h3>
       <div class="phone-feature-tabs" aria-label="Phone features">${Object.entries(PHONE_FEATURES).map(([id, x]) => `<button type="button" data-phone-feature="${id}" aria-pressed="${id === key}">${esc(x.label)}</button>`).join('')}</div>
       <p class="phone-feature-detail">${esc(advanced ? f.result : f.detail)}</p><p class="phone-prototype-note">Illustration of implemented workflows. No photo, voice or help request is sent from this preview.</p></div>
-      <div class="phone-prototype" aria-label="Interactive iPhone prototype"><div class="phone-prototype-top"><b>SWEEP</b><span>Preview</span></div>
-        <p class="phone-prototype-caption">${esc(f.label)}</p><div class="phone-prototype-screen">${IC[f.icon]}<strong>${esc(advanced ? f.after : f.before)}</strong>
-        ${key === 'photo' ? `<div class="phone-photo-example" aria-label="Illustrated room photo"><span>ROOM PHOTO</span><b>Door · A.1</b><small>Illustration, not a captured image</small></div>` : ''}</div>
+      <div class="phone-prototype" data-feature="${esc(key)}" data-advanced="${advanced}" aria-label="Interactive iPhone prototype"><div class="phone-prototype-top"><b>SWEEP</b><span>Preview</span></div>
+        <p class="phone-prototype-caption">${esc(f.label)}</p><div class="phone-prototype-screen"><span class="phone-ic" aria-hidden="true">${IC[f.icon]}</span><strong>${esc(advanced ? f.after : f.before)}</strong>
+        ${key === 'photo' ? `<div class="phone-photo-example" aria-label="Illustrated room photo"><span>ROOM PHOTO</span><b>Door · A.1</b><small>Illustration, not a captured image</small><i class="phone-upload" aria-hidden="true"></i></div>` : ''}${key === 'move' ? `<div class="phone-hazard" aria-hidden="true">${IC.shield}</div>` : ''}</div>
         <button type="button" id="dmPhoneAction" class="dm-go">${esc(advanced ? 'Reset preview' : f.action)}</button></div></div>`;
   }
   function endCard(id) {
@@ -702,6 +823,13 @@ export async function openDemo(ctx, initialChapter = null) {
       const action = box.querySelector('#dmPhoneAction'); if (action) action.onclick = () => { state.phoneAdvanced = !state.phoneAdvanced; safeFill(box.querySelector('.fin-panel'), phoneExplorer()); wirePhone(); };
     }
     wirePhone();
+    function wireFlow(focusKey) {
+      const refill = (k) => { state.finAuto = false; safeFill(box.querySelector('.fin-panel'), howPanel()); wireFlow(k); };
+      box.querySelectorAll('[data-flow-node] .flow-btn').forEach((b) => { b.onclick = () => { const k = b.closest('[data-flow-node]').dataset.flowNode; state.flowNode = state.flowNode === k ? null : k; refill(k); }; });
+      const close = box.querySelector('#dmFlowClose'); if (close) close.onclick = () => { const k = state.flowNode; state.flowNode = null; refill(k); };
+      if (focusKey && FLOW.some((n) => n[0] === focusKey)) box.querySelector(`[data-flow-node="${focusKey}"] .flow-btn`)?.focus();
+    }
+    wireFlow();
     box.querySelector('#dmBack').onclick = exit; box.querySelector('#dmTry').onclick = () => { state.finAuto = false; state.fin = 'summary'; endCard('end'); tryRadio(); };
   }
   function finale(now) {                                          // after the 60 seconds: the finished map keeps turning and the closing sections follow one another, once
@@ -727,7 +855,7 @@ export async function openDemo(ctx, initialChapter = null) {
     el.querySelectorAll('.dm-chp').forEach((b) => { const cur = b.dataset.ch === ch; b.classList.toggle('on', cur); b.classList.toggle('past', Number(b.dataset.at) < CH.find((c) => c[0] === ch)[1]); if (cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     const visual = ({plan:'plan',join:'overview',model:'voice',help:'blanket',confirm:'confirm',handoff:'handoff',audit:'evidence'})[ch];
     head(id, ch); powered(visual, id); counts(); paintMap(); phone(visual, id); desk(visual, id); endCard(id);
-    $('#dmBeam').classList.toggle('on', state.beat === 'rxscan'); $('#dmVisitor').classList.toggle('on', on('visitor')); $('#dmEntry').classList.toggle('scan', on('scan') && !on('joined')); $('#dmEntry').classList.toggle('joined', on('joined'));
+    state.flow = flowSpec(ch, id); el.dataset.flow = state.flow ? state.flow.key : ''; conduit(); $('#dmVisitor').classList.toggle('on', on('visitor')); $('#dmEntry').classList.toggle('scan', on('scan') && !on('joined')); $('#dmEntry').classList.toggle('joined', on('joined'));
     const link = $('#dmLink'); link.hidden = !(on('works') && !on('press'));
     if (!link.hidden && link.dataset.k !== id) { link.dataset.k = id; safeFill(link, `<p class="lk-row">${IC.phone}<span>Mira’s phone</span><i class="lk-dots" aria-hidden="true"></i>${IC.monitor}<span>Coordinator’s Mac</span></p><p class="lk-s">the building’s own Wi-Fi</p>${on('local') ? `<p class="lk-b${local0 && !bridge ? ' ok' : ''}">${esc(egressTag)}</p>` : ''}`); }
     if (id === 'click') click();
@@ -746,8 +874,14 @@ export async function openDemo(ctx, initialChapter = null) {
     const fade = 1; // the new cut starts at the action; the old entrance exposition is not shown
     const en = $('#dmEntry'); en.style.opacity = String(1 - fade); en.style.visibility = fade >= 1 ? 'hidden' : ''; en.style.pointerEvents = 'none';
     camera(t); labels(); markWords(t);
+    if (ch === 'plan') pipeStep(t);
     if (ch === 'model') level(t);
     if (ch === 'confirm') pointer(t);
+  }
+  function pipeStep(t) {                                          // the opening process follows the clock: step i is laid at PIPE_AT[i]
+    const n = PIPE_AT.filter((a) => t >= a).length, p = $('#dmPhone .dm-pipe'); if (!p || (state.pipeEl === p && state.pipeN === n)) return;
+    state.pipeEl = p; state.pipeN = n; p.dataset.live = '1';
+    [...p.children].forEach((li, i) => { li.classList.toggle('on', i < n); li.classList.toggle('cur', i === n - 1 && n < PIPE.length); });
   }
   function level(t) {                                             // live meter: the playing clip's AnalyserNode when it is audible, its recorded envelope otherwise
     const c = el.querySelector('#dmLvl'); if (!c) return; const g = c.getContext('2d'), cue = state.audio.voice, p = state.peaks || [];
@@ -770,7 +904,7 @@ export async function openDemo(ctx, initialChapter = null) {
   function labels() {                                             // a few room names follow the camera; none may sit under the counters
     const sc = state.scene, box = $('#dmLabels'); if (!sc || !box) return;
     const now = state.painted === 'after' ? state.after : state.before, br = box.getBoundingClientRect(), cr = $('#dmCounts').getBoundingClientRect(), placed = [];
-    const close = state.pose && state.pose.zoom > (state.cam ? state.cam.wide.zoom * 1.5 : 9);
+    const close = state.pose && state.pose.zoom > (state.cam ? state.cam.wide.zoom * 1.7 : 9);
     box.querySelectorAll('.dl').forEach((d) => {
       const s = Number(d.dataset.slot), a = sc.anchor(s), zz = now.zones[s] || {}; let show = !!(a && a.vis) && (s === slot || !close);
       const x = a ? a.x : 0, y = a ? a.y : 0, w = d.offsetWidth || 90, h = d.offsetHeight || 34, r = { l: x - w / 2, r: x + w / 2, t: y - h * 1.1, b: y - h * 0.1 };
@@ -779,7 +913,7 @@ export async function openDemo(ctx, initialChapter = null) {
       if (show && placed.some((q) => r.l < q.r + 6 && r.r > q.l - 6 && r.t < q.b + 4 && r.b > q.t - 4)) show = false;
       d.hidden = !show; if (!show) return; placed.push(r);
       d.style.left = `${x.toFixed(1)}px`; d.style.top = `${y.toFixed(1)}px`;
-      d.className = `dl ${zz.inspection === 'PERSON_INSIDE' ? 'p' : zz.inspection === 'UNCONFIRMED' ? 'r' : zz.inspection === 'REPORTED_CLEAR' ? 'c' : ''}${s === slot && state.painted === 'proposal' ? ' prop' : ''}`;
+      d.className = `dl ${zz.inspection === 'PERSON_INSIDE' ? 'p' : zz.inspection === 'UNCONFIRMED' ? 'r' : zz.inspection === 'REPORTED_CLEAR' ? 'c' : ''}${s === slot && state.painted === 'proposal' ? ' prop' : ''}${s === slot && state.flow && state.flow.key === 'voice' ? ' hot' : ''}${s === slot && ['click', 'journal'].includes(state.beat) ? ' shock' : ''}`;
     });
   }
   function miniMap(snapshot) {                                          // the rescuer's floor drawn from the verified snapshot (rooms with a state)
@@ -968,7 +1102,7 @@ export async function openDemo(ctx, initialChapter = null) {
     urls.forEach((u) => { try { URL.revokeObjectURL(u); } catch { /* */ } }); urls.length = 0;
     try { state.ac && state.ac.close(); } catch { /* */ }
     if (state.scene) state.scene.destroy();
-    document.removeEventListener('visibilitychange', onVis); document.removeEventListener('keydown', state.onKey, true);
+    document.removeEventListener('visibilitychange', onVis); window.removeEventListener('resize', onResize); document.removeEventListener('keydown', state.onKey, true);
     el.remove(); document.body.classList.remove('demo-open');
     state.restored = restoreCaller();
     state.log.push({ t: Math.round(state.t), ev: 'exit', restored: state.restored });
