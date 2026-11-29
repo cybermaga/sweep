@@ -6,7 +6,7 @@ A fire alarm sounds. A warden calls in, “Babylon is clear. Correction, Babylon
 
 SWEEP gives a building coordinator one floor map on a battery-backed MacBook. People scan an entrance QR and their phones become push-to-talk radios on building Wi-Fi. Local AI keeps the warden’s correction and its exact source words. The phone reads the interpretation back. The coordinator decides what to apply. An unnamed “all clear” changes **zero rooms**.
 
-Each approved change adds a revision to an embedded ClickHouse chDB journal. The coordinator can replay the floor over time, hand a signed map to a responder without Wi-Fi, and prepare a drill record for the safety lead. In the recorded KALLE drill, **39 rooms start with 36 unchecked, one approval brings that count to 35, and incident cloud AI calls stay at zero**. The incident pipeline runs locally with `SWEEP_LOCAL_ONLY_INCIDENT=1`. [Watch the product demo on your Mac](http://127.0.0.1:8091/?demo=1)
+Each approved change adds a revision to an embedded ClickHouse chDB journal. The coordinator can replay the floor over time, hand a signed map to a responder without Wi-Fi, and prepare a drill record for the safety lead. In the recorded KALLE drill, **39 rooms start with 36 unchecked, one approval brings that count to 35, and incident cloud AI calls stay at zero**. The incident pipeline runs locally with `SWEEP_LOCAL_ONLY_INCIDENT=1`. After `./start.sh`, open `http://127.0.0.1:8091/?demo=1` in your browser.
 
 ## ⚡ 1-Command Judge Quickstart & 3-Minute Guided Tour
 
@@ -14,17 +14,17 @@ Each approved change adds a revision to an embedded ClickHouse chDB journal. The
 git clone https://github.com/cybermaga/sweep && cd sweep && ./start.sh
 ```
 
-On macOS, have **Python 3.12+, Node 18+ and npm** available. The launcher checks the runtimes, creates `.venv`, installs the Python requirements and fetches the browser libraries pinned in `package-lock.json`. The first install needs internet. It starts the console on port 8091 and opens the start screen. After installation, startup takes about two seconds on the rehearsal Mac (one second in the latest warm-launch check). [Start screen](http://127.0.0.1:8091/?screen=start) · [Launcher](start.sh)
+On macOS, have **Python 3.12+, Node 18+ and npm** available. The launcher checks the runtimes, creates `.venv`, installs the Python requirements and fetches the browser libraries pinned in `package-lock.json`. The first install needs internet. It starts the console on port 8091 and opens `http://127.0.0.1:8091/?screen=start`. After installation, startup takes about two seconds on the rehearsal Mac (one second in the latest warm-launch check). [Launcher](start.sh)
 
 **A fresh clone can play the whole demo.** Without local ML, the launcher selects `SWEEP_NO_ML=1`: all seven chapters, the 4D floor, captions, typed reports and replay are available. With an existing model server on `:8092`, local model files and both `mlx_whisper` and `ptts` installed in the launch environment, the Mac also transcribes speech and speaks the read-back and narration. The launcher never downloads model weights or routes missing local inference to a cloud LLM. [Optional speech dependencies](requirements-speech.txt)
 
-### 60-Second Judge Checklist — What to Click First
+### 60-Second Judge Checklist — What to Click First *(after `./start.sh`)*
 
 | Time | Click | What to look for |
 |---|---|---|
-| 0:00–1:00 | **▶ Watch the product demo** | Follow Mira from the entrance QR to her disputed report, then follow a visitor’s photo back to the same phone. Playback uses an isolated drill and restores the caller’s incident, room, view and camera. [Play the 60-second demo](http://127.0.0.1:8091/?demo=1) |
-| 1:00–2:00 | **Open a drill → KALLE · CODE University 1. OG** | Find **36 unchecked** on the 39-room floor. Inspect the pending Babylon report: <s>Babylon is clear.</s> **“Babylon is locked.”** Review the proposal, use **Apply**, then try **Replay**, **Share the map** or the **EN / DE** switch. A new live incident starts with all rooms unknown. [Open a drill from the start screen](http://127.0.0.1:8091/?screen=start) |
-| 2:00–2:40 | **🛡 Audit & Legal Pack** in the drill | Choose **Prepare & Print Drill Record**, inspect the SVG and its SHA-256 digest, filter five framework cards, then open **Partners & Stack** for runtime telemetry. Opening from the drill carries its session into the report. The standalone page also works without an incident. [Open the audit workspace](http://127.0.0.1:8091/atlas/evidence.html) |
+| 0:00–1:00 | **▶ Watch the product demo** | Follow Mira from the entrance QR to her disputed report, then follow a visitor’s photo back to the same phone. Playback uses an isolated drill and restores the caller’s incident, room, view and camera. Local URL: `http://127.0.0.1:8091/?demo=1` |
+| 1:00–2:00 | **Open a drill → KALLE · CODE University 1. OG** | Find **36 unchecked** on the 39-room floor. Inspect the pending Babylon report: <s>Babylon is clear.</s> **“Babylon is locked.”** Review the proposal, use **Apply**, then try **Replay**, **Share the map** or the **EN / DE** switch. A new live incident starts with all rooms unknown. Local URL: `http://127.0.0.1:8091/?screen=start` |
+| 2:00–2:40 | **🛡 Audit & Legal Pack** in the drill | Choose **Prepare & Print Drill Record**, inspect the SVG and its SHA-256 digest, filter five framework cards, then open **Partners & Stack** for runtime telemetry. Opening from the drill carries its session into the report. The standalone page also works without an incident. Local URL: `http://127.0.0.1:8091/atlas/evidence.html` |
 | 2:40–3:00 | **✦ Offline AI** | In the console, ask **“Which rooms still have no report?”** In the audit workspace, ask what still needs a human observer. The helper reads the relevant snapshot and offers actions for that screen. [Copilot](web/atlas/copilot.js) |
 
 ## Complete 7-Stage Platform Logic — End-to-End Workflow & Three Safety Locks
