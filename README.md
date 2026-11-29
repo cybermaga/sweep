@@ -2,11 +2,11 @@
 
 **Distil 4B v3:** `93.7%` exact vs. `83.0%` Teacher GLM-5.3 · `88.7%` blind F1 (`+22.0` pts vs. base) · **`0`** incident cloud AI calls · **Aikido:** `0` open SAST/deps/secrets/IaC · **`438`** Python · **`41/41`** JS & crypto tests
 
-> **📄 [Executive Pitch Deck (8 slides)](docs/PITCH_DECK.md)** ([Download PDF](https://github.com/cybermaga/sweep/releases/download/v1.0-big-berlin-hack/SWEEP-Pitch-Deck.pdf)) · **▶ [Watch 60-Second Live In-App Demo with Audio (MP4 · 8.5 MB)](https://github.com/cybermaga/sweep/releases/download/v1.0-big-berlin-hack/SWEEP-InApp-Demo-60s.mp4)** · **📦 [Distil LoRA Weights (Release v1.0)](https://github.com/cybermaga/sweep/releases/tag/v1.0-big-berlin-hack)** · **⚡ [1-Command Local Quickstart (`./start.sh`)](#-1-command-judge-quickstart--3-minute-guided-tour)**
+> **▶ [Watch the 2-Minute Demo Film (YouTube)](https://youtu.be/Kgs3SYfP66Y)** · **📄 [Executive Pitch Deck (8 slides)](docs/PITCH_DECK.md)** ([Download PDF](https://github.com/cybermaga/sweep/releases/download/v1.0-big-berlin-hack/SWEEP-Pitch-Deck.pdf)) · **📦 [Distil LoRA Weights (Release v1.0)](https://github.com/cybermaga/sweep/releases/tag/v1.0-big-berlin-hack)** · **⚡ [1-Command Local Quickstart (`./start.sh`)](#-1-command-judge-quickstart--3-minute-guided-tour)**
 
-[![SWEEP 60-second live offline drill preview — click for full MP4 with audio](docs/media/demo-preview.webp)](https://github.com/cybermaga/sweep/releases/download/v1.0-big-berlin-hack/SWEEP-InApp-Demo-60s.mp4)
+[![SWEEP Demo Film & 60-second live offline drill preview — click to watch on YouTube with audio](docs/media/demo-preview.webp)](https://youtu.be/Kgs3SYfP66Y)
 
-*Live 60-second in-app drill preview captured directly from the local console (constellation cycle → 4D KALLE floor → Mira’s spoken correction → Gradium read-back → Ed25519 Airplane-Mode QR → DE/EU Audit Pack). Click the preview for the full 8.5 MB MP4 with original radio & spoken read-back audio.*
+*Live 60-second in-app drill preview captured directly from the local console (constellation cycle → 4D KALLE floor → Mira’s spoken correction → Gradium read-back → Ed25519 Airplane-Mode QR → DE/EU Audit Pack). Click the preview to watch the full 2-minute demo film with audio on YouTube ([raw 60s in-app MP4 · 8.5 MB](https://github.com/cybermaga/sweep/releases/download/v1.0-big-berlin-hack/SWEEP-InApp-Demo-60s.mp4)).*
 
 A fire alarm sounds. A warden calls in, “Babylon is clear. Correction, Babylon is locked. I could not enter.” A second voice says, “Whole floor is clear.” Which rooms would you send the next crew to check?
 

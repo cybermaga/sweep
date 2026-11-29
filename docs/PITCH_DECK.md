@@ -1,6 +1,6 @@
 # SWEEP — Executive Pitch Deck (8 Slides)
 
-> **📥 [Download Full-Resolution PDF (4.74 MB)](https://github.com/cybermaga/sweep/releases/download/v1.0-big-berlin-hack/SWEEP-Pitch-Deck.pdf)** · **▶ [Watch 60-Second Live In-App Demo with Audio (MP4 · 8.5 MB)](https://github.com/cybermaga/sweep/releases/download/v1.0-big-berlin-hack/SWEEP-InApp-Demo-60s.mp4)** · **← [Back to Repository README](../README.md)**
+> **▶ [Watch the 2-Minute Demo Film (YouTube)](https://youtu.be/Kgs3SYfP66Y)** · **📥 [Download Full-Resolution PDF (4.74 MB)](https://github.com/cybermaga/sweep/releases/download/v1.0-big-berlin-hack/SWEEP-Pitch-Deck.pdf)** · **← [Back to Repository README](../README.md)**
 
 ---
 
