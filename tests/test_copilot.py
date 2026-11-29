@@ -1,4 +1,5 @@
 """The page-aware copilot is read-only: fixed intents per page, platform notes without an incident, no map changes."""
+import io
 import json
 
 import pytest
@@ -84,3 +85,29 @@ def test_http_evidence_question_with_session_keeps_page_context(svc, monkeypatch
         finally:
             server.shutdown(); thread.join()
     assert json.dumps(svc.state(u), sort_keys=True) == before
+
+
+def test_free_form_chat_uses_the_base_model_and_rejects_extraction_json(svc, monkeypatch):
+    session = new(svc, "kalle-code-1og-full")
+    question = "Which rooms still have no report?"
+    prose = "Oxygen Terrace still has no report."
+    replies = iter([prose, '  {"items": []}', "<think>checking</think> []", '```json\n{"items": []}\n```'])
+
+    def completion(method, url, *, data, headers, timeout):
+        assert method == "POST" and url == A.QWEN_URL + "/v1/chat/completions"
+        body = json.loads(data)
+        assert body["lora"] == [{"id": 0, "scale": 0.0}]
+        assert question in body["messages"][-1]["content"]
+        msg = {"choices": [{"message": {"content": next(replies)}}]}
+        return io.BytesIO(json.dumps(msg).encode())
+
+    monkeypatch.setattr(A.safehttp, "fetch", completion)
+    monkeypatch.setattr(A, "backend_state", lambda use_model: {})
+    for source in ("qwen", "fallback", "fallback", "fallback"):
+        result = A.answer(svc, session, question)
+        assert result["source"] == source
+        if source == "qwen":
+            assert result["answer"] == prose
+        else:
+            assert "39" in result["answer"] and "Oxygen Terrace" in result["answer"]
+        assert result["read_only"]

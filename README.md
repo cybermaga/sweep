@@ -1,170 +1,154 @@
-# SWEEP
+# SWEEP — Offline 4D Building-Sweep Coordination by Voice & Signed Handoff
 
-**Offline building-sweep coordination by voice — built for zero-cloud crisis operation.**
+A fire alarm sounds. A warden calls in, “Babylon is clear. Correction, Babylon is locked. I could not enter.” A second voice says, “Whole floor is clear.” Which rooms would you send the next crew to check?
 
-During an evacuation or safety drill, floor wardens and visitors report from a phone (*"Babylon A.1 is clear — wait, correction, Babylon A.1 is locked"*). SWEEP transcribes speech locally, proposes room facts with supporting quotes, and presents a **read-back confirmation** before the coordinator applies a map update. The local journal preserves decisions and corrections; floor snapshots can be signed with **Ed25519**. Incident AI processing runs on the coordinator laptop (`SWEEP_LOCAL_ONLY_INCIDENT=1`, `incident_cloud_calls == 0`). Phones need a connection to it. Local Wi-Fi works without internet; the optional public HTTPS tunnel carries phone traffic outside the building network.
+SWEEP gives a building coordinator one floor map on a battery-backed MacBook. People scan an entrance QR and their phones become push-to-talk radios on building Wi-Fi. Local AI keeps the warden’s correction and its exact source words. The phone reads the interpretation back. The coordinator decides what to apply. An unnamed “all clear” changes **zero rooms**.
 
-## Quick start (1 command)
+Each approved change adds a revision to an embedded ClickHouse chDB journal. The coordinator can replay the floor over time, hand a signed map to a responder without Wi-Fi, and prepare a drill record for the safety lead. In the recorded KALLE drill, **39 rooms start with 36 unchecked, one approval brings that count to 35, and incident cloud AI calls stay at zero**. The incident pipeline runs locally with `SWEEP_LOCAL_ONLY_INCIDENT=1`. [Watch the product demo on your Mac](http://127.0.0.1:8091/?demo=1)
+
+## ⚡ 1-Command Judge Quickstart & 3-Minute Guided Tour
 
 ```bash
 git clone https://github.com/cybermaga/sweep && cd sweep && ./start.sh
 ```
 
-`./start.sh` checks Python 3.12+ and Node 18+, sets up `./.venv` and locked browser assets (`package-lock.json`) on first run, and launches the coordinator console at **http://127.0.0.1:8091** (~2 s startup once dependencies are installed).
+Use a GitHub account with read access to this private repository. On macOS, have **Python 3.12+, Node 18+ and npm** available. The launcher checks the runtimes, creates `.venv`, installs the Python requirements and fetches the browser libraries pinned in `package-lock.json`. The first install needs internet. It starts the console on port 8091 and opens the start screen. After installation, startup takes about two seconds on the rehearsal Mac (one second in the latest warm-launch check). [Start screen](http://127.0.0.1:8091/?screen=start) · [Launcher](start.sh)
 
-* **Start screen:** `/?screen=start` → **Open a drill** (`KALLE · CODE University 1. OG`, 39 rooms) or **Prepare a building**
-* **60-second recorded drill demo:** `/?demo=1`
-* **Drill evidence & DE/EU Compliance matrix:** `/atlas/evidence.html#compliance`
+**A fresh clone can play the whole demo.** Without local ML, the launcher selects `SWEEP_NO_ML=1`: all seven chapters, the 4D floor, captions, typed reports and replay are available. With an existing model server on `:8092`, local model files and both `mlx_whisper` and `ptts` installed in the launch environment, the Mac also transcribes speech and speaks the read-back and narration. The launcher never downloads model weights or routes missing local inference to a cloud LLM. [Optional speech dependencies](requirements-speech.txt)
 
-If a local `llama-server` is running on `:8092` and `requirements-speech.txt` is installed, `./start.sh` enables full local speech and SLM inference; otherwise it starts cleanly with `SWEEP_NO_ML=1` (full 4D building console, typed reports, read-back gate, replay journal, and compliance/evidence views — never falling back to a cloud LLM).
+### 60-Second Judge Checklist — What to Click First
 
----
-
-## Big Berlin Hack — Track & Partner Highlights
-
-| Partner / Track | Role in SWEEP | Live Verification & Status |
+| Time | Click | What to look for |
 |---|---|---|
-| **Distil Labs** *(Going Offline)* | Task-specific offline SLM verifier (`speech → verbatim room proposals & read-back triggers`, zero cloud calls) | **Active:** fine-tuned `Qwen3.5-4B` Distil LoRA **v3** (162 MB GGUF adapter, `llama.cpp`, local, alias `Qwen3.5-4B-Distil-LoRA-v3`). **3,115** owner-reported training rows (dataset `ab8909bb…`); platform judge **94.17%** vs **24.76%** base (teacher 78.64%); local blind `blind_holdout_v3`: **88.7% binding F1** vs 66.7% base and 77.5% rules (v1: 87.0%) (see below). `Qwen3.5-0.8B` student: platform judge 89.3% vs 0.0% base, blind 84.7% F1 at 0.89 s per message (`artifacts/eval/distil_export_results.md`) |
-| **Aikido Security** *(Most Secure Build)* | Continuous SAST, dependency, secret & IaC scanning of `cybermaga/sweep` (`repo_id: 3951371`) | **0 open SAST & dependency groups** (`open_source: 0`, `sast: 0`, `secrets: 0`, `iac: 0`, `malware: 0` at `63d97c9`; **189** findings resolved across `Pillow≥13`, `numpy≥2.5.3`, `defusedxml`, `app/safehttp.py`, and zero-dependency `web/js/safe-dom.js`; receipt in `artifacts/aikido-scan.json`) |
-| **Google DeepMind** *(Gemini)* | **Day 0:** `Scan with Gemini Vision` (`gemini-3-flash-preview`) turns a photo of a wall evacuation plan into an editable 3D venue manifest. **Post-drill:** `Analyze Drill with Gemini` reviews bottlenecks from a GDPR-pseudonymised log (`R01…` codes) | Active outside incidents only with explicit operator confirmation (`HTTP 409` blocked during any active incident so `incident_cloud_calls == 0`) |
-| **Gradium** | **Phonon 31M** (`q8`, 24 kHz) local text-to-speech for hands-free, eyes-free spoken read-back confirmations on field radios and drill narration | Active on device (100% offline); optional `app/gradium_cloud.py` post-drill adapter |
-| **ClickHouse** | Embedded **chDB** (`MergeTree`) append-only analytical journal powering instant **4D Time-Travel Replay** and drill metrics | Active on device (100% offline); optional `app/clickhouse_cloud.py` post-drill sync |
+| 0:00–1:00 | **▶ Watch the product demo** | Follow Mira from the entrance QR to her disputed report, then follow a visitor’s photo back to the same phone. Playback uses an isolated drill and restores the caller’s incident, room, view and camera. [Play the 60-second demo](http://127.0.0.1:8091/?demo=1) |
+| 1:00–2:00 | **Open a drill → KALLE · CODE University 1. OG** | Find **36 unchecked** on the 39-room floor. Inspect the pending Babylon report: <s>Babylon is clear.</s> **“Babylon is locked.”** Review the proposal, use **Apply**, then try **Replay**, **Share the map** or the **EN / DE** switch. A new live incident starts with all rooms unknown. [Open a drill from the start screen](http://127.0.0.1:8091/?screen=start) |
+| 2:00–2:40 | **🛡 Audit & Legal Pack** in the drill | Choose **Prepare & Print Drill Record**, inspect the SVG and its SHA-256 digest, filter five framework cards, then open **Partners & Stack** for runtime telemetry. Opening from the drill carries its session into the report. The standalone page also works without an incident. [Open the audit workspace](http://127.0.0.1:8091/atlas/evidence.html) |
+| 2:40–3:00 | **✦ Offline AI** | In the console, ask **“Which rooms still have no report?”** In the audit workspace, ask what still needs a human observer. The helper reads the relevant snapshot and offers actions for that screen. [Copilot](web/atlas/copilot.js) |
 
-### Distil Labs student — measured, then deployed
+## Complete 7-Stage Platform Logic — End-to-End Workflow & Three Safety Locks
 
-Dataset `ab8909bb…` (3,115 rows) and platform judge scores (4B: 94.17%; 0.8B: 89.32%) are owner-reported training metadata. The repository blind-evaluation receipts below are separate measurements; a platform judge score is not blind binding F1. Lightweight provenance and deployment configuration are in `distil/`; no training rows or model weights are included there.
+### 1 · Day-0 building setup
 
-Local blind measurement on the frozen `blind_holdout_v3` set (47 episodes / 60 messages, set SHA-256 `9ae3e130…`,
-`HF_HUB_OFFLINE=1`, same code, prompt and set for all three engines; receipt `artifacts/eval/distil_blind_v3_ready.json`,
-table `artifacts/eval/distil_blind_v3_results.md`):
+Before a drill, photograph a posted evacuation plan. **Scan with Gemini Vision** sends the image to Gemini 3 Flash with the operator’s permission. An operator checks room names and geometry in the local plan editor before approving the venue. The bundled KALLE example has 39 rooms. The local-only policy returns **HTTP 409** for an unconfirmed connected scan. The incident reporting path uses the approved plan locally. [Vision import](app/floorplan.py) · [Plan editor](web/atlas/importer.js)
 
-| Engine | Binding F1 | Precision | Recall | Outcome acc. | Dangerous false clears | Mean latency |
-|---|---|---|---|---|---|---|
-| Rules / regex | 77.5% | 87.8% | 69.4% | 90.0% | 3.7% (1/27) | 0.0 s |
-| Base Qwen3.5-4B Q4_K_M | 66.7% | 89.2% | 53.2% | 71.7% | 0.0% (0/21) | 1.54 s |
-| Distil Qwen3.5-0.8B + LoRA | 84.7% | 95.9% | 75.8% | 80.0% | 3.2% (1/31) | 0.89 s |
-| Distil Qwen3.5-4B + LoRA v1 | 87.0% | 94.3% | 80.6% | 90.0% | 2.9% (1/34) | 2.21 s |
-| Distil Qwen3.5-4B + LoRA v2 | 85.0% | 94.1% | 77.4% | 88.3% | 3.2% (1/31) | 3.70 s* |
-| **Distil Qwen3.5-4B + LoRA v3 (deployed)** | **88.7%** | **96.2%** | **82.3%** | 88.3% | 2.9% (1/34) | 3.79 s* |
+### 2 · One scan turns a phone into a field radio
 
-The student finds far more correct room bindings (+20.3 points F1 over the base model). It also made one dangerous false
-clear in 34 shown clears, where the base model made none; the read-back question and the coordinator's Apply stay in
-front of every map change for exactly this reason.
+An entrance QR opens the radio without an app install. A room-door label provides a room hint that the visitor can check. On local Wi-Fi the phone reaches the Mac’s HTTPS receiver on `:8445` even during an internet outage. An invitation-scoped IndexedDB outbox keeps pending reports for retry during a brief Wi-Fi interruption. [Receiver](app/receiver_server.py) · [Phone radio](web/receiver/ptt.html) · [Outbox](web/receiver/ptt-outbox.js) · [Door labels](docs/DOOR_LABELS.md)
 
-v3 (iteration 6) adds 540 targeted rows (people moved/sheltering, evacuation with/without re-check, lost or number-hopping speakers) and was **selected on the Distil test set (206 rows), not on the blind set**: missed PERSON_INSIDE 3 vs 5 (v1), 11/12 correct on the 12 live-test phrases of 28.11 vs 6/12 (v1), 0 KEEP/KEEP errors. blind_holdout_v3 PERSON_INSIDE recall: v3 10/16, v1 9/16. \*v2/v3 latency measured later under other load, not comparable with v1. Owner-confirmed switch of `:8092` on 29.11.
+For a physical phone, run `./scripts/prepare-tls.sh` on the Mac, trust the generated local CA on the phone, then start `.venv/bin/python -m app.receiver_server` in another terminal. For an audience with internet access, the optional HTTPS stage bridge avoids local CA installation and carries phone traffic through the tunnel. The judge walkthrough runs entirely on the laptop. [TLS setup](scripts/prepare-tls.sh) · [Stage bridge](scripts/start-stage-bridge.sh)
 
-The adapter is not stored in git (size). Serve it locally next to the base model:
+### 3 · Hear the correction and reject an unbound “all clear”
+
+MLX Whisper transcribes Mira’s radio clip on the Mac. The Distil Labs Qwen3.5-4B v3 adapter proposes a room and status. The verifier binds the retained phrase to its transcript span. The superseded “clear” remains visible in the report history. Bravo’s “Whole floor is clear” identifies no room and produces no applied change. [Local audio](app/audio.py) · [Room extraction](app/qwen.py) · [Verifier](app/pipeline.py) · [Field inbox](app/inbox.py)
+
+### 4 · Three safety locks before the shared map changes
+
+| Lock | Decision | Observable result |
+|---|---|---|
+| **1. Verbatim quote** | The verifier checks the named room and exact Unicode character offsets, `start_cp` through `end_cp`. | The coordinator can inspect the source words for each proposed change. |
+| **2. Speaker read-back** | Gradium Phonon 31M speaks the interpretation on the reporter’s phone. | **No** disputes that proposal version and blocks Apply with **HTTP 409**. A corrected report can be reviewed separately. **Yes** records confirmation. |
+| **3. Coordinator Apply** | The coordinator reviews the quote and submits an explicit Apply against the expected revision. | Babylon turns amber for recheck. ClickHouse chDB appends the decision to its local MergeTree journal. Replay can return to the previous approved floor. |
+
+[Spoken read-back](app/readback.py) · [Commit and revision checks](app/service.py) · [Operational state](app/opstate.py) · [Embedded journal](app/store.py)
+
+### 5 · Help a visitor who cannot name the room
+
+- **Photo and reply.** The phone redraws a photo as a JPEG of at most **600 KB**. The server strips metadata, including EXIF/GPS. This bounds the upload on Wi-Fi shared with voice and SOS. Door-sign OCR and room landmarks can suggest candidates. The coordinator assigns a location and sends a reply to that phone. Locating a report leaves the approved floor unchanged. [Phone compression](web/receiver/ptt.js) · [Photo receipt and reply](app/inbox.py) · [Door-sign OCR](app/door_sign.py) · [Landmarks](app/landmarks.py)
+- **“Where can I move right now?”** Guidance reads the approved revision, excludes locked or smoke-affected rooms from routing and hides other people’s PERSON_INSIDE reports from visitors. KALLE’s photo-traced geometry has no surveyed escape route. The phone gives room-state awareness within those limits. [Guidance rules](app/guidance.py)
+- **Offline help.** The EN/DE copilot answers questions about committed room facts and workflows. Free-form chat uses the local base model with the extraction adapter’s scale set to zero for that request. Structured model output falls back to a grounded text answer. The reporter’s phone can also display fixed English first-aid reminders selected locally. [Assistant](app/assistant.py) · [Copilot drawer](web/atlas/copilot.js) · [First-aid cards](app/first_aid.py)
+
+### 6 · Hand the floor to a responder with zero signal
+
+Prepare `/receive` over trusted HTTPS while a connection is available. In airplane mode the phone uses the cached manifest and pinned coordinator public key. The **full-floor QR** carries the status of all 39 rooms, the revision, timestamps and an Ed25519 signature. The phone verifies the signature and freshness locally and highlights priorities such as Makers Space (person reported inside) and Babylon A.1 (locked). The **ggwave sound channel** sends a signed compact summary of 16 sectors. Full room detail travels by QR. The optional static export supports the full-floor QR path. [Transfer formats](app/transfer.py) · [Phone verifier](web/receiver/floor.js) · [Offline cache v33](web/receiver/sw.js) · [Audio transport](web/js/audio.js) · [Static export](tools/export_public_receiver.py)
+
+### 7 · Give the safety lead a drill record
+
+One workspace brings together the printable **unsigned draft**, the signed record JSON, a deterministic SVG floor sheet with a SHA-256 digest, and the observer’s outstanding checks. Five interactive DE/EU cards map the evidence to German workplace safety (ArbSchG §10(1)–(2), ArbStättV §4(4), ASR A2.3), the EU AI Act (Reg. 2024/1689 as amended by Reg. 2026/1744, Arts. 12, 14 and 15), NIS2 Art. 21(2)(c), GDPR Arts. 25 and 32, and DORA Art. 11. Each card distinguishes verified technical evidence, human observation and applicability still to assess. [Audit workspace](web/atlas/evidence.js) · [AI Act amendment](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng/pdf) · [ASR A2.3](https://www.baua.de/DE/Angebote/Regelwerk/ASR/ASR-A2-3)
+
+After the drill, an operator can opt in to a Gemini bottleneck review. It sends pseudonymised room codes such as `R01` and relative timings. Audio, transcripts, room names and device identities stay on the Mac. The operator assesses legal scope and signs off on the drill. [Review payload](app/gemini_drill.py)
+
+## Five Partner Technologies & Measured Achievements
+
+| Technology | Job in the product | Evidence |
+|---|---|---|
+| **Google DeepMind Gemini 3 Flash** | Drafts an editable floor from a plan photo and reviews a pseudonymised summary after the drill. | Two operator-initiated connected features. The recorded incident used **0 cloud AI calls**. [Vision](app/floorplan.py) · [Debrief](app/gemini_drill.py) |
+| **Distil Labs** | Turns ambiguous speech into quote-bound room proposals on the Mac. | Deployed v3 reached **88.7% binding F1**, **+22.0 percentage points** over base. [Blind evaluation](artifacts/eval/distil_blind_v3_results.md) |
+| **Gradium Phonon 31M** | Speaks the read-back on the reporter’s phone and narrates the demo. | Local q8 synthesis at **24 kHz**. The rehearsal played all nine speech sources, including the original radio. [Local audio](app/audio.py) · [Demo measurements](docs/demo-storyboard.md) |
+| **ClickHouse chDB** | Stores approved revisions in embedded MergeTree tables for time-travel replay. | Inspect the source quote, decision and revision on the same Mac. [Journal schema](app/store.py) |
+| **Aikido Security** | Scans the software. | At commit `63d97c9`, **0 open groups** across SAST, dependencies, secrets, IaC and malware. The owner reported **189 findings resolved**. The scan excluded 13 earlier AI-pentest cards. Its scope is that software revision. [Scan receipt](artifacts/aikido-scan.json) |
+
+### Two Distil students, one frozen blind evaluation
+
+During Big Berlin Hack, the team trained **0.8B and 4B** students. The initial dataset had **3,115 rows** (`ab8909bb…`). Iteration 6 expanded the v3 training set to **3,655 rows**. Selection used the separate **206-row Distil test set** and live rehearsal phrases. The frozen blind holdout comprised **47 episodes / 60 messages**, SHA-256 `9ae3e130c418154b8b94e0e397e2ff0b553c4bb8133f5cc1b9fe6059a7a9d539`. [Training provenance](distil/readme.md) · [Configuration and checksums](distil/config.json) · [Evaluation receipt](artifacts/eval/distil_blind_v3_ready.json)
+
+| Engine | Binding F1 | Precision | Recall | Outcome accuracy | False clears / shown clears | Mean latency |
+|---|---:|---:|---:|---:|---:|---:|
+| Rules | 77.5% | 87.8% | 69.4% | 90.0% | 1/27 | 0.00 s |
+| Base Qwen3.5-4B Q4_K_M | 66.7% | 89.2% | 53.2% | 71.7% | 0/21 | 1.54 s |
+| Distil 0.8B | 84.7% | 95.9% | 75.8% | 80.0% | 1/31 | **0.89 s** |
+| Distil 4B v1 | 87.0% | 94.3% | 80.6% | 90.0% | 1/34 | 2.21 s |
+| Distil 4B v2 | 85.0% | 94.1% | 77.4% | 88.3% | 1/31 | 3.70 s* |
+| **Distil 4B v3 · deployed** | **88.7%** | **96.2%** | **82.3%** | **88.3%** | **1/34** | **3.79 s*** |
+
+Binding F1 measures whether the system attached the right fact to the right room. The one observed false clear in 34 shown clears explains the speaker dispute and human Apply controls. On the separate Distil test, v3 missed 3 PERSON_INSIDE rows versus 5 for v1. On 12 rehearsal phrases it produced 11 correct outcomes versus 6 for v1. The owner-reported platform judge scores were **94.17% (4B)** and **89.32% (0.8B)**. \*v2/v3 timings came from a later run under different load. [Full results and denominators](artifacts/eval/distil_blind_v3_results.md) · [Platform provenance](distil/config.json)
+
+**Run the optional local model.** The visual walkthrough needs no weights. As checked on 29 November 2026, this repository has no published GitHub Releases. To reproduce local v3 inference, obtain the matching Q4_K_M base and v3 adapter separately and verify the adapter against `distil/config.json`. On a machine with both files and a free port 8092, use the command below. The launcher reuses an existing server. [Release availability](https://github.com/cybermaga/sweep/releases) · [Serving configuration](distil/config.json)
 
 ```bash
-llama-server -m Qwen3.5-4B-Q4_K_M.gguf --lora sweep-distil-4b-v3-lora-f16.gguf --alias Qwen3.5-4B-Distil-LoRA-v3 \
-  --host 127.0.0.1 --port 8092 -c 4096 --jinja -ngl 99 -np 1 --flash-attn on --cache-reuse 256
+llama-server -m Qwen3.5-4B-Q4_K_M.gguf --lora sweep-distil-4b-v3-lora-f16.gguf \
+  --alias Qwen3.5-4B-Distil-LoRA-v3 --host 127.0.0.1 --port 8092 \
+  -c 4096 --jinja -ngl 99 -np 1 --flash-attn on --cache-reuse 256
 ```
 
-The console shows Distil Labs as active only when the model served on `:8092` is the Distil LoRA; otherwise it shows the
-measurement and says the adapter is not loaded.
+## Verification Scorecard, Judge Code Map & B2B Enterprise Roadmap
 
-The vector floor sheet is SWEEP’s built-in deterministic SVG renderer, with a SHA-256 digest; it is not attributed to an external partner. The signed record covers JSON, not the SVG bytes.
+### Verification scorecard
 
-Every partner-powered surface in the console, plan editor, demo, and evidence page carries interactive **`Powered by`** popovers showing real-time runtime status.
+Run the commands below from the repository root after `./start.sh`, with `source .venv/bin/activate`. For browser QA add the locked development dependencies with `npm ci --include=dev`. The live audio gate uses Chrome on macOS, Homebrew ffmpeg/ffprobe and prepared local speech models. Run browser gates one at a time.
 
----
-
-## DE / EU Regulatory & Audit Readiness (`evidence.html#compliance`)
-
-SWEEP links live drill artifacts (applied revision, manifest digest, read-back decisions, local-only counters, and `.svg` floor sheet SHA-256) to statutory workplace-safety, resilience, privacy, and AI-governance requirements:
-
-* **Germany — `ArbSchG §10(1)–(2)`, `ArbStättV §4(4)`, `ASR A2.3`:** QR radio/door labels, warden roles, posted-plan digitisation, signed **Ed25519** floor snapshots and deterministic `.svg` floor sheets. The printable drill record is an unsigned draft with observer fields, not proof of a complete evacuation.
-* **EU AI Act — `Regulation (EU) 2024/1689` as amended by `Regulation (EU) 2026/1744` (`Art. 113(c)(i)` — 2 Dec 2027 readiness):** conditional high-risk emergency-dispatch readiness (`Annex III pt. 5(d)`), built-in human oversight & anti-automation-bias **Read-back Gate + coordinator Apply** (`Art. 14(4)(b),(d)`), automatic event & retraction logging (`Art. 12(1)–(2)`), and measured accuracy/cybersecurity evidence (`Art. 15(1)`).
-* **EU NIS2 — `Directive (EU) 2022/2555 Art. 21(2)(c)`:** all-hazards crisis continuity when external networks fail (`SWEEP_LOCAL_ONLY_INCIDENT=1`, airplane-mode signed floor handoff).
-* **EU GDPR — `Regulation (EU) 2016/679 Art. 25(1), 32(1)(a)–(b)` & EU DORA — `Regulation (EU) 2022/2554 Art. 11(1)–(2)`:** local AI processing and scoped access; optional post-drill Gemini review exports pseudonymised room codes (`R01…`) and relative timings. The public tunnel, when enabled, transports phone traffic over the internet. Scope, legal basis, retention and continuity assessment remain deployment responsibilities.
-
-*(Technical evidence mapping for responsible operators and auditors — not a legal certification.)*
-
----
-
-## How it works
-
-| Step | What happens | Modules |
+| Gate | Verified on the rehearsal Mac | Reproduce |
 |---|---|---|
-| 1. Join | A warden or visitor scans a QR code to open the field radio on their phone — zero app install, zero login. | `app/receiver_server.py` (`:8445`), `web/door/` |
-| 2. Speak | Hold to talk, release to send. Quiet-speech normalisation and hall-noise filtering run locally. | `web/receiver/ptt.js`, `app/audio.py` (`mlx-whisper`) |
-| 3. Understand | A local SLM extracts room, status, and self-corrections with verbatim quotes — refusing to guess. | `app/qwen.py`, `app/inbox.py` |
-| 4. Read back | Spoken & visual read-back (*"Babylon A.1 locked. Correct?"*). Answering **No** blocks Apply (`HTTP 409`). | `app/readback.py`, Phonon 31M |
-| 5. Apply | Coordinator reviews the quote and presses **Apply**; earlier retracted spans remain visible as `superseded`. | `app/service.py`, `app/opstate.py`, `web/atlas/` |
-| 6. Prove | Append-only `chDB` journal + **Ed25519** signed floor snapshots verifiable offline in airplane mode. | `app/audit.py`, `web/public-receiver/` |
+| Python | **438 passed**, 6 live-ML tests deselected | `python3 -m pytest -q -m "not ml"` |
+| JavaScript and crypto vectors | **41/41** | `PYTHON=python3 node --test tests/js/*.test.cjs` |
+| Live and static security checks | **29/29** | `python3 scripts/security-check.py --url http://127.0.0.1:8091` |
+| Full-ML demo playback | **27/27**. 59.617 s, 9/9 spoken sources, zero drops or overlaps, original radio PCM byte-identical | `CONSOLE_URL=http://127.0.0.1:8091 OUT=/tmp/sweep-demo-qa node scripts/demo_acceptance.cjs` |
+| Cinematic and mobile UI | **43/43**, including 1440×900 and 390×844 | `CONSOLE_URL=http://127.0.0.1:8091 OUT=/tmp/sweep-first-frame node scripts/demo_first_frame_check.cjs` |
 
-## Architecture
-
-```
- iPhone (Safari)                 Coordinator Laptop (macOS, Apple Silicon)
- ───────────────                 ──────────────────────────────────────────────
- radio page  ──HTTPS:8445──▶  app.receiver_server   (TLS, local CA, rate limits)
-                                   │ forwards to
-                                   ▼
- 4D graphite ◀──HTTP:8091──   app.server  ── app.service / app.inbox / app.opstate
- console (Atlas)                   │            │
-                                   │            ├─ mlx-whisper  (speech → text)
-                                   │            ├─ llama-server :8092, local SLM (text → proposal)
-                                   │            ├─ Phonon 31M   (text → spoken read-back)
-                                   │            └─ chDB journal + Ed25519 signed record
-```
-
-### Phones without installing a certificate
-
-* **Public HTTPS stage bridge (optional):** `scripts/start-stage-bridge.sh` opens a temporary HTTPS tunnel to `:8445` so audience/juror phones open the voice radio with zero certificate setup (processing stays on the Mac; `scripts/stop-stage-bridge.sh` returns to strict LAN-only).
-* **Door entrance (`tools/start_door.py`):** certificate-free local room page opened from printed door QR labels (`docs/DOOR_LABELS.md`).
-* **Offline public receiver (`tools/export_public_receiver.py`):** static responder page (e.g. GitHub Pages) pinned to the coordinator's **Ed25519** public key; verifies signed floor QRs in airplane mode (`docs/PUBLIC_RECEIVER.md`).
-
----
-
-## Run the tests & verification
-
-```bash
-python3 -m pytest -q                              # includes 6 live-ML tests
-python3 -m pytest -q -m "not ml"                  # verified: 437 passed, 6 deselected (29 Nov 2026)
-PYTHON=python3 node --test tests/js/*.test.cjs    # JS unit & cryptography vector suite (40 tests)
-python3 scripts/security-check.py                 # static security & CSP invariants (29 checks)
-```
+The measured shortest silence was **611 ms**. Exiting the demo restored the original session, room, view and camera. The offline handoff check used the phone verifier on the Mac. A physical iPhone airplane-mode run remains a separate rehearsal. [Playback measurements](docs/demo-storyboard.md)
 
 ### Judge Code Verification Map
 
-| What to verify | Code and evidence | Check |
+| Judge’s question | Follow the implementation | Check the behavior |
 |---|---|---|
-| A correction does not silently clear a room | `app/readback.py`, `app/inbox.py`, `app/opstate.py` | `tests/test_readback_dispute.py`, `tests/test_readback_lost.py` |
-| A phone can send a room photo; the coordinator confirms its location | `web/receiver/ptt.js`, `app/inbox.py`, `app/server.py` | `tests/test_room_photo.py` (ownership, metadata stripping, access boundaries) |
-| Local model identity and measured improvement | `app/distil_status.py`, `distil/config.json`, `artifacts/eval/distil_export_results.md` | `/api/health` shows the served model; historical blind binding F1 is separate from platform judge scores |
-| A prepared phone verifies a signed floor snapshot offline | `app/audit.py`, `web/public-receiver/` | JS cryptography vectors, `scripts/phone_acceptance.cjs` |
-| The audit screen explains automation and the remaining human review | `web/atlas/evidence.js`, `web/atlas/evidence.css` | `scripts/popover_compliance_check.cjs`; interactive capture/confirm/record/handoff walkthrough |
-| The demo uses a separate incident and restores the caller | `web/atlas/demo.js`, `app/demo.py` | `scripts/demo_first_frame_check.cjs`, `scripts/demo_acceptance.cjs` |
+| Can a retracted “clear” change the floor? | [Read-back](app/readback.py) · [Inbox](app/inbox.py) · [State](app/opstate.py) | [Disputed proposals](tests/test_readback_dispute.py) · [Unclear locations](tests/test_readback_lost.py) |
+| Can the coordinator locate a photo report and reply privately? | [Phone](web/receiver/ptt.js) · [Field inbox](app/inbox.py) · [Endpoints](app/server.py) | [Room photo, ownership and metadata](tests/test_room_photo.py) |
+| Which adapter is loaded and what did it improve? | [Model identity](app/distil_status.py) · [Configuration](distil/config.json) | [Frozen blind results](artifacts/eval/distil_blind_v3_results.md) · [Stack attribution](tests/test_stack_attribution.py) |
+| Can a prepared phone verify a floor without the network? | [Signing](app/transfer.py) · [Phone verification](web/receiver/floor.js) · [Static receiver](web/public-receiver/) | [JS vectors](tests/js/) · [Phone acceptance](scripts/phone_acceptance.cjs) |
+| What did the software verify, and what still needs an observer? | [Evidence page](web/atlas/evidence.js) · [Record signing](app/audit.py) | [Compliance checks](scripts/popover_compliance_check.cjs) · [Interactive workflow](scripts/evidence_workflow_check.cjs) |
+| Does playback leave my incident intact? | [Isolated preparation](app/demo.py) · [Player](web/atlas/demo.js) | [First frame and restoration](scripts/demo_first_frame_check.cjs) · [Full playback](scripts/demo_acceptance.cjs) |
 
-### Recorded 60-second drill & 300-signal burst check
+### Architecture
 
-```bash
-scripts/qa_up.sh 18294 18645 /tmp/sweep-qa ml
-HEADLESS=1 node scripts/demo_acceptance.cjs
-NODE_EXTRA_CA_CERTS=run/tls/ca.pem CONSOLE_URL=http://127.0.0.1:18294 RECEIVER_URL=https://127.0.0.1:18645 node scripts/burst_300.cjs
+```text
+Entrance QR → Phone radio ── local HTTPS :8445 ──→ Receiver ──→ Coordinator Mac :8091
+             voice / text / photo                                  │
+             ↑ reply or spoken read-back                           ├─ Whisper → Distil on :8092 → quote verifier
+             └─────────────────────────────────────────────────────┤
+                                                                   ├─ Phonon → speaker read-back
+                                                                   └─ Human Apply → chDB revision
+                                                                                     ├─ 4D floor and replay
+                                                                                     ├─ Signed QR / compact sound → responder
+                                                                                     └─ Drill record, SVG and audit pack
+
+Connected, by operator choice: Gemini Vision before the drill / pseudonymised Gemini review after it.
 ```
 
-## Repository layout
+### Commercial B2B Roadmap — Enterprise Day-0 Visual Twin
 
-```
-app/                    core server, TLS receiver, local speech/SLM, read-back gate, chDB journal, partner & safety adapters
-manifests/, operational_profiles/, schemas/   venue topologies (incl. KALLE · CODE University 1. OG, 39 rooms)
-eval/                   pre-frozen blind evaluation holdouts and scorer
-fixtures/drill/         recorded drill audio
-tests/                  Python, JS, and headless browser acceptance suites
-web/atlas/              4D graphite coordinator console, plan editor, 60s demo, compliance & drill-evidence views
-web/receiver/           voice-first field radio (/ptt) and responder floor receiver (:8445)
-web/door/, web/public-receiver/   certificate-free door page and static offline Ed25519 receiver
-web/js/                 shared zero-dependency allowlist DOM builder (safe-dom.js) and audio helpers
-tools/, scripts/        1-command launcher, TLS setup, door/public exporters, security & browser acceptance checks
-```
+**Today · implemented MVP.** A building operator imports a 2D plan, reviews room geometry and prints QR labels. During an incident a visitor can send a compressed field JPEG. Door-sign OCR and venue landmarks narrow the choices. The coordinator confirms the room and replies.
 
-## Project context & safety note
+**Next enterprise roadmap step · proposed.** For hospitals, campuses, industrial plants and hotels, use Day-0 BIM files, interior renders or a five-minute corridor walkthrough to tune a site-specific local Qwen-VL adapter with Distil Labs. Test whether a photo in low light or smoke gives the coordinator a useful sector shortlist. A pilot should measure correct-sector suggestions, wrong-sector suggestions and abstentions on unseen corridors under degraded visibility. Human confirmation would remain necessary before applying any location. This capability has no deployment or accuracy claim today.
 
-* **Hackathon build note:** SWEEP builds on a minimal local HTTP/TLS and Ed25519 packet scaffold with pre-frozen evaluation holdouts (`eval/` kept untouched to prevent benchmark leakage), expanded during **Big Berlin Hack (28–29 Nov 2026)** into the unified 4D graphite KALLE venue twin, hardened iPhone voice radio, Distil Labs 3,115-row dataset (3,655 rows by v3) and the deployed Qwen3.5-4B Distil LoRA v3 (88.7% binding F1 on the blind set), Google DeepMind Gemini 3 Flash Day-0 Vision & pseudonymised debrief, Aikido Security remediation to zero open SAST/dependency groups, SWEEP built-in deterministic vector floor sheets, interactive `Powered by` runtime telemetry, 1-command `./start.sh`, and the DE/EU regulatory readiness engine.
-* **Safety note:** SWEEP supports evacuation wardens and drill coordinators; it does not replace a building's certified fire alarm, posted escape signage, or emergency services.
+### Project context & safety note
 
-## License
-
-MIT — see [LICENSE](LICENSE).
+Built for **Big Berlin Hack, 28–29 November 2026**, on an earlier local HTTP/TLS and Ed25519 scaffold with frozen evaluation holdouts. SWEEP supports wardens, safety leads and building operators. The floor records what people reported and what the coordinator approved. Certified alarms, posted evacuation routes, emergency responders and the observer’s physical checks remain essential. [MIT license](LICENSE)

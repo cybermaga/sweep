@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # SWEEP · one command for a fresh clone:  git clone https://github.com/cybermaga/sweep && cd sweep && ./start.sh
 # Checks dependencies, installs them into ./.venv and ./node_modules, starts the coordinator console on
-# http://127.0.0.1:8091 and opens it. Full local speech/model mode when a llama-server already answers on :8092;
-# otherwise SWEEP_NO_ML=1 (console, KALLE 3D model, typed reports, drills, evidence page; no live voice).
+# http://127.0.0.1:8091 and opens it. Local speech packages and a model on :8092 enable spoken audio.
+# SWEEP_NO_ML=1 plays the full seven-chapter visual demo with captions.
 set -euo pipefail
 cd "$(dirname "$0")"
 ROOT="$(pwd -P)"
 PORT="${SWEEP_CONSOLE_PORT:-8091}"
+URL="http://127.0.0.1:$PORT"
 say() { printf '\033[1;36m▸ %s\033[0m\n' "$*"; }
 die() { printf '\033[1;31m✗ %s\033[0m\n' "$*" >&2; exit 1; }
 
@@ -17,7 +18,8 @@ if [ -z "$PY" ]; then
     if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)' 2>/dev/null; then PY="$(command -v "$c")"; break; fi
   done
 fi
-[ -n "$PY" ] || die "Python 3.12+ is required (macOS: brew install python@3.13)."
+[ -n "$PY" ] && "$PY" -c 'import sys; sys.exit(sys.version_info < (3, 12))' 2>/dev/null \
+  || die "Python 3.12+ is required (macOS: brew install python@3.13)."
 say "Python: $("$PY" --version)"
 
 # 2 · Python packages in a local virtual environment
@@ -33,10 +35,10 @@ if [ "$(cat "$STAMP" 2>/dev/null)" != "$WANT" ]; then                      # ins
 fi
 
 # 3 · Browser libraries (three.js, QR codec) served by the console
+command -v node >/dev/null 2>&1 && node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 18 ? 0 : 1)' \
+  || die "Node 18+ is required (macOS: brew install node)."
 if [ ! -f node_modules/three/build/three.module.js ]; then
   command -v npm >/dev/null 2>&1 || die "npm is required once to fetch the browser libraries (macOS: brew install node)."
-  node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 18 ? 0 : 1)' \
-    || die "Node $(node --version) is too old; the console's browser libraries need Node 18+ (macOS: brew install node)."
   say "Installing browser libraries (first run only)"
   npm ci --omit=dev --ignore-scripts --no-audit --no-fund >/dev/null || die "npm ci failed."
 fi
@@ -44,19 +46,29 @@ fi
 # 4 · Local model on :8092 (probed, never started/stopped)? Full mode only if it answers and the speech packages
 #     (requirements-speech.txt, installed by you) are present. Never a cloud fallback, never an implicit weight download.
 if [ "${SWEEP_NO_ML:-}" = 1 ]; then
-  say "SWEEP_NO_ML=1 set → no local speech/model"
+  say "Caption mode selected. The full seven-chapter product demo is available."
 elif curl -fsS --max-time 2 http://127.0.0.1:8092/health >/dev/null 2>&1 && "$VPY" -c 'import mlx_whisper, ptts' 2>/dev/null; then
   say "Local model on :8092 answers → full local speech + model mode"
   unset SWEEP_NO_ML
 else
-  say "No local model on :8092 (or no MLX speech packages) → SWEEP_NO_ML=1: console, 3D model, typed reports, drills, evidence"
+  say "Local speech or model unavailable. Starting the full visual demo with captions (SWEEP_NO_ML=1)."
   export SWEEP_NO_ML=1
 fi
+
+judge_links() {
+  cat <<EOF
+    Start screen ............ $URL/?screen=start
+    60-second product demo .. $URL/?demo=1  (spoken audio with local ML; full 7-step visual + captions in SWEEP_NO_ML=1)
+    Audit & Legal Pack ...... $URL/atlas/evidence.html
+EOF
+}
 
 # 5 · Start the console (never kill anything that already listens)
 if lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
   if curl -fsS --max-time 2 "http://127.0.0.1:$PORT/api/health" 2>/dev/null | grep -q '"chDB"'; then
-    say "A SWEEP console already runs on :$PORT → http://127.0.0.1:$PORT/?screen=start (nothing started twice)"; exit 0
+    say "SWEEP is already running on port $PORT. Choose Watch the product demo to begin."
+    judge_links
+    exit 0
   fi
   die "Port $PORT is used by another program. Run: SWEEP_CONSOLE_PORT=8191 ./start.sh"
 fi
@@ -73,15 +85,14 @@ for _ in $(seq 1 60); do
 done
 curl -fsS --max-time 2 "http://127.0.0.1:$PORT/api/health" >/dev/null 2>&1 || die "The console did not answer on :$PORT."
 
-URL="http://127.0.0.1:$PORT"
 say "Console healthy in $(( $(date +%s) - T0 )) s"
 cat <<EOF
 
-  SWEEP is running on this computer (no cloud calls during an incident).
-    Start screen ............ $URL/?screen=start
-    KALLE 3D floor (39 rooms)  Start screen → "Open a drill"  or  "Prepare a building" → "Open the prepared KALLE floor"
-    60-second demo .......... $URL/?demo=1        (needs the local speech + model mode)
-    Drill evidence .......... $URL/atlas/evidence.html
+  SWEEP is running on this computer. Choose Watch the product demo to begin.
+EOF
+judge_links
+cat <<EOF
+    KALLE floor (39 rooms) .. Start screen → Open a drill
   Phones (voice radio) need the receiver on :8445 with a trusted certificate: scripts/prepare-tls.sh, see README.
   Log: $SWEEP_DATA/console.log · Stop: Ctrl+C
 

@@ -170,7 +170,7 @@ def backend_state(use_model: bool) -> dict:
     ds = DS.status(label)
     if label:
         q["engine"] = f"{label} (local llama-server)"
-    return {"qwen": q, "distil": {"state": ds["state"], "detail": ds["detail"], "artifact": "sweep-distil-4b-lora-f16.gguf" if ds["state"] == "ready" else None},
+    return {"qwen": q, "distil": {"state": ds["state"], "detail": ds["detail"], "artifact": "sweep-distil-4b-v3-lora-f16.gguf" if ds["state"] == "ready" else None},
             "voice": "local readback only where its engine is available (EN)"}
 
 
@@ -310,15 +310,17 @@ def _offline(lang):
 def _qwen(question: str, f: dict, lang: str, timeout: float = 8.0) -> str | None:
     compact = {"venue": f["venue"], "mode": f["mode"], "phase": f["phase"], "reported_clear": [f["names"][i] for i in f["clear"]],
                "person_inside": [f["names"][i] for i in f["person"]], "blocked_or_recheck": [f["names"][i] for i in f["locked"]],
+               "not_checked_count": len(f["unchecked"]),
                "not_checked_unknown": [f["names"][i] for i in f["unchecked"]], "smoke": [f["names"][i] for i in f["smoke"]],
                "route_goal": f["policy"]["goal"], "route_targets": [f["names"][i] for i in f["policy"].get("targets") or []],
                "door_locked": [f["names"][i] for i in f["door_locked"]], "topology": "simulated demo profile (not venue-reviewed)",
                "pending_responder_reports": [r["transcript"] for r in f["pending"]]}
     sysmsg = ("You are the offline assistant of an emergency room-sweep console. Answer in " + (("German" if lang == 'de' else ("Russian" if lang == "ru" else "English"))) +
               " in 2-4 short sentences using ONLY the JSON facts. Rooms in not_checked_unknown are unknown: never call them safe, empty or clear. "
+              "Write plain prose. For a long room list, give the supplied count and up to three examples. "
               "Do not invent rooms, people or routes.")
     body = {"messages": [{"role": "system", "content": sysmsg}, {"role": "user", "content": "FACTS: " + json.dumps(compact, ensure_ascii=False) + "\nQUESTION: " + question}],
-            "temperature": 0.15, "max_tokens": 160, "stream": False, "chat_template_kwargs": {"enable_thinking": False}}
+            "temperature": 0.15, "max_tokens": 160, "stream": False, "lora": [{"id": 0, "scale": 0.0}], "chat_template_kwargs": {"enable_thinking": False}}
     try:
         with safehttp.fetch("POST", QWEN_URL + "/v1/chat/completions", data=json.dumps(body).encode(),
                             headers={"Content-Type": "application/json"}, timeout=timeout) as r:
@@ -326,7 +328,7 @@ def _qwen(question: str, f: dict, lang: str, timeout: float = 8.0) -> str | None
     except (urllib.error.URLError, TimeoutError, OSError, KeyError, ValueError):
         return None
     txt = re.sub(r"<think>.*?</think>", "", txt, flags=re.S).strip()
-    if not txt:
+    if not txt or txt.startswith(("{", "[", "```")):
         return None
     for sent in re.split(r"(?<=[.!?])\s+", txt):           # hard rule: an unchecked room is never described as safe
         if SAFE_WORDS.search(sent) and any(f["names"][i].lower() in sent.lower() for i in f["unchecked"]):
