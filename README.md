@@ -1,5 +1,7 @@
 # SWEEP — Offline 4D Building-Sweep Coordination by Voice & Signed Handoff
 
+> **📄 [Executive Pitch Deck (PDF · 8 slides)](docs/SWEEP-Pitch-Deck.pdf)** · **▶ [Watch the 60-second demo locally](http://127.0.0.1:8091/?demo=1)** · **🛡 [Audit & Legal Pack](http://127.0.0.1:8091/atlas/evidence.html)**
+
 A fire alarm sounds. A warden calls in, “Babylon is clear. Correction, Babylon is locked. I could not enter.” A second voice says, “Whole floor is clear.” Which rooms would you send the next crew to check?
 
 SWEEP gives a building coordinator one floor map on a battery-backed MacBook. People scan an entrance QR and their phones become push-to-talk radios on building Wi-Fi. Local AI keeps the warden’s correction and its exact source words. The phone reads the interpretation back. The coordinator decides what to apply. An unnamed “all clear” changes **zero rooms**.
