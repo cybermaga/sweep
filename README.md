@@ -1,6 +1,6 @@
 # SWEEP — Offline 4D Building-Sweep Coordination by Voice & Signed Handoff
 
-> **📄 [Executive Pitch Deck (PDF · 8 slides)](docs/SWEEP-Pitch-Deck.pdf)** · **▶ [Watch the 60-second demo locally](http://127.0.0.1:8091/?demo=1)** · **🛡 [Audit & Legal Pack](http://127.0.0.1:8091/atlas/evidence.html)**
+> **📄 [Executive Pitch Deck (PDF · 8 slides)](docs/SWEEP-Pitch-Deck.pdf)** · **📦 [Distil LoRA Weights (Release v1.0)](https://github.com/cybermaga/sweep/releases/tag/v1.0-big-berlin-hack)** · **⚡ [1-Command Local Quickstart (`./start.sh`)](#-1-command-judge-quickstart--3-minute-guided-tour)**
 
 A fire alarm sounds. A warden calls in, “Babylon is clear. Correction, Babylon is locked. I could not enter.” A second voice says, “Whole floor is clear.” Which rooms would you send the next crew to check?
 
@@ -153,4 +153,4 @@ Connected, by operator choice: Gemini Vision before the drill / pseudonymised Ge
 
 ### Project context & safety note
 
-Built solo (Lawyer · Berlin) for **Big Berlin Hack, 28–29 November 2026**, on an earlier local HTTP/TLS and Ed25519 scaffold with frozen evaluation holdouts. SWEEP supports wardens, safety leads and building operators. The floor records what people reported and what the coordinator approved. Certified alarms, posted evacuation routes, emergency responders and the observer’s physical checks remain essential. [MIT license](LICENSE)
+Built solo (Lawyer · Berlin) for **Big Berlin Hack, 28–29 November 2026**, on an earlier local HTTP/TLS and Ed25519 scaffold with frozen evaluation holdouts. SWEEP supports wardens, safety leads and building operators. The floor records what people reported and what the coordinator approved. Certified alarms, posted evacuation routes, emergency responders and the observer’s physical checks remain essential. [Evaluation license — All Rights Reserved](LICENSE)
