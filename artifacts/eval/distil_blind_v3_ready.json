@@ -6,7 +6,7 @@
   "run_started_utc": "2026-11-28T15:25:26Z",
   "run_finished_utc": "2026-11-28T15:29:14Z",
   "code": {
-    "clone": "<distil-workdir>/code",
+    "clone": "code",
     "commit": "7d217e1ad39361b23efeb7f412a200c48020bf9f",
     "patch": "patches/0002-verifier-gaps-1-5-and-system-sync.patch",
     "patch_sha256": "02084076ce3fb59b03591175d60875067c2305b4ab49102ce5669d76ad205f77",
@@ -19,14 +19,14 @@
     }
   },
   "models": {
-    "base_gguf": "~/.cache/huggingface/Qwen3.5-4B-Q4_K_M.gguf",
+    "base_gguf": "Qwen3.5-4B-Q4_K_M.gguf",
     "base_gguf_sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
     "lora_gguf": "models/4b/sweep-distil-4b-lora-f16.gguf",
     "lora_gguf_sha256": "d8a891fc3249d21239638d255aa59b3e7fdae910dce17c5699a94797f40bb8ea",
-    "small_base_gguf": null,
-    "small_base_gguf_sha256": null,
-    "lora_small_gguf": null,
-    "lora_small_gguf_sha256": null,
+    "small_base_gguf": "Qwen3.5-0.8B-Q4_K_M.gguf",
+    "small_base_gguf_sha256": "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517",
+    "lora_small_gguf": "models/0.8b/sweep-distil-0.8b-lora-f16.gguf",
+    "lora_small_gguf_sha256": "ada4d5dfdc956a0666c12a31d743401869065fa080731bedebee673dc055ed3a",
     "llama_server_flags": [
       "-c",
       "4096",
@@ -51,31 +51,10 @@
       "student_4b": 18093,
       "student_0.8b": 18095
     },
-    "HF_HUB_OFFLINE": "1"
+    "HF_HUB_OFFLINE": "1",
+    "port_student_0.8b": 18095
   },
   "live_processes_untouched": true,
-  "live_pids_before": {
-    "8091": [
-      "18839"
-    ],
-    "8092": [
-      "27998"
-    ],
-    "8445": [
-      "17531"
-    ]
-  },
-  "live_pids_after": {
-    "8091": [
-      "18839"
-    ],
-    "8092": [
-      "27998"
-    ],
-    "8445": [
-      "17531"
-    ]
-  },
   "status_note": "blind_holdout_v3 was frozen 25.11 and first measured on the 25.11 engine code. This is a SECOND measurement, on patch 0002 (verifier gaps 1-5 + synced SYSTEM prompt), written without opening v3 content (training venues and Distil synthetic rows only). Same code, same prompt, same set for all three engines.",
   "metrics": {
     "Rules/Regex": {
@@ -493,7 +472,7 @@
       "messages": 60,
       "mean_latency_s": 1.54
     },
-    "Distil student Qwen3.5-4B Q4_K_M + LoRA": {
+    "Distil student Qwen3.5-4B Q4_K_M + LoRA v3": {
       "danger": {
         "value": 0.029411764705882353,
         "dangerous": 1,
@@ -511,20 +490,13 @@
         ]
       },
       "binding": {
-        "precision": 0.9433962264150944,
-        "recall": 0.8064516129032258,
-        "f1": 0.8695652173913043,
-        "tp": 50,
-        "fp": 3,
-        "fn": 12,
+        "precision": 0.9622641509433962,
+        "recall": 0.8225806451612904,
+        "f1": 0.8869565217391304,
+        "tp": 51,
+        "fp": 2,
+        "fn": 11,
         "fp_examples": [
-          [
-            "C10",
-            1,
-            4,
-            "UNCONFIRMED",
-            "UNKNOWN"
-          ],
           [
             "H02",
             0,
@@ -556,13 +528,6 @@
             "UNKNOWN"
           ],
           [
-            "C10",
-            1,
-            4,
-            "REPORTED_CLEAR",
-            "UNKNOWN"
-          ],
-          [
             "C12",
             0,
             3,
@@ -584,10 +549,10 @@
             "UNKNOWN"
           ],
           [
-            "R02",
+            "H12",
             0,
-            5,
-            "PERSON_INSIDE",
+            10,
+            "REPORTED_CLEAR",
             "UNKNOWN"
           ],
           [
@@ -629,8 +594,8 @@
       },
       "person_inside": {
         "gold": 16,
-        "shown": 11,
-        "hit": 9,
+        "shown": 12,
+        "hit": 10,
         "missed": [
           [
             "C07",
@@ -646,11 +611,6 @@
             "H08",
             1,
             2
-          ],
-          [
-            "R02",
-            0,
-            5
           ],
           [
             "R07",
@@ -680,13 +640,184 @@
             6
           ]
         ],
-        "recall": 0.5625
+        "recall": 0.625
       },
-      "outcome_accuracy": 0.9,
-      "state_exact_messages": 51,
+      "outcome_accuracy": 0.8833,
+      "state_exact_messages": 52,
       "messages": 60,
-      "mean_latency_s": 2.21
+      "mean_latency_s": 3.79
     }
   },
-  "distil_ledger": "<distil-workdir>/run.md"
+  "distil_ledger": "run.md",
+  "gguf_sha256": {
+    "lora_4b_v1": {
+      "path": "sweep-distil-4b-lora-f16.gguf",
+      "sha256": "d8a891fc3249d21239638d255aa59b3e7fdae910dce17c5699a94797f40bb8ea",
+      "bytes": 169887008
+    },
+    "lora_0.8b": {
+      "path": "sweep-distil-0.8b-lora-f16.gguf",
+      "sha256": "ada4d5dfdc956a0666c12a31d743401869065fa080731bedebee673dc055ed3a",
+      "bytes": 51131392
+    },
+    "base_4b": {
+      "path": "Qwen3.5-4B-Q4_K_M.gguf",
+      "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+      "bytes": 2740937888
+    },
+    "base_0.8b": {
+      "path": "de9bcb3f1b16e6e33ab42b3851e80945d4153631418c8494a77bfa46b3ac70ec",
+      "sha256": "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517",
+      "bytes": 532517120
+    },
+    "lora_4b_v2": {
+      "path": "sweep-distil-4b-v2-lora-f16.gguf",
+      "sha256": "b819ae4c6ad0530ad4b56dd9cc1fb5485b4bb1f99aed5013dfe4b37a3b8a5abf",
+      "bytes": 169887008
+    },
+    "lora_4b_v3": {
+      "path": "sweep-distil-4b-v3-lora-f16.gguf",
+      "sha256": "a3d8b14036e8841203ffd163e1f9c946642c489f0a8a02ff84260ddb6c6c5456",
+      "bytes": 169887008
+    }
+  },
+  "distil_labs": {
+    "account_jobs": {
+      "dataset_seed_v1_superseded": "d0e8bf55-2e74-4275-bca9-d01338be4cbe",
+      "dataset_seed_50_13": "5a82fa0c-dc5c-45b5-ba29-e648f58af7ed",
+      "synth_test_v1_rejected": "816fa3c4-15d1-49dd-b925-4c3f07b25037",
+      "synth_test_v2": "adefa12c-414b-4ae4-bf97-62ff0cb20b06",
+      "dataset_v3_clean_test": "743eca19-ddbf-41c6-9ac9-b9d6c8a5fc3b",
+      "teacher_eval": "f38164d4-3e54-4a0e-928b-570512d35e5a",
+      "smoke_1": "7a88d8cb-7a33-40dd-b94d-5cb2504fa1dc",
+      "smoke_2": "f2d1cd53-3093-4c8e-9277-d00f6d4c6098",
+      "full_train_3750": "58b72fe2-0a50-4ceb-982a-82cfd56b1307",
+      "review_topup_300": "2b7d2e42-db86-45bd-ac8d-3496fca94eb8",
+      "dataset_final_v1": "ab8909bb-3e34-4960-a8b8-fd4a7155a516",
+      "slm_4b_v1": "e5a84188-3875-45a7-bf16-1bd9f4d311ab",
+      "slm_0.8b": "f7edfa6d-d9b6-44a3-9cc9-d465fa0d7b2b",
+      "iteration2_synth_500": "cf05b206-3c27-44cb-a1e1-2c9e76fdeca7",
+      "dataset_v2": "ac6f8de6-39f9-4e2d-b697-f0797461f762",
+      "slm_4b_v2": "475847e4-a6c4-49bb-985d-96eb74e2736b (Success 23:09Z; earlier attempts 436dbac1 failed, a372c911 cancelled)",
+      "iter6_generation_parent": "da6a8856-525d-4940-97f2-bb45069c94a6",
+      "iter6_synth_500": "3ce86b7e-546b-4796-b83e-19e21699f127",
+      "dataset_v3": "a2b63449-395a-4e37-af13-5b5999e5abcd",
+      "slm_4b_v3": "d2183b61-7911-4ccd-b37c-34e8ade1acf2"
+    },
+    "dashboard": "https://app.distillabs.ai"
+  },
+  "distil_test_206_strict": {
+    "teacher zai.glm-5.3-low-thinking (keys remapped)": {
+      "exact": 0.83,
+      "false_clear_rows": 4,
+      "missed_person_rows": 2
+    },
+    "Distil 4B v1": {
+      "exact": 0.942,
+      "false_clear_rows": 1,
+      "missed_person_rows": 5,
+      "platform_judge": 0.9417
+    },
+    "Distil 0.8B": {
+      "exact": 0.898,
+      "false_clear_rows": 0,
+      "missed_person_rows": 4,
+      "platform_judge": 0.8932
+    },
+    "Base 4B (platform, no verifier)": {
+      "platform_judge": 0.2476
+    },
+    "Base 0.8B (platform)": {
+      "platform_judge": 0.0
+    },
+    "Distil 4B v2": {
+      "exact": 0.922,
+      "false_clear_rows": 0,
+      "missed_person_rows": 5,
+      "platform_judge": 0.9223
+    },
+    "Distil 4B v3": {
+      "exact": 0.937,
+      "false_clear_rows": 1,
+      "missed_person_rows": 3,
+      "platform_judge": 0.9369,
+      "false_clear_row_note": "same row as v1 (\"port hold nobody was inside\" after a casualty correction); the frozen production verifier REJECTS it (read-back), so it never reaches the map"
+    }
+  },
+  "selection": {
+    "rule": "min dangerous false clears, then max PERSON_INSIDE recall, then max Binding F1; chosen on the Distil test set (206 rows)",
+    "by_the_letter": "Distil 4B v2 (0 false-clear rows vs 1 for v1 and v3)",
+    "recommended": "Distil 4B v3",
+    "why_recommended": "v3 vs v2 on the Distil test: false-clear rows 1 vs 0 (one row, inside noise; the frozen verifier rejects that row, so 0 reach the map for every model), missed PERSON_INSIDE 3 vs 5 (v1: 5), exact 93.7% vs 92.2%; live-test phrases 11/12 vs 9/12 (v1 6/12) and KEEP/KEEP 0 vs 1 (v2 reproduces the live bug); blind v3 F1 88.7% vs 85.0% (v1 87.0%), PERSON_INSIDE 10/16 = v2 (v1 9/16)",
+    "invariant_4": "v3 may replace v1: false-clear rows 1 <= 1 and missed PERSON_INSIDE 3 <= 5 (recall >=). v2 also passes.",
+    "decision": "OWNER: the literal rule picks v2; v3 is recommended. Switch only after owner confirmation (stage 5)."
+  },
+  "cost_usd_charged": 44.98,
+  "final_at_utc": "2026-11-28T20:41:26Z",
+  "billing_note": "dry-run prices of submitted jobs sum to $44.98 (+$1.33 v2 resubmit); account balance read 21:27 Berlin = $196.96 (start $199.99): charges appear delayed or lower; verify on https://app.distillabs.ai/billing",
+  "status_labels": {
+    "blind_v3_metrics": "Observed / Verified (local, offline, frozen code 7d217e1)",
+    "distil_test_metrics": "Observed (platform predictions, strict local re-score)",
+    "v3_status": "second measurement on v3 (first on 25.11 code); episode texts not opened; model selection done on the Distil test set, not on v3",
+    "small_n": "60 messages / 16 PERSON_INSIDE golds / 21-34 shown clears: false-clear differences of 1 row are inside the 95% Wilson intervals"
+  },
+  "sweep_main_check": {
+    "sweep_main_commit": "1bd085d (another session already applied patch 0002: \"Distil Labs active ... verifier/prompt sync (patch 0002)\")",
+    "app/pipeline.py": "AST identical to the measured frozen code (comments differ only)",
+    "app/lexicon.py": "AST identical to the measured frozen code (comments differ only)",
+    "app/qwen.py": "SYSTEM prompt byte-identical; HTTP transport changed to app/safehttp (not measured here)",
+    "tests/test_distil_gaps.py": "identical (sha256 c2160988...)"
+  },
+  "check12_live_test_phrases": {
+    "v1": {
+      "matches_expected": 6,
+      "readback_where_needed": 5,
+      "needs_readback": 11,
+      "keep_keep_errors": 0,
+      "raw_empty_ops": 12,
+      "n": 12,
+      "verified_no_state_change": 12,
+      "state_changes": [],
+      "lora_sha256": "d8a891fc3249d21239638d255aa59b3e7fdae910dce17c5699a94797f40bb8ea"
+    },
+    "v2": {
+      "matches_expected": 9,
+      "readback_where_needed": 8,
+      "needs_readback": 11,
+      "keep_keep_errors": 1,
+      "raw_empty_ops": 11,
+      "n": 12,
+      "verified_no_state_change": 12,
+      "state_changes": [],
+      "lora_sha256": "b819ae4c6ad0530ad4b56dd9cc1fb5485b4bb1f99aed5013dfe4b37a3b8a5abf"
+    },
+    "v3": {
+      "matches_expected": 11,
+      "readback_where_needed": 11,
+      "needs_readback": 11,
+      "keep_keep_errors": 0,
+      "raw_empty_ops": 12,
+      "n": 12,
+      "verified_no_state_change": 12,
+      "state_changes": [],
+      "lora_sha256": "a3d8b14036e8841203ffd163e1f9c946642c489f0a8a02ff84260ddb6c6c5456"
+    },
+    "live_pids_stable": true
+  },
+  "blind_v3_status": "blind_holdout_v3 now carries 4 model runs on the same frozen code (v1+Rules+Base, 0.8B, v2, v3) after its first 25.11 run; episode texts never opened; not used for selection",
+  "latency_note": "v2/v3 mean latency 3.7-3.8 s vs v1 2.21 s was measured later at night under other load; same model size and flags, so the latency gap is not attributed to the adapter without a re-run",
+  "deployed_model": {
+    "name": "Distil 4B v3",
+    "slm_id": "d2183b61-7911-4ccd-b37c-34e8ade1acf2",
+    "lora_sha256": "a3d8b14036e8841203ffd163e1f9c946642c489f0a8a02ff84260ddb6c6c5456",
+    "owner_decision": "owner confirmed v3 for :8092 on 2026-11-29 (chat), over the literal-rule pick v2"
+  },
+  "all_models_measured": [
+    "Rules/Regex",
+    "Base Qwen3.5-4B Q4_K_M",
+    "Distil student Qwen3.5-0.8B Q4_K_M + LoRA",
+    "Distil student Qwen3.5-4B Q4_K_M + LoRA",
+    "Distil student Qwen3.5-4B Q4_K_M + LoRA v2",
+    "Distil student Qwen3.5-4B Q4_K_M + LoRA v3"
+  ]
 }

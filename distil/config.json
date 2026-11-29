@@ -1,0 +1,43 @@
+{
+  "schema": "sweep.distil.documentation/1",
+  "dataset": {
+    "id_prefix": "ab8909bb",
+    "rows": 3115,
+    "provenance": "owner-reported"
+  },
+  "deployment": {
+    "endpoint": "http://127.0.0.1:8092",
+    "alias": "Qwen3.5-4B-Distil-LoRA-v3",
+    "base_quantization": "Q4_K_M",
+    "adapter": "LoRA",
+    "reuse_existing_server": true,
+    "adapter_file": "sweep-distil-4b-v3-lora-f16.gguf",
+    "adapter_sha256": "a3d8b14036e8841203ffd163e1f9c946642c489f0a8a02ff84260ddb6c6c5456",
+    "distil_slm_id": "d2183b61-7911-4ccd-b37c-34e8ade1acf2"
+  },
+  "evaluation": {
+    "set": "blind_holdout_v3",
+    "episodes": 47,
+    "messages": 60,
+    "sha256": "9ae3e130c418154b8b94e0e397e2ff0b553c4bb8133f5cc1b9fe6059a7a9d539",
+    "receipt": "artifacts/eval/distil_blind_v3_ready.json",
+    "table": "artifacts/eval/distil_blind_v3_results.md",
+    "blind_binding_f1": {
+      "base_4b": 0.667,
+      "v1": 0.87,
+      "v2": 0.85,
+      "v3_deployed": 0.887
+    }
+  },
+  "reported_platform_judge": {
+    "4b_percent": 94.17,
+    "0_8b_percent": 89.32,
+    "provenance": "owner-reported"
+  },
+  "training_hyperparameters": null,
+  "dataset_v3": {
+    "id_prefix": "a2b63449",
+    "train_rows": 3655,
+    "test_rows": 206
+  }
+}

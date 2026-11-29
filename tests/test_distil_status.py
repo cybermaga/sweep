@@ -3,15 +3,15 @@ from app import distil_status as D
 
 
 def test_active_only_when_the_served_model_is_the_distil_lora():
-    st = D.status("Qwen3.5-4B-Distil-LoRA")
-    assert st["state"] == "ready" and "87.0% binding F1 vs 66.7% base on blind_holdout_v3" in st["detail"]
+    st = D.status("Qwen3.5-4B-Distil-LoRA-v3")
+    assert st["state"] == "ready" and "88.7% binding F1 vs 66.7% base on blind_holdout_v3" in st["detail"]
 
 
 def test_measured_but_not_loaded_is_said_plainly():
     st = D.status("Qwen3.5-4B-Q4_K_M.gguf")
     assert st["state"] == "measured" and "not loaded" in st["detail"]
     m = st["measured"]
-    assert (m["episodes"], m["messages"]) == (47, 60) and round(m["f1"], 3) == 0.870 and round(m["base_f1"], 3) == 0.667
+    assert (m["episodes"], m["messages"]) == (47, 60) and round(m["f1"], 3) == 0.887 and round(m["base_f1"], 3) == 0.667
     assert round(m["danger"], 3) == 0.029 and m["base_danger"] == 0.0          # the one dangerous false clear stays visible
 
 
