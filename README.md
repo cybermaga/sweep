@@ -1,6 +1,12 @@
 # SWEEP — Offline 4D Building-Sweep Coordination by Voice & Signed Handoff
 
-> **📄 [Executive Pitch Deck (PDF · 8 slides)](docs/SWEEP-Pitch-Deck.pdf)** · **📦 [Distil LoRA Weights (Release v1.0)](https://github.com/cybermaga/sweep/releases/tag/v1.0-big-berlin-hack)** · **⚡ [1-Command Local Quickstart (`./start.sh`)](#-1-command-judge-quickstart--3-minute-guided-tour)**
+**Distil 4B v3:** `93.7%` exact vs. `83.0%` Teacher GLM-5.3 · `88.7%` blind F1 (`+22.0` pts vs. base) · **`0`** incident cloud AI calls · **Aikido:** `0` open SAST/deps/secrets/IaC · **`438`** Python · **`41/41`** JS & crypto tests
+
+> **📄 [Executive Pitch Deck (PDF · 8 slides)](docs/SWEEP-Pitch-Deck.pdf)** · **▶ [Watch 60-Second Live In-App Demo with Audio (MP4 · 8.5 MB)](https://github.com/cybermaga/sweep/releases/download/v1.0-big-berlin-hack/SWEEP-InApp-Demo-60s.mp4)** · **📦 [Distil LoRA Weights (Release v1.0)](https://github.com/cybermaga/sweep/releases/tag/v1.0-big-berlin-hack)** · **⚡ [1-Command Local Quickstart (`./start.sh`)](#-1-command-judge-quickstart--3-minute-guided-tour)**
+
+[![SWEEP 60-second live offline drill preview — click for full MP4 with audio](docs/media/demo-preview.webp)](https://github.com/cybermaga/sweep/releases/download/v1.0-big-berlin-hack/SWEEP-InApp-Demo-60s.mp4)
+
+*Live 60-second in-app drill preview captured directly from the local console (constellation cycle → 4D KALLE floor → Mira’s spoken correction → Gradium read-back → Ed25519 Airplane-Mode QR → DE/EU Audit Pack). Click the preview for the full 8.5 MB MP4 with original radio & spoken read-back audio.*
 
 A fire alarm sounds. A warden calls in, “Babylon is clear. Correction, Babylon is locked. I could not enter.” A second voice says, “Whole floor is clear.” Which rooms would you send the next crew to check?
 
@@ -26,6 +32,14 @@ On macOS, have **Python 3.12+, Node 18+ and npm** available (**Chrome recommende
 | 1:00–2:00 | **Open a drill → KALLE · CODE University 1. OG** | Find **36 unchecked** on the 39-room floor. Inspect the pending Babylon report: <s>Babylon is clear.</s> **“Babylon is locked.”** Review the proposal, use **Apply**, then try **Replay**, **Share the map** or the **EN / DE** switch. A new live incident starts with all rooms unknown. Local URL: `http://127.0.0.1:8091/?screen=start` |
 | 2:00–2:40 | **🛡 Audit & Legal Pack** in the drill | Choose **Prepare & Print Drill Record**, inspect the SVG and its SHA-256 digest, filter five framework cards, then open **Partners & Stack** for runtime telemetry. Opening from the drill carries its session into the report. The standalone page also works without an incident. Local URL: `http://127.0.0.1:8091/atlas/evidence.html` |
 | 2:40–3:00 | **✦ Offline AI** | In the console, ask **“Which rooms still have no report?”** In the audit workspace, ask what still needs a human observer. The helper reads the relevant snapshot and offers actions for that screen. [Copilot](web/atlas/copilot.js) |
+
+## Product Tour at a Glance
+
+| 4D Coordinator Console (39-Room KALLE Twin) | Zero-Signal Ed25519 Airplane-Mode Handoff |
+|---|---|
+| ![4D KALLE coordinator console with struck-through retracted clear](docs/media/console-4d.webp) | ![Rescuer phone verifying Ed25519-signed map offline in airplane mode](docs/media/airplane-handoff.webp) |
+| **Five Verified Partner Integrations (`#technology`)** | **Interactive DE / EU Audit & Legal Pack** |
+| ![All five verified partner cards in the Audit & Legal Pack](docs/media/partners-stack.webp) | ![DE/EU regulatory evidence mapping separating verified controls from human observer duties](docs/media/audit-pack.webp) |
 
 ## Complete 7-Stage Platform Logic — End-to-End Workflow & Three Safety Locks
 
@@ -74,14 +88,26 @@ After the drill, an operator can opt in to a Gemini bottleneck review. It sends 
 | Technology | Job in the product | Evidence |
 |---|---|---|
 | **Google DeepMind Gemini 3 Flash** | Drafts an editable floor from a plan photo and reviews a pseudonymised summary after the drill. | Two operator-initiated connected features. The recorded incident used **0 cloud AI calls**. [Vision](app/floorplan.py) · [Debrief](app/gemini_drill.py) |
-| **Distil Labs** | Turns ambiguous speech into quote-bound room proposals on the Mac. | Deployed v3 reached **88.7% binding F1**, **+22.0 percentage points** over base. [Blind evaluation](artifacts/eval/distil_blind_v3_results.md) |
+| **Distil Labs** | Turns ambiguous speech into quote-bound room proposals on the Mac. | Deployed `4B v3` reached **93.7% strict exact match** vs. **83.0% Cloud Teacher GLM-5.3** (206-row Distil test) and **88.7% binding F1** (**+22.0 pts** over base on frozen blind holdout). [Full evaluation](artifacts/eval/distil_blind_v3_results.md) |
 | **Gradium Phonon 31M** | Speaks the read-back on the reporter’s phone and narrates the demo. | Local q8 synthesis at **24 kHz**. The rehearsal played all nine speech sources, including the original radio. [Local audio](app/audio.py) · [Demo measurements](docs/demo-storyboard.md) |
-| **ClickHouse chDB** | Stores approved revisions in embedded MergeTree tables for time-travel replay. | Inspect the source quote, decision and revision on the same Mac. [Journal schema](app/store.py) |
-| **Aikido Security** | Scans the software. | At commit `63d97c9`, **0 open groups** across SAST, dependencies, secrets, IaC and malware. The owner reported **189 findings resolved**. The scan excluded 13 earlier AI-pentest cards. Its scope is that software revision. [Scan receipt](artifacts/aikido-scan.json) |
+| **ClickHouse chDB** | Stores approved revisions in embedded append-only MergeTree tables for time-travel replay. | Inspect the source quote, decision and revision on the same Mac. [Journal schema](app/store.py) |
+| **Aikido Security** | Scans the software. | Fresh `Start Scan` on `ba1f681` (29 Nov 2026) and recorded receipt at `63d97c9`: **0 open groups** across SAST, dependencies, secrets, IaC and malware (excluding 13 earlier AI-pentest review cards); owner reported **189 findings resolved**. [Scan receipt](artifacts/aikido-scan.json) |
 
-### Two Distil students, one frozen blind evaluation
+### Two Distil students: Student vs. Teacher & Frozen Blind Holdout
 
-During Big Berlin Hack, the team trained **0.8B and 4B** students. The initial dataset had **3,115 rows** (`ab8909bb…`). Iteration 6 expanded the v3 training set to **3,655 rows**. Selection used the separate **206-row Distil test set** and live rehearsal phrases. The frozen blind holdout comprised **47 episodes / 60 messages**, SHA-256 `9ae3e130c418154b8b94e0e397e2ff0b553c4bb8133f5cc1b9fe6059a7a9d539`. [Training provenance](distil/readme.md) · [Configuration and checksums](distil/config.json) · [Evaluation receipt](artifacts/eval/distil_blind_v3_ready.json)
+During Big Berlin Hack, two local students (**0.8B** and **4B**) were trained on Distil Labs (initial corpus **3,115 rows** `ab8909bb…`, expanded to **3,655 rows** for `v3`). Selection used the separate **206-row Distil test set** and 12 live rehearsal phrases; final holdout verification ran on the frozen **47-episode / 60-message** `blind_holdout_v3` (SHA-256 `9ae3e130c418154b8b94e0e397e2ff0b553c4bb8133f5cc1b9fe6059a7a9d539`). [Training provenance](distil/readme.md) · [Configuration and checksums](distil/config.json) · [Evaluation receipt](artifacts/eval/distil_blind_v3_ready.json)
+
+#### 1. Student vs. Cloud Teacher (`206-row Distil test set`, strict exact match)
+
+| Model | Exact match | Raw false-clear rows | Missed `PERSON_INSIDE` rows |
+|---|---:|---:|---:|
+| Cloud Teacher `GLM-5.3` (keys remapped) | 83.0% | 4 | 2 |
+| Distil `0.8B` student (`49 MB` LoRA) | 89.8% | **0** | 4 |
+| Distil `4B v1` | 94.2% | 1 | 5 |
+| Distil `4B v2` | 92.2% | **0** | 5 |
+| **Distil `4B v3` · deployed (`162 MB` LoRA)** | **93.7%** | 1 *(rejected by frozen verifier)* | **3** |
+
+#### 2. Frozen Blind Holdout (`blind_holdout_v3`, `47` episodes / `60` messages)
 
 | Engine | Binding F1 | Precision | Recall | Outcome accuracy | False clears / shown clears | Mean latency |
 |---|---:|---:|---:|---:|---:|---:|
@@ -130,6 +156,8 @@ The measured shortest silence was **611 ms**. Exiting the demo restored the orig
 | Does playback leave my incident intact? | [Isolated preparation](app/demo.py) · [Player](web/atlas/demo.js) | [First frame and restoration](scripts/demo_first_frame_check.cjs) · [Full playback](scripts/demo_acceptance.cjs) |
 
 ### Architecture
+
+![SWEEP Live System Blueprint — Everything Runs on One MacBook](docs/media/system-blueprint.webp)
 
 ```text
 Entrance QR → Phone radio ── local HTTPS :8445 ──→ Receiver ──→ Coordinator Mac :8091
