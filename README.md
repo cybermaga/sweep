@@ -14,7 +14,7 @@ Each approved change adds a revision to an embedded ClickHouse chDB journal. The
 git clone https://github.com/cybermaga/sweep && cd sweep && ./start.sh
 ```
 
-Use a GitHub account with read access to this private repository. On macOS, have **Python 3.12+, Node 18+ and npm** available. The launcher checks the runtimes, creates `.venv`, installs the Python requirements and fetches the browser libraries pinned in `package-lock.json`. The first install needs internet. It starts the console on port 8091 and opens the start screen. After installation, startup takes about two seconds on the rehearsal Mac (one second in the latest warm-launch check). [Start screen](http://127.0.0.1:8091/?screen=start) · [Launcher](start.sh)
+On macOS, have **Python 3.12+, Node 18+ and npm** available. The launcher checks the runtimes, creates `.venv`, installs the Python requirements and fetches the browser libraries pinned in `package-lock.json`. The first install needs internet. It starts the console on port 8091 and opens the start screen. After installation, startup takes about two seconds on the rehearsal Mac (one second in the latest warm-launch check). [Start screen](http://127.0.0.1:8091/?screen=start) · [Launcher](start.sh)
 
 **A fresh clone can play the whole demo.** Without local ML, the launcher selects `SWEEP_NO_ML=1`: all seven chapters, the 4D floor, captions, typed reports and replay are available. With an existing model server on `:8092`, local model files and both `mlx_whisper` and `ptts` installed in the launch environment, the Mac also transcribes speech and speaks the read-back and narration. The launcher never downloads model weights or routes missing local inference to a cloud LLM. [Optional speech dependencies](requirements-speech.txt)
 
@@ -153,4 +153,4 @@ Connected, by operator choice: Gemini Vision before the drill / pseudonymised Ge
 
 ### Project context & safety note
 
-Built for **Big Berlin Hack, 28–29 November 2026**, on an earlier local HTTP/TLS and Ed25519 scaffold with frozen evaluation holdouts. SWEEP supports wardens, safety leads and building operators. The floor records what people reported and what the coordinator approved. Certified alarms, posted evacuation routes, emergency responders and the observer’s physical checks remain essential. [MIT license](LICENSE)
+Built solo (Lawyer · Berlin) for **Big Berlin Hack, 28–29 November 2026**, on an earlier local HTTP/TLS and Ed25519 scaffold with frozen evaluation holdouts. SWEEP supports wardens, safety leads and building operators. The floor records what people reported and what the coordinator approved. Certified alarms, posted evacuation routes, emergency responders and the observer’s physical checks remain essential. [MIT license](LICENSE)
