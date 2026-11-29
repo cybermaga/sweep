@@ -2,7 +2,7 @@
 
 **Distil 4B v3:** `93.7%` exact vs. `83.0%` Teacher GLM-5.3 · `88.7%` blind F1 (`+22.0` pts vs. base) · **`0`** incident cloud AI calls · **Aikido:** `0` open SAST/deps/secrets/IaC · **`438`** Python · **`41/41`** JS & crypto tests
 
-> **📄 [Executive Pitch Deck (PDF · 8 slides)](docs/SWEEP-Pitch-Deck.pdf)** · **▶ [Watch 60-Second Live In-App Demo with Audio (MP4 · 8.5 MB)](https://github.com/cybermaga/sweep/releases/download/v1.0-big-berlin-hack/SWEEP-InApp-Demo-60s.mp4)** · **📦 [Distil LoRA Weights (Release v1.0)](https://github.com/cybermaga/sweep/releases/tag/v1.0-big-berlin-hack)** · **⚡ [1-Command Local Quickstart (`./start.sh`)](#-1-command-judge-quickstart--3-minute-guided-tour)**
+> **📄 [Executive Pitch Deck (8 slides)](docs/PITCH_DECK.md)** ([Download PDF](https://github.com/cybermaga/sweep/releases/download/v1.0-big-berlin-hack/SWEEP-Pitch-Deck.pdf)) · **▶ [Watch 60-Second Live In-App Demo with Audio (MP4 · 8.5 MB)](https://github.com/cybermaga/sweep/releases/download/v1.0-big-berlin-hack/SWEEP-InApp-Demo-60s.mp4)** · **📦 [Distil LoRA Weights (Release v1.0)](https://github.com/cybermaga/sweep/releases/tag/v1.0-big-berlin-hack)** · **⚡ [1-Command Local Quickstart (`./start.sh`)](#-1-command-judge-quickstart--3-minute-guided-tour)**
 
 [![SWEEP 60-second live offline drill preview — click for full MP4 with audio](docs/media/demo-preview.webp)](https://github.com/cybermaga/sweep/releases/download/v1.0-big-berlin-hack/SWEEP-InApp-Demo-60s.mp4)
 
